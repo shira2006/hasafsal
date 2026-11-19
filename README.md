@@ -11,10 +11,11 @@
 
 ```
 src/
-  App.tsx            מצב האפליקציה
-  components/        MapView, ItemSheet, AddSheet
-  lib/               items.ts (גישה לנתונים), auth.ts (מוכן ל-Google), image.ts, geo.ts
-  hooks.ts           מיקום והודעות
+  App.tsx            מחבר את ה-hooks ומסדר את המסך
+  hooks/             כל הלוגיקה: hook אחד לכל קובץ (טעינת ספסלים, הוספה, עדכון, מפה, קישורים)
+  components/        לפי נושא: bench/, add/, update/, map/, dialogs/, layout/, about/, common/
+  theme/             ערכת העיצוב של Mantine (צבעים, גופן, מסגרות) וה-CSS הגלובלי היחיד
+  lib/               items.ts (גישה לנתונים), geocode.ts, auth.ts (מוכן ל-Google), image.ts, geo.ts
 supabase/            config.toml, migrations, seed.sql
 ```
 

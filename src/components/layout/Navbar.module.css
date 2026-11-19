@@ -1,0 +1,52 @@
+.navbar {
+  flex-shrink: 0;
+  z-index: 800;
+  gap: 12px;
+  min-height: var(--nav-height);
+  padding: 6px 14px;
+  padding-top: calc(6px + var(--safe-top));
+  background: var(--app-cream);
+  border-bottom: 1px solid rgba(59, 74, 82, 0.25);
+}
+
+.logoLink {
+  display: block;
+  height: calc(var(--nav-height) - 12px);
+}
+.logo {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+/* Tabs never wrap to two lines */
+.tab {
+  height: auto;
+  padding: 6px 14px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.tab[data-variant="outline"]:hover {
+  background: rgba(59, 74, 82, 0.07);
+}
+
+/* Phones: the labels are long, so shrink the size and spacing a little */
+@media (max-width: 400px) {
+  .navbar {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .tab {
+    padding: 6px 9px;
+    font-size: 14.5px;
+  }
+}
+@media (max-width: 340px) {
+  .logoLink {
+    height: calc((var(--nav-height) - 12px) * 0.78);
+  }
+  .tab {
+    padding: 5px 6px;
+    font-size: 13px;
+  }
+}

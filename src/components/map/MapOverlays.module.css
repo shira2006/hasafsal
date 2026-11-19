@@ -1,0 +1,31 @@
+.loadingPill {
+  position: absolute;
+  z-index: 650;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92%;
+  display: flex;
+  align-items: center;
+  padding: 6px 14px;
+  white-space: nowrap;
+  background: #fff;
+  box-shadow: var(--app-float-shadow);
+}
+
+.placingBar {
+  position: absolute;
+  z-index: 700;
+  inset-inline: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  max-width: 460px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--app-paper);
+  box-shadow: var(--app-float-shadow);
+}

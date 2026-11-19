@@ -1,13 +1,19 @@
-import type { LatLng } from "../hooks";
+import type { LatLng } from "../types";
 
-/** מרחק בקירוב (Haversine) במטרים. */
-export function distanceMeters(a: LatLng, b: LatLng): number {
-  const R = 6371000, rad = Math.PI / 180;
-  const dLat = (b[0] - a[0]) * rad, dLng = (b[1] - a[1]) * rad;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
+const EARTH_RADIUS_M = 6371000;
+const DEGREES_TO_RADIANS = Math.PI / 180;
+
+/** Approximate distance between two points in meters (Haversine formula). */
+export function distanceMeters(from: LatLng, to: LatLng): number {
+  const deltaLat = (to[0] - from[0]) * DEGREES_TO_RADIANS;
+  const deltaLng = (to[1] - from[1]) * DEGREES_TO_RADIANS;
+  const haversine =
+    Math.sin(deltaLat / 2) ** 2 +
+    Math.cos(from[0] * DEGREES_TO_RADIANS) * Math.cos(to[0] * DEGREES_TO_RADIANS) * Math.sin(deltaLng / 2) ** 2;
+  return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(haversine));
 }
 
-export function formatDistance(m: number): string {
-  return m < 1000 ? `${Math.round(m)} מ'` : `${(m / 1000).toFixed(1)} ק"מ`;
+/** "350 מ'" under a kilometer, otherwise "1.2 ק"מ". */
+export function formatDistance(meters: number): string {
+  return meters < 1000 ? `${Math.round(meters)} מ'` : `${(meters / 1000).toFixed(1)} ק"מ`;
 }

@@ -1,21 +1,23 @@
-/** קישור לספסל ספציפי: פותח את המפה ממורכזת עליו, והוא כבר נבחר. */
-export const itemLink = (id: string) => `${location.origin}/#/b/${id}`;
+/** Link to one bench: opens the map centered on it, with the bench selected. */
+export const benchLink = (benchId: string) => `${location.origin}/#/b/${benchId}`;
 
-/** מזהה הספסל מתוך הקישור (#/b/<id>), או null. */
-export function itemIdFromHash(hash = location.hash): string | null {
-  const m = /^#\/b\/([0-9a-f-]{36})$/i.exec(hash);
-  return m ? m[1] : null;
+/** The bench id from a shared link hash (#/b/<id>), or null. */
+export function benchIdFromHash(hash = location.hash): string | null {
+  const match = /^#\/b\/([0-9a-f-]{36})$/i.exec(hash);
+  return match ? match[1] : null;
 }
 
-/** משתף דרך חלון השיתוף של המכשיר, ואם אין כזה מעתיק את הקישור. מחזיר "copied" אם הועתק, "shared" אם שותף, "cancelled" אם בוטל. */
-export async function shareLink(url: string, text: string): Promise<"shared" | "copied" | "cancelled"> {
+export type ShareResult = "shared" | "copied" | "cancelled";
+
+/** Opens the device's share sheet; if there is none (or it fails), copies the link instead. */
+export async function shareLink(url: string, text: string): Promise<ShareResult> {
   if (navigator.share) {
     try {
       await navigator.share({ title: "הספסל", text, url });
       return "shared";
-    } catch (e) {
-      if ((e as DOMException).name === "AbortError") return "cancelled";
-      // נופלים להעתקה
+    } catch (error) {
+      if ((error as DOMException).name === "AbortError") return "cancelled";
+      // otherwise fall through to copying
     }
   }
   await navigator.clipboard.writeText(url);

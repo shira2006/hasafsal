@@ -1,0 +1,6 @@
+.menu {
+  position: absolute;
+  z-index: 600;
+  inset-inline-end: 14px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+}

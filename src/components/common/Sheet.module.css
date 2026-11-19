@@ -1,0 +1,84 @@
+/* ---------- Mobile: bottom sheet over the map ---------- */
+.sheet {
+  position: absolute;
+  z-index: 1000;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 62%;
+  overflow: auto;
+  padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--app-paper);
+  border-top: var(--app-outline);
+  border-radius: 22px 22px 0 0;
+}
+.sheet[data-variant="tall"] {
+  max-height: 90%;
+}
+/* Bench view: the action buttons stick to the bottom, so no bottom padding here */
+.sheet[data-variant="bench"] {
+  max-height: 90%;
+  gap: 8px;
+  padding-top: 14px;
+  padding-bottom: 0;
+}
+
+@media (max-width: $mobile-max) {
+  .sheet[data-hidden-on-mobile] {
+    display: none;
+  }
+}
+
+/* ---------- Desktop: side panel next to the map ---------- */
+@media (min-width: $desktop) {
+  .sheet {
+    position: relative;
+    inset: auto;
+    order: -1;
+    flex: 0 0 var(--app-panel-width);
+    width: var(--app-panel-width);
+    max-height: none;
+    gap: 14px;
+    padding: 22px 20px;
+    border-top: 0;
+    border-radius: 0;
+    border-inline-end: var(--app-outline);
+  }
+  .sheet[data-variant="bench"] {
+    gap: 8px;
+    padding: 14px 20px 0;
+  }
+}
+
+.title {
+  font-size: 22px;
+  line-height: 1.2;
+}
+@media (min-width: $desktop) {
+  .title {
+    font-size: 26px;
+  }
+}
+
+/* Photo preview in the add / update sheet (no outline on photos) */
+.preview {
+  flex-shrink: 0;
+  width: 100%;
+  max-height: 20vh;
+  object-fit: cover;
+  background: var(--app-butter);
+}
+@media (max-height: $short-height) {
+  .preview {
+    max-height: 14vh;
+  }
+}
+
+/* Read-only card (e.g. the fixed location in the update sheet) */
+.address {
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}

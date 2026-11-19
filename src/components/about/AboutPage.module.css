@@ -1,0 +1,45 @@
+/* Shown over the map (the map stays mounted, so its position and zoom are kept) */
+.page {
+  position: absolute;
+  inset: 0;
+  z-index: 1500;
+  overflow: auto;
+  background: var(--app-paper);
+}
+.inner {
+  padding-top: 28px;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom));
+}
+
+.title {
+  font-size: 36px;
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+.paragraph {
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+.closing {
+  margin-top: 22px;
+  font-size: 21px;
+  -webkit-text-stroke: 0.3px currentColor;
+}
+
+/* Share card and suggestions form */
+.card {
+  margin-top: 28px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cardTitle {
+  font-size: 24px;
+}
+
+.credit {
+  margin-top: 28px;
+  font-size: 13px;
+  color: var(--app-ink-soft);
+}

@@ -13,7 +13,8 @@ Hebrew, right-to-left, map-based mobile + desktop web app (PWA, installable) for
 - All UI text is Hebrew, RTL. Tone: friendly, neighbourly. No emoji as UI icons (use SVG).
 
 ## Stack and architecture
-- Frontend: React 18 + TypeScript + Vite. Map: Leaflet via react-leaflet, OpenStreetMap tiles (softened with a CSS filter).
+- Frontend: React 18 + TypeScript + Vite + Mantine 7 (UI components and theme; Mantine 8+ needs React 19, so stay on 7 until React is upgraded). Map: Leaflet via react-leaflet, OpenStreetMap tiles (softened with a CSS filter).
+- Code layout: `src/App.tsx` only wires hooks and lays out the screen. All logic lives in custom hooks in `src/hooks/` (one hook per file: `useBenchesInView`, `useAddBenchFlow`, `useBenchActions`, `useMapCamera`, `useSharedBenchLink`, `useNearestBench`, ...). Components are grouped by feature in `src/components/` (`bench/`, `add/`, `update/`, `map/`, `dialogs/`, `layout/`, `about/`, `common/`). Code, names and comments in English; only UI text is Hebrew. Prefer `@mantine/hooks` (useDisclosure, useMediaQuery, useWindowEvent, useDocumentVisibility...) over hand-written listeners.
 - Backend: Supabase only (Postgres, Storage bucket `item-photos`, Realtime). No custom server, no ORM. The browser talks to Supabase directly with the publishable (anon) key; RLS protects data.
 - Data access: `src/lib/items.ts`, `src/lib/suggestions.ts`. Address search/lookup: `src/lib/geocode.ts` (public Nominatim: user-triggered requests only, no autocomplete; Israel only). Auth is a stub in `src/lib/auth.ts`.
 - Schema: `supabase/migrations/` (idempotent). Demo data: `supabase/seed.sql`. Config: `supabase/config.toml`.
@@ -21,12 +22,13 @@ Hebrew, right-to-left, map-based mobile + desktop web app (PWA, installable) for
 - No login yet. RLS lets anyone select, insert and delete (intentional for the MVP).
 - Items table notes: `photo_url` nullable (check: photo or description), `address` saved at posting (older items fall back to a cached reverse lookup), `location_note` is legacy (no longer written; shown after the description for old items).
 
-## Design system (src/styles.css)
-- Pastel, illustrated look. Tokens in `:root`: paper/cream/peach/butter/sage/sky/lilac, `--ink`, one theme pink (`--pink`, `--pink-soft`) used for hearts and selected icons. Dark outlines (`--line`) on controls; shadows minimal.
-- Fonts: Varela Round (OFL, bundled in `src/assets/fonts`, single weight: hierarchy by size/colour; `.label` uses a thin text-stroke). Dana Yad (alefalefalef, free licence) is used ONLY inside the logo, converted to outlines: never commit the font files, never embed the font (licence forbids redistribution). Credit line lives on the mission page.
+## Design system (src/theme/)
+- Mantine theme in `src/theme/theme.ts` is the single source of truth: `palette` (paper/cream/peach/butter/sage/sky/lilac, ink, one theme pink for hearts and selected icons) becomes Mantine colors (`color="sage"` on any component) and `--app-*` CSS variables (`--app-outline`, `--app-paper`...). Shared component looks (dark outline on buttons/inputs/cards, ink text on pastel fills, modals) are set once in the theme `components` + `src/theme/components.module.css`.
+- Styling: use Mantine components and props first; layout-specific styles go in a `*.module.css` next to the component, using `--app-*` variables and the PostCSS breakpoint variables `$desktop`, `$mobile-max`, `$short-height` (`postcss.config.cjs`). The only global CSS is `src/theme/global.css` (font, page size, Leaflet tweaks). No hard-coded colours in components.
+- Fonts: Varela Round (OFL, bundled in `src/assets/fonts`, single weight: hierarchy by size/colour; field labels use a thin text-stroke). Dana Yad (alefalefalef, free licence) is used ONLY inside the logo, converted to outlines: never commit the font files, never embed the font (licence forbids redistribution). Credit line lives on the mission page.
 - Logo: `src/assets/logo.svg` (pencil bench with the word). Generic bench drawing: `src/assets/bench-generic.svg`.
 - Responsive: mobile = bottom sheet over the map; desktop (>=900px) = side panel next to the map. Compact rules at `max-height: 700px` so item sheet needs no scrollbar.
-- Notifications: `useToasts()` (success/error/info, stacked up to 3, deduped) from `components/Toasts.tsx` — keep it exactly like this (same as main). Show user errors through `friendlyError()` (Hebrew, never raw technical text). The map shows a small "טוענים ספסלים..." pill (BenchLoader `once`) only if loading takes >0.4s, never for app-driven map moves (heart tap, recenter, panel resize), and it stays until its animation finishes. No per-move search toast, location toast or "no benches" toast (decided against).
+- Notifications: `useToasts()` (success/error/info, stacked up to 3, deduped) from `components/common/Toasts.tsx` — keep it exactly like this (same as main). Show user errors through `friendlyError()` (Hebrew, never raw technical text). The map shows a small "טוענים ספסלים..." pill (BenchLoader `once`) only if loading takes >0.4s, never for app-driven map moves (heart tap, recenter, panel resize), and it stays until its animation finishes. No per-move search toast, location toast or "no benches" toast (decided against).
 - Loading: `BenchLoader` (bench drawn stroke by stroke). Errors: `ErrorBoundary` (crash screen); failed loads/actions use friendly toasts.
 - Add the dark outline to cards, none on photos/images. Keep it minimal and avoid a different colour per block.
 

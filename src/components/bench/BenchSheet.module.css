@@ -1,0 +1,119 @@
+.summary {
+  line-height: 1.35;
+}
+.headerButton {
+  box-shadow: none;
+}
+
+/* White card with the dark outline (description, location) */
+.card {
+  padding: 12px 14px;
+  background: #fff;
+}
+
+/* ---------- Photo ---------- */
+/* While loading: a soft surface with the loader; the photo fades in */
+.photoFrame {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  max-height: min(22vh, 170px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--app-soft);
+  border-radius: var(--mantine-radius-md);
+  cursor: zoom-in;
+}
+.photoFrame:disabled {
+  cursor: default;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.photoFrame[data-loaded] .photo {
+  opacity: 1;
+}
+
+/* No photo: our bench drawing and a note */
+.noPhoto {
+  padding: 12px;
+  background: var(--app-soft);
+  border-radius: var(--mantine-radius-md);
+  text-align: center;
+}
+.noPhotoDrawing {
+  height: 56px;
+  width: auto;
+}
+
+/* ---------- Description ---------- */
+/* Keeps the poster's line breaks, and breaks very long words */
+.description {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.readMore {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--app-ink);
+  text-decoration: underline;
+}
+
+.address {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Actions: stuck to the bottom, even when the sheet scrolls ---------- */
+.actions {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  background: var(--app-paper);
+}
+.tookButton {
+  font-size: 19px;
+}
+.secondaryAction {
+  font-size: 15px;
+  padding-inline: 10px;
+}
+@media (min-width: $desktop) {
+  .actions {
+    padding-bottom: 18px;
+  }
+}
+
+/* ---------- Short windows: compact, so the sheet needs no scrollbar ---------- */
+@media (max-height: $short-height) {
+  .noPhotoDrawing {
+    height: 40px;
+  }
+  .photoFrame {
+    max-height: 16vh;
+  }
+  .actions {
+    gap: 6px;
+    padding-top: 6px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .tookButton {
+    height: 42px;
+  }
+  .secondaryAction {
+    height: 36px;
+  }
+}

@@ -1,63 +1,99 @@
-import { BUCKET, supabase } from "./supabase";
-import type { Bounds, Item } from "../types";
+import { PHOTO_BUCKET, supabase } from "./supabase";
+import type { BenchDraft, Bounds, Item } from "../types";
 import { distanceMeters } from "./geo";
 
-/** טוען רק פריטים שנמצאים באזור שמוצג במפה. */
-export async function fetchItemsInBounds(b: Bounds): Promise<Item[]> {
+const MAX_BENCHES_PER_LOAD = 200;
+/** Search radiuses for the nearest bench, growing until something is found. */
+const NEAREST_SEARCH_RADIUSES_KM = [1, 5, 20, 100, 500];
+const KM_PER_DEGREE_LAT = 111;
+
+/** Loads only the benches inside the visible map area (newest first). */
+export async function fetchItemsInBounds(bounds: Bounds): Promise<Item[]> {
   const { data, error } = await supabase
     .from("items")
     .select("*")
-    .gte("lat", b.south).lte("lat", b.north)
-    .gte("lng", b.west).lte("lng", b.east)
+    .gte("lat", bounds.south).lte("lat", bounds.north)
+    .gte("lng", bounds.west).lte("lng", bounds.east)
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(MAX_BENCHES_PER_LOAD);
   if (error) throw error;
   return data as Item[];
 }
 
-async function uploadPhoto(blob: Blob): Promise<{ path: string; url: string }> {
-  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-  const up = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
-  if (up.error) throw up.error;
-  return { path, url: supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
+interface UploadedPhoto {
+  path: string;
+  url: string;
 }
 
-/** התמונה אופציונלית, אבל צריך לפחות תמונה או תיאור (נאכף גם במסד הנתונים). */
-export async function createItem(p: { blob: Blob | null; description: string; address: string | null; lat: number; lng: number }): Promise<string> {
-  const photo = p.blob ? await uploadPhoto(p.blob) : null;
-  const { data, error } = await supabase.from("items").insert({
-    lat: p.lat, lng: p.lng, description: p.description || null, address: p.address || null,
-    photo_url: photo?.url ?? null, photo_path: photo?.path ?? null,
-  }).select("id").single();
+async function uploadPhoto(photo: Blob): Promise<UploadedPhoto> {
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const upload = await supabase.storage.from(PHOTO_BUCKET).upload(path, photo, { contentType: "image/jpeg" });
+  if (upload.error) throw upload.error;
+  return { path, url: supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl };
+}
+
+/** Deletes a photo file in the background (failures are ignored: worst case an orphan file stays). */
+function deletePhotoFile(path: string) {
+  supabase.storage.from(PHOTO_BUCKET).remove([path]);
+}
+
+interface NewBench extends BenchDraft {
+  address: string | null;
+  lat: number;
+  lng: number;
+}
+
+/** Posts a new bench. The photo is optional, but a photo or a description is required (also enforced in the DB). */
+export async function createItem(bench: NewBench): Promise<string> {
+  const photo = bench.photo ? await uploadPhoto(bench.photo) : null;
+  const { data, error } = await supabase
+    .from("items")
+    .insert({
+      lat: bench.lat,
+      lng: bench.lng,
+      description: bench.description || null,
+      address: bench.address || null,
+      photo_url: photo?.url ?? null,
+      photo_path: photo?.path ?? null,
+    })
+    .select("id")
+    .single();
   if (error) {
-    if (photo) supabase.storage.from(BUCKET).remove([photo.path]);
+    if (photo) deletePhotoFile(photo.path);
     throw error;
   }
   return data.id as string;
 }
 
 /**
- * הספסל הקרוב ביותר לנקודה, גם אם הוא רחוק מהמפה שמוצגת. מחפשים ברדיוס שמתרחב (1, 5, 20, 100, 500 ק"מ)
- * ומחזירים את הקרוב ביותר שנמצא. null אם אין בכלל ספסלים באזור.
+ * The nearest bench to a point, even if it is far outside the visible map.
+ * Searches growing boxes (1, 5, 20, 100, 500 km) and returns the closest one found. null if there are none.
  */
 export async function fetchNearestItem(lat: number, lng: number): Promise<{ item: Item; meters: number } | null> {
-  for (const km of [1, 5, 20, 100, 500]) {
-    const dLat = km / 111;
-    const dLng = km / (111 * Math.max(Math.cos((lat * Math.PI) / 180), 0.2));
-    const list = await fetchItemsInBounds({ south: lat - dLat, north: lat + dLat, west: lng - dLng, east: lng + dLng });
-    if (list.length === 0) continue;
-    let best = list[0], bestM = distanceMeters([lat, lng], [best.lat, best.lng]);
-    for (const i of list) {
-      const m = distanceMeters([lat, lng], [i.lat, i.lng]);
-      if (m < bestM) { best = i; bestM = m; }
+  for (const radiusKm of NEAREST_SEARCH_RADIUSES_KM) {
+    const deltaLat = radiusKm / KM_PER_DEGREE_LAT;
+    const deltaLng = radiusKm / (KM_PER_DEGREE_LAT * Math.max(Math.cos((lat * Math.PI) / 180), 0.2));
+    const benches = await fetchItemsInBounds({ south: lat - deltaLat, north: lat + deltaLat, west: lng - deltaLng, east: lng + deltaLng });
+    if (benches.length === 0) continue;
+
+    let closest = benches[0];
+    let closestMeters = distanceMeters([lat, lng], [closest.lat, closest.lng]);
+    for (const bench of benches) {
+      const meters = distanceMeters([lat, lng], [bench.lat, bench.lng]);
+      if (meters < closestMeters) {
+        closest = bench;
+        closestMeters = meters;
+      }
     }
-    // התיבה היא ריבוע: ספסל בפינה עשוי להיות רחוק מהרדיוס, לכן מקבלים רק מי שבתוך הרדיוס (או את הקרוב בסבב האחרון)
-    if (bestM <= km * 1000 || km === 500) return { item: best, meters: bestM };
+    // The box is a square: a bench in its corner may be outside the radius, so accept only benches
+    // inside the radius (or the closest one in the last round)
+    const isLastRound = radiusKm === NEAREST_SEARCH_RADIUSES_KM[NEAREST_SEARCH_RADIUSES_KM.length - 1];
+    if (closestMeters <= radiusKm * 1000 || isLastRound) return { item: closest, meters: closestMeters };
   }
   return null;
 }
 
-/** טוען ספסל בודד לפי מזהה (לקישור שיתוף). null אם כבר לא קיים. */
+/** Loads one bench by id (for a shared link). null if it no longer exists. */
 export async function fetchItemById(id: string): Promise<Item | null> {
   const { data, error } = await supabase.from("items").select("*").eq("id", id).maybeSingle();
   if (error) throw error;
@@ -65,45 +101,62 @@ export async function fetchItemById(id: string): Promise<Item | null> {
 }
 
 /**
- * מחליף ספסל קיים בספסל חדש באותו מקום (אותה כתובת): תיאור חדש, ותמונה חדשה או הישנה (keepPhoto).
- * קודם יוצרים את החדש, ורק אחר כך מוחקים את הישן. אם היצירה נכשלת, הישן נשאר כמו שהיה.
+ * Replaces a bench with a new one at the same place (same address): new description, and a new photo
+ * or the old one (`keepExistingPhoto`). The new row is created FIRST and only then is the old one deleted,
+ * so if creating fails, the old bench stays as it was.
  */
-export async function replaceItem(old: Item, p: { blob: Blob | null; keepPhoto: boolean; description: string }): Promise<string> {
-  const uploaded = p.blob ? await uploadPhoto(p.blob) : null;
-  const reuse = !uploaded && p.keepPhoto && !!old.photo_url;
-  const photo_url = uploaded?.url ?? (reuse ? old.photo_url : null);
-  const photo_path = uploaded?.path ?? (reuse ? old.photo_path : null);
+export async function replaceItem(oldBench: Item, update: BenchDraft & { keepExistingPhoto: boolean }): Promise<string> {
+  const uploaded = update.photo ? await uploadPhoto(update.photo) : null;
+  const reuseOldPhoto = !uploaded && update.keepExistingPhoto && !!oldBench.photo_url;
+  const photo_url = uploaded?.url ?? (reuseOldPhoto ? oldBench.photo_url : null);
+  const photo_path = uploaded?.path ?? (reuseOldPhoto ? oldBench.photo_path : null);
 
-  const { data, error } = await supabase.from("items").insert({
-    lat: old.lat, lng: old.lng, description: p.description || null, address: old.address, photo_url, photo_path,
-  }).select("id").single();
+  const { data, error } = await supabase
+    .from("items")
+    .insert({
+      lat: oldBench.lat,
+      lng: oldBench.lng,
+      description: update.description || null,
+      address: oldBench.address,
+      photo_url,
+      photo_path,
+    })
+    .select("id")
+    .single();
   if (error) {
-    if (uploaded) supabase.storage.from(BUCKET).remove([uploaded.path]);
+    if (uploaded) deletePhotoFile(uploaded.path);
     throw error;
   }
+  const newBenchId = data.id as string;
 
-  // הספסל החדש כבר על המפה. מסירים את הישן (ואת התמונה הישנה, אם היא לא נשארה בשימוש).
-  const del = await supabase.from("items").delete().eq("id", old.id);
-  if (del.error) { console.error(del.error); return data.id as string; } // נשארה גרסה ישנה: לא מכשילים את הפעולה, החדש כבר פורסם
-  if (old.photo_path && old.photo_path !== photo_path) supabase.storage.from(BUCKET).remove([old.photo_path]);
-  return data.id as string;
+  // The new bench is already on the map. Remove the old one (and its photo, unless it is reused).
+  const deletion = await supabase.from("items").delete().eq("id", oldBench.id);
+  if (deletion.error) {
+    // An old version stays, but the new one is published: do not fail the action
+    console.error(deletion.error);
+    return newBenchId;
+  }
+  if (oldBench.photo_path && oldBench.photo_path !== photo_path) deletePhotoFile(oldBench.photo_path);
+  return newBenchId;
 }
 
-/** מוחק את הפריט. מחזיר false אם הוא כבר לא היה קיים (מישהו אחר כבר לקח אותו). */
-export async function removeItem(item: Item): Promise<boolean> {
-  const { data, error } = await supabase.from("items").delete().eq("id", item.id).select("id");
+/** Deletes the bench. Returns false if it was already gone (someone else took it first). */
+export async function removeItem(bench: Item): Promise<boolean> {
+  const { data, error } = await supabase.from("items").delete().eq("id", bench.id).select("id");
   if (error) throw error;
   if (!data || data.length === 0) return false;
-  if (item.photo_path) supabase.storage.from(BUCKET).remove([item.photo_path]);
+  if (bench.photo_path) deletePhotoFile(bench.photo_path);
   return true;
 }
 
-/** מאזין בזמן אמת להוספה/הסרה של פריטים אצל כל המשתמשים. מחזיר פונקציית ניקוי. */
-export function subscribeItems(onInsert: (i: Item) => void, onDelete: (id: string) => void) {
-  const ch = supabase
+/** Listens in real time to benches added or removed by anyone. Returns an unsubscribe function. */
+export function subscribeItems(onInsert: (bench: Item) => void, onDelete: (benchId: string) => void) {
+  const channel = supabase
     .channel("items")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "items" }, (p) => onInsert(p.new as Item))
-    .on("postgres_changes", { event: "DELETE", schema: "public", table: "items" }, (p) => onDelete((p.old as { id: string }).id))
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "items" }, (payload) => onInsert(payload.new as Item))
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: "items" }, (payload) => onDelete((payload.old as { id: string }).id))
     .subscribe();
-  return () => { supabase.removeChannel(ch); };
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }

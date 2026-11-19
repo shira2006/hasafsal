@@ -1,0 +1,27 @@
+.input {
+  text-overflow: ellipsis;
+}
+/* The browser's built-in clear button of a search field (blue by default), in our colors */
+.input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236b7b82' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 3l10 10M13 3L3 13'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.section {
+  padding-inline-end: 4px;
+}
+
+/* No outline around the icon buttons; keyboard users get a soft background instead */
+.iconButton:focus-visible {
+  outline: none;
+  background: rgba(59, 74, 82, 0.08);
+}
+.iconButton:disabled,
+.iconButton[data-disabled] {
+  background: none;
+  opacity: 0.35;
+}
