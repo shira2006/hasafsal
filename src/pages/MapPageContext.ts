@@ -8,8 +8,6 @@ import type { LatLng } from "../types";
  * MapPage owns the things the MAP also needs (the benches, the viewport, the add flow's pin), and the panels use them.
  */
 export interface MapPageContext {
-  /** Where the user is (GPS), or null */
-  userPosition: LatLng | null;
   /** The benches on the map, and a way to add one (see useBench) */
   benches: Pick<ReturnType<typeof useBenchesInView>, "benchesById" | "rememberBench">;
   /** Move the map so a point is in view */

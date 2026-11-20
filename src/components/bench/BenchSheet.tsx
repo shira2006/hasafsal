@@ -1,8 +1,9 @@
 import { ActionIcon, CloseButton, Stack, Text } from "@mantine/core";
-import type { BenchAction, Item, LatLng } from "../../types";
+import type { BenchAction, Item } from "../../types";
 import { distanceMeters, formatDistance } from "../../lib/geo";
 import { MESSAGES } from "../../lib/messages";
 import { benchLink } from "../../lib/share";
+import { useUserPosition } from "../../stores/userLocationStore";
 import { useShare } from "../../hooks/share/useShare";
 import { CardField } from "../common/CardField";
 import { ShareIcon } from "../common/icons";
@@ -15,7 +16,6 @@ import classes from "./BenchSheet.module.css";
 
 interface Props {
   bench: Item;
-  userPosition: LatLng | null;
   /** "לקחתי": asks whether anything is left */
   onTook: BenchAction;
   /** "הוספתי לספסל": the bench stays and gets updated */
@@ -29,8 +29,9 @@ const formatPostedTime = (createdAt: string) =>
   new Date(createdAt).toLocaleString("he-IL", { dateStyle: "short", timeStyle: "short" });
 
 /** The bench view: when it was posted, photo, description, location, and the three actions. */
-export default function BenchSheet({ bench, userPosition, onTook, onAdded, onMissing, onClose }: Props) {
+export default function BenchSheet({ bench, onTook, onAdded, onMissing, onClose }: Props) {
   const { share } = useShare();
+  const userPosition = useUserPosition();
   const distance = userPosition ? formatDistance(distanceMeters(userPosition, [bench.lat, bench.lng])) : null;
   // Old benches saved a separate location note: show it after the description
   const descriptionText = [bench.description, bench.location_note].filter(Boolean).join("\n") || "ללא תיאור";

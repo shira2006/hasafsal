@@ -11,7 +11,7 @@ import { useMapPageContext } from "./MapPageContext";
 /** `#/b/<id>`: a bench's panel, with the three actions (took / added / not here). */
 export default function BenchPage() {
   const { benchId } = useParams();
-  const { userPosition, benches, focusOn } = useMapPageContext();
+  const { benches, focusOn } = useMapPageContext();
   const nav = usePanelNavigation();
 
   const state = useBench(benchId, benches);
@@ -30,7 +30,6 @@ export default function BenchPage() {
     <>
       <BenchSheet
         bench={bench}
-        userPosition={userPosition}
         onTook={actions.tookFromBench}
         onAdded={actions.addedToBench}
         onMissing={actions.reportMissing}

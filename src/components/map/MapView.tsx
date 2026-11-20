@@ -3,6 +3,7 @@ import type L from "leaflet";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import type { Item, LatLng } from "../../types";
 import type { MapViewport } from "../../hooks/map/useMapViewport";
+import { useUserPosition } from "../../stores/userLocationStore";
 import { benchPinIcon, newBenchPinIcon, selectedBenchPinIcon, userPositionIcon } from "./mapIcons";
 import { MoveReporter, PinScaler, ResizeWatcher, TapToPlace } from "./mapControllers";
 import classes from "./MapView.module.css";
@@ -14,7 +15,6 @@ const DEFAULT_ZOOM = 16;
 interface Props {
   benches: Item[];
   selectedBenchId: string | null;
-  userPosition: LatLng | null;
   /** Location of the bench being added (null when not adding) */
   newBenchLocation: LatLng | null;
   /** The user is placing the new bench: its heart can be dragged, and tapping the map moves it */
@@ -29,13 +29,13 @@ interface Props {
 export default function MapView({
   benches,
   selectedBenchId,
-  userPosition,
   newBenchLocation,
   isPlacingNewBench,
   viewport,
   onNewBenchMoved,
   onBenchClick,
 }: Props) {
+  const userPosition = useUserPosition();
   const newBenchPinHandlers = useMemo(
     () => ({
       dragend: (event: L.LeafletEvent) => {

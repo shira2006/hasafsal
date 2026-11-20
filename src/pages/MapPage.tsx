@@ -9,11 +9,11 @@ import { useAddBenchFlow } from "../hooks/add/useAddBenchFlow";
 import { useBenchesInView } from "../hooks/map/useBenchesInView";
 import { useCenterOnFirstFix } from "../hooks/map/useCenterOnFirstFix";
 import { useConnectionStatus } from "../hooks/common/useConnectionStatus";
-import { useGeolocation } from "../hooks/map/useGeolocation";
 import { useMapViewport } from "../hooks/map/useMapViewport";
 import { useNearestBench } from "../hooks/bench/useNearestBench";
 import { usePanelNavigation } from "../hooks/routing/usePanelNavigation";
 import { useSharePrompt } from "../hooks/share/useSharePrompt";
+import { useUserAccuracy, useUserPosition, useWatchUserLocation } from "../stores/userLocationStore";
 import type { Item } from "../types";
 import FloatingMenu from "../components/map/FloatingMenu";
 import MapView from "../components/map/MapView";
@@ -32,7 +32,9 @@ export default function MapPage() {
   const nav = usePanelNavigation();
   const selectedBenchId = selectedBenchIdOf(route);
 
-  const { position: userPosition, accuracyMeters } = useGeolocation(() => toast.info(MESSAGES.noLocationAccess));
+  useWatchUserLocation();
+  const userPosition = useUserPosition();
+  const accuracyMeters = useUserAccuracy();
 
   // The map already has its place: either we were opened straight on a bench (a shared link), or the user is coming
   // back from another page and the map restored where it was looking. Then do not jump to the user's position.
@@ -84,7 +86,6 @@ export default function MapPage() {
   });
 
   const outletContext: MapPageContext = {
-    userPosition,
     benches,
     focusOn: viewport.focusOn,
     addFlow,
@@ -98,7 +99,6 @@ export default function MapPage() {
           <MapView
             benches={benches.benches}
             selectedBenchId={selectedBenchId}
-            userPosition={userPosition}
             newBenchLocation={addFlow.chosenLocation}
             isPlacingNewBench={addFlow.isPlacingOnMap}
             viewport={viewport}
