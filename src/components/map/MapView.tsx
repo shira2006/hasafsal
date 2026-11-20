@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import type L from "leaflet";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
-import type { Bounds, Item, LatLng } from "../../types";
-import type { MapCamera } from "../../hooks/useMapCamera";
+import type { Item, LatLng } from "../../types";
+import type { MapViewport } from "../../hooks/useMapViewport";
 import { benchPinIcon, newBenchPinIcon, selectedBenchPinIcon, userPositionIcon } from "./mapIcons";
 import { BoundsReporter, PinScaler, ResizeWatcher, TapToPlace } from "./mapControllers";
 import classes from "./MapView.module.css";
@@ -18,12 +18,10 @@ interface Props {
   newBenchLocation: LatLng | null;
   /** The user is placing the new bench: its heart can be dragged, and tapping the map moves it */
   isPlacingNewBench: boolean;
-  /** Commands that move the map (see useMapCamera); the map attaches itself to it */
-  camera: MapCamera;
+  /** The map's viewport (see useMapViewport): the map attaches itself to it and reports its bounds to it */
+  viewport: MapViewport;
   onNewBenchMoved: (point: LatLng) => void;
   onBenchClick: (benchId: string) => void;
-  /** `movedByApp` = true when the app moved the map (heart tap, recenter, resize), not the user */
-  onBoundsChange: (bounds: Bounds, movedByApp: boolean) => void;
 }
 
 /** The Leaflet map: OpenStreetMap tiles, bench hearts, the user's dot and the new-bench pin. */
@@ -33,10 +31,9 @@ export default function MapView({
   userPosition,
   newBenchLocation,
   isPlacingNewBench,
-  camera,
+  viewport,
   onNewBenchMoved,
   onBenchClick,
-  onBoundsChange,
 }: Props) {
   const newBenchPinHandlers = useMemo(
     () => ({
@@ -49,11 +46,11 @@ export default function MapView({
   );
 
   return (
-    <MapContainer ref={camera.attachMap} center={DEFAULT_CENTER} zoom={16} zoomControl={false} className={classes.map}>
+    <MapContainer ref={viewport.attachMap} center={DEFAULT_CENTER} zoom={16} zoomControl={false} className={classes.map}>
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} attribution="© OpenStreetMap" />
 
-      <BoundsReporter onBoundsChange={onBoundsChange} consumeAppMoveFlag={camera.consumeAppMoveFlag} />
-      <ResizeWatcher markAppMove={camera.markAppMove} />
+      <BoundsReporter onBoundsChange={viewport.reportBounds} />
+      <ResizeWatcher markAppMove={viewport.markAppMove} />
       <PinScaler />
       <TapToPlace isActive={isPlacingNewBench && newBenchLocation !== null} onPlace={onNewBenchMoved} />
 

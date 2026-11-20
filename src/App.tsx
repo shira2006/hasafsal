@@ -5,7 +5,8 @@ import { openedWithBenchLink } from "./lib/share";
 import { toast } from "./lib/toast";
 import { useHashView } from "./hooks/useHashView";
 import { useGeolocation } from "./hooks/useGeolocation";
-import { useMapCamera } from "./hooks/useMapCamera";
+import { useMapViewport } from "./hooks/useMapViewport";
+import { useCenterOnFirstFix } from "./hooks/useCenterOnFirstFix";
 import { useActivePanel } from "./hooks/useActivePanel";
 import { useBenchesInView } from "./hooks/useBenchesInView";
 import { useConnectionStatus } from "./hooks/useConnectionStatus";
@@ -36,7 +37,8 @@ export default function App() {
 
   // Opened from a shared bench link: the map starts on that bench, not on the user
   const [openedFromLink] = useState(openedWithBenchLink);
-  const camera = useMapCamera({ userPosition, skipFirstCenter: openedFromLink });
+  const viewport = useMapViewport();
+  useCenterOnFirstFix(viewport.centerOn, userPosition, openedFromLink);
 
   const { panel, selectedBenchId, ...panels } = useActivePanel();
   const sharePrompt = useSharePrompt();
@@ -48,6 +50,7 @@ export default function App() {
   });
 
   const benches = useBenchesInView({
+    bounds: viewport.bounds,
     onBenchDeleted: (benchId) => {
       const deletedByThisUser = benchActions.consumeOwnDeletion(benchId);
       if (benchId !== selectedBenchId) return;
@@ -62,8 +65,9 @@ export default function App() {
     isOpen: panel.type === "add",
     userPosition,
     userAccuracyMeters: accuracyMeters,
-    visibleBounds: benches.visibleBounds,
-    focusOn: camera.focusOn,
+    mapCenter: viewport.center,
+    mapBounds: viewport.bounds,
+    focusOn: viewport.focusOn,
     onPublished: (benchId) => {
       panels.closePanel();
       sharePrompt.offerShare(benchId, MESSAGES.publishThanks);
@@ -73,7 +77,7 @@ export default function App() {
   function showBench(bench: Item) {
     benchActions.cancelLeftoverQuestion();
     panels.showBench(bench.id);
-    camera.focusOn([bench.lat, bench.lng]);
+    viewport.focusOn([bench.lat, bench.lng]);
   }
 
   /** A bench found outside the current list (shared link, nearest bench): remember it, then show it. */
@@ -89,7 +93,7 @@ export default function App() {
 
   function openAddFlow() {
     benchActions.cancelLeftoverQuestion();
-    if (addFlow.open()) panels.startAdd();
+    panels.startAdd();
   }
 
   useSharedBenchLink(rememberAndShowBench);
@@ -98,7 +102,7 @@ export default function App() {
     skipStartupFit: openedFromLink,
     onShowBench: rememberAndShowBench,
     onRememberBench: benches.rememberBench,
-    fitToPoints: camera.fitToPoints,
+    fitToPoints: viewport.fitToPoints,
   });
 
   const shownBench = panel.type === "bench" ? (benches.benchesById.get(panel.benchId) ?? null) : null;
@@ -118,20 +122,19 @@ export default function App() {
             userPosition={userPosition}
             newBenchLocation={addFlow.chosenLocation}
             isPlacingNewBench={addFlow.isPlacingOnMap}
-            camera={camera}
+            viewport={viewport}
             onNewBenchMoved={addFlow.moveToMapPoint}
             onBenchClick={handleBenchClick}
-            onBoundsChange={benches.handleBoundsChange}
           />
           <div className={classes.floatingMenu}>
             <FloatingMenu
               showAddButton={panel.type !== "add"}
               onAdd={openAddFlow}
               onNearestBench={goToNearestBench}
-              onRecenter={() => (userPosition ? camera.recenterOnUser() : toast.info(MESSAGES.lookingForLocation))}
+              onRecenter={() => (userPosition ? viewport.centerOn(userPosition) : toast.info(MESSAGES.lookingForLocation))}
             />
           </div>
-          <LoadingBenchesPill isLoading={benches.isSlowUserLoad} />
+          <LoadingBenchesPill isLoading={benches.isSlowLoad && !viewport.movedByApp} />
           {addFlow.isPlacingOnMap && <PlacingBar onConfirm={() => addFlow.setIsPlacingOnMap(false)} />}
         </div>
 
@@ -156,22 +159,7 @@ export default function App() {
           />
         )}
 
-        {panel.type === "add" && (
-          <AddBenchSheet
-            locationLabel={addFlow.locationLabel}
-            isResolvingAddress={addFlow.isResolvingAddress}
-            isCurrentLocation={addFlow.locationSource === "current"}
-            isChosenOnMap={addFlow.locationSource === "map"}
-            canUseCurrentLocation={userPosition !== null}
-            isPlacingOnMap={addFlow.isPlacingOnMap}
-            debugInfo={addFlow.debugInfo}
-            onSubmit={addFlow.publish}
-            onSearchAddress={addFlow.searchAddress}
-            onUseCurrentLocation={addFlow.switchToCurrentLocation}
-            onChooseOnMap={() => addFlow.setIsPlacingOnMap(true)}
-            onClose={panels.closePanel}
-          />
-        )}
+        {panel.type === "add" && <AddBenchSheet flow={addFlow} onClose={panels.closePanel} />}
       </div>
 
       {sharePrompt.prompt && (

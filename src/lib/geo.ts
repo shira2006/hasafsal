@@ -1,4 +1,4 @@
-import type { LatLng } from "../types";
+import type { Bounds, LatLng } from "../types";
 
 const EARTH_RADIUS_M = 6371000;
 const DEGREES_TO_RADIANS = Math.PI / 180;
@@ -16,4 +16,9 @@ export function distanceMeters(from: LatLng, to: LatLng): number {
 /** "350 מ'" under a kilometer, otherwise "1.2 ק"מ". */
 export function formatDistance(meters: number): string {
   return meters < 1000 ? `${Math.round(meters)} מ'` : `${(meters / 1000).toFixed(1)} ק"מ`;
+}
+
+/** The middle of a rectangle on the map. */
+export function boundsCenter(bounds: Bounds): LatLng {
+  return [(bounds.south + bounds.north) / 2, (bounds.west + bounds.east) / 2];
 }

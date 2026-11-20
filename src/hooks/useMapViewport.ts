@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import type { LatLng } from "../types";
+import { boundsCenter } from "../lib/geo";
+import type { Bounds, LatLng } from "../types";
 import { MEDIA_QUERIES } from "../theme/breakpoints";
-import { useLatestRef } from "./useLatestRef";
 
-/** Zoom used when centering on the user */
+/** Zoom used when centering on a point */
 const DEFAULT_ZOOM = 17;
 /** Focusing on a point never zooms out below this */
 const MIN_FOCUS_ZOOM = 16;
@@ -13,26 +13,30 @@ const MOBILE_SHEET_SHIFT = 0.2;
 /** How long an "app moved the map" mark waits for the move to happen before it is cleared */
 const APP_MOVE_MARK_MS = 1000;
 
-interface Options {
-  userPosition: LatLng | null;
-  /** Opened from a bench link: the map is already on that bench, so do not jump to the first GPS position */
-  skipFirstCenter: boolean;
+/** The part of the world the map shows right now, and who moved it. */
+interface ViewportState {
+  bounds: Bounds;
+  /** The last move was started by the app (tapping a heart, recentering...), not by the user dragging or zooming */
+  movedByApp: boolean;
 }
 
 /**
- * Commands for the Leaflet map: `focusOn`, `fitToPoints`, `recenterOnUser`.
- * They are plain functions that move the map directly. A command sent before the map exists
- * (very early on startup) waits and runs as soon as the map is attached.
+ * The map's viewport: what part of the map is visible (it updates after every move), and commands to move it.
+ * ("Viewport" like a window onto the map. It has nothing to do with the phone's photo camera.)
  *
- * It also tells the bench loader WHO moved the map: moves started here are marked "by the app",
- * so a drag or zoom by the user can be told apart (the loading pill is shown only for user moves).
+ * - State: `bounds`, `center`, `movedByApp`
+ * - Commands: `focusOn`, `fitToPoints`, `centerOn`. They move Leaflet directly; a command sent before the map exists
+ *   (very early on startup) waits and runs as soon as the map is attached.
+ * - The map calls `attachMap` once and `reportBounds` after every move.
+ *
+ * It knows nothing about the user's GPS position or about benches: other hooks combine it with those.
  */
-export function useMapCamera({ userPosition, skipFirstCenter }: Options) {
+export function useMapViewport() {
+  const [state, setState] = useState<ViewportState | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const queuedCommandsRef = useRef<Array<(map: L.Map) => void>>([]);
   const appMoveFlagRef = useRef(false);
   const appMoveTimerRef = useRef<ReturnType<typeof setTimeout>>();
-  const userPositionRef = useLatestRef(userPosition);
 
   /** Mark that the NEXT map move was started by the app (the mark clears itself if no move happens). */
   const markAppMove = useCallback(() => {
@@ -43,11 +47,11 @@ export function useMapCamera({ userPosition, skipFirstCenter }: Options) {
     }, APP_MOVE_MARK_MS);
   }, []);
 
-  /** Read and clear the mark: true if the move that just ended was started by the app. */
-  const consumeAppMoveFlag = useCallback(() => {
-    const wasByApp = appMoveFlagRef.current;
+  /** The map calls this after every move with its new bounds. */
+  const reportBounds = useCallback((bounds: Bounds) => {
+    const movedByApp = appMoveFlagRef.current;
     appMoveFlagRef.current = false;
-    return wasByApp;
+    setState({ bounds, movedByApp });
   }, []);
 
   const withMap = useCallback((command: (map: L.Map) => void) => {
@@ -88,29 +92,32 @@ export function useMapCamera({ userPosition, skipFirstCenter }: Options) {
     [withMap, markAppMove]
   );
 
-  /** Center the map on the user's position (the "my location" button). */
-  const recenterOnUser = useCallback(() => {
-    const position = userPositionRef.current;
-    if (!position) return;
-    withMap((map) => {
-      markAppMove();
-      map.setView(position, DEFAULT_ZOOM);
-    });
-  }, [userPositionRef, withMap, markAppMove]);
+  /** Put `position` exactly in the middle of the map (the "my location" button). */
+  const centerOn = useCallback(
+    (position: LatLng) => {
+      withMap((map) => {
+        markAppMove();
+        map.setView(position, DEFAULT_ZOOM);
+      });
+    },
+    [withMap, markAppMove]
+  );
 
-  // Center on the user once, when the first position arrives
-  const didCenterOnFirstFixRef = useRef(false);
-  useEffect(() => {
-    if (!userPosition || didCenterOnFirstFixRef.current) return;
-    didCenterOnFirstFixRef.current = true;
-    if (skipFirstCenter) return;
-    withMap((map) => {
-      markAppMove();
-      map.setView(userPosition, DEFAULT_ZOOM);
-    });
-  }, [userPosition, skipFirstCenter, withMap, markAppMove]);
+  const bounds = state?.bounds ?? null;
+  // Same array while the bounds are the same, so it is safe to use as a dependency
+  const center = useMemo(() => (bounds ? boundsCenter(bounds) : null), [bounds]);
 
-  return { attachMap, markAppMove, consumeAppMoveFlag, focusOn, fitToPoints, recenterOnUser };
+  return {
+    bounds,
+    center,
+    movedByApp: state?.movedByApp ?? false,
+    attachMap,
+    markAppMove,
+    reportBounds,
+    focusOn,
+    fitToPoints,
+    centerOn,
+  };
 }
 
-export type MapCamera = ReturnType<typeof useMapCamera>;
+export type MapViewport = ReturnType<typeof useMapViewport>;

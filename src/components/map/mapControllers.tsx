@@ -1,7 +1,7 @@
 /**
  * Small invisible components that live inside <MapContainer> and talk to Leaflet through `useMap()`.
  * Each one does one job, so MapView itself stays a plain list of layers.
- * (Moving the map on command is not here: that is the useMapCamera hook.)
+ * (Moving the map on command is not here: that is the useMapViewport hook.)
  */
 import { useCallback, useEffect } from "react";
 import { useMap, useMapEvents } from "react-leaflet";
@@ -13,22 +13,13 @@ const MIN_PIN_SCALE = 0.4;
 const MAX_PIN_SCALE = 1.15;
 const PIN_SCALE_PER_ZOOM_LEVEL = 0.15;
 
-/** Reports the visible bounds on mount and after every move. `movedByApp` tells app moves from user drags/zooms. */
-export function BoundsReporter({
-  onBoundsChange,
-  consumeAppMoveFlag,
-}: {
-  onBoundsChange: (bounds: Bounds, movedByApp: boolean) => void;
-  consumeAppMoveFlag: () => boolean;
-}) {
+/** Reports the visible bounds on mount and after every move. */
+export function BoundsReporter({ onBoundsChange }: { onBoundsChange: (bounds: Bounds) => void }) {
   const map = useMap();
   const report = useCallback(() => {
     const bounds = map.getBounds();
-    onBoundsChange(
-      { south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast() },
-      consumeAppMoveFlag()
-    );
-  }, [map, onBoundsChange, consumeAppMoveFlag]);
+    onBoundsChange({ south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast() });
+  }, [map, onBoundsChange]);
 
   useMapEvents({ moveend: report });
   useEffect(report, [report]);
