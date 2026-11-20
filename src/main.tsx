@@ -1,7 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { DirectionProvider, MantineProvider } from "@mantine/core";
-import "@mantine/core/styles.css";
+import "./theme/mantineStyles";
 import "leaflet/dist/leaflet.css";
 import "./theme/global.css";
 import { cssVariablesResolver, theme } from "./theme/theme";
