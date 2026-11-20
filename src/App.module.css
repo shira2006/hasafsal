@@ -1,29 +1,7 @@
+/* The whole screen: navbar on top, the rest below (see pages/MapPage.module.css for the rest) */
 .app {
   position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
-}
-
-/* Everything under the navbar: the map, and the sheet (over it on mobile, next to it on desktop) */
-.stage {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-}
-.mapArea {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-}
-
-/* Hide the floating buttons while placing the pin, and on mobile while a sheet covers them */
-.stage[data-placing] .floatingMenu {
-  display: none;
-}
-@media (max-width: $mobile-max) {
-  .stage[data-has-sheet] .floatingMenu {
-    display: none;
-  }
 }

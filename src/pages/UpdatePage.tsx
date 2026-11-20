@@ -1,0 +1,42 @@
+import { useParams, useSearchParams } from "react-router";
+import { useBench } from "../hooks/useBench";
+import { useBenchUpdate } from "../hooks/useBenchUpdate";
+import { useFocusBench } from "../hooks/useFocusBench";
+import { usePanelNavigation } from "../hooks/usePanelNavigation";
+import { parseUpdateMode } from "../lib/routes";
+import UpdateBenchSheet from "../components/update/UpdateBenchSheet";
+import BenchUnavailable from "./BenchUnavailable";
+import { useMapPageContext } from "./MapPageContext";
+
+/** `#/b/<id>/update?mode=took|added`: update a bench (same place, new description and photo). */
+export default function UpdatePage() {
+  const { benchId } = useParams();
+  const [searchParams] = useSearchParams();
+  const mode = parseUpdateMode(searchParams.get("mode"));
+  const { benches, focusOn, offerShare } = useMapPageContext();
+  const nav = usePanelNavigation();
+
+  const state = useBench(benchId, benches);
+  const bench = state.status === "found" ? state.bench : null;
+  useFocusBench(bench, focusOn);
+
+  const { submitUpdate } = useBenchUpdate({
+    onUpdated: (newBenchId, message) => {
+      nav.closePanel();
+      offerShare(newBenchId, message);
+    },
+  });
+
+  if (state.status === "missing" || state.status === "failed") return <BenchUnavailable reason={state.status} />;
+  if (!bench) return null; // still loading
+
+  return (
+    <UpdateBenchSheet
+      key={bench.id}
+      bench={bench}
+      mode={mode}
+      onSubmit={(draft) => submitUpdate(bench, mode, draft)}
+      onClose={() => nav.openBench(bench.id)}
+    />
+  );
+}

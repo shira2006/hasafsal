@@ -11,7 +11,8 @@
 
 ```
 src/
-  App.tsx            מחבר את ה-hooks ומסדר את המסך
+  App.tsx            מעטפת: סרגל עליון ונתיבים (React Router)
+  pages/             המסכים: MapPage (המפה, נשארת טעונה) והפאנלים שלה: ספסל, עדכון, הוספה
   hooks/             כל הלוגיקה: hook אחד לכל קובץ (טעינת ספסלים, הוספה, עדכון, מפה, קישורים)
   components/        לפי נושא: bench/, add/, update/, map/, dialogs/, layout/, about/, common/
   theme/             ערכת העיצוב של Mantine (צבעים, גופן, מסגרות) וה-CSS הגלובלי היחיד

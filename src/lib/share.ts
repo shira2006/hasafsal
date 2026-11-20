@@ -1,14 +1,7 @@
-/** Link to one bench: opens the map centered on it, with the bench selected. */
-export const benchLink = (benchId: string) => `${location.origin}/#/b/${benchId}`;
+import { ROUTES } from "./routes";
 
-/** The bench id from a shared link hash (#/b/<id>), or null. */
-export function benchIdFromHash(hash = location.hash): string | null {
-  const match = /^#\/b\/([0-9a-f-]{36})$/i.exec(hash);
-  return match ? match[1] : null;
-}
-
-/** True if the app was opened from a shared bench link (#/b/<id>). Then the map starts on that bench, not on the user. */
-export const openedWithBenchLink = () => benchIdFromHash() !== null;
+/** Link to one bench: opens the map centered on it, with the bench panel open (see lib/routes.ts). */
+export const benchLink = (benchId: string) => `${location.origin}/#${ROUTES.bench(benchId)}`;
 
 export type ShareResult = "shared" | "copied" | "cancelled";
 
