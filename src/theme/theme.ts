@@ -13,31 +13,24 @@ import {
   type CSSVariablesResolver,
 } from "@mantine/core";
 import { DESKTOP_MIN_WIDTH_PX } from "./breakpoints";
+import paletteColors from "./palette.json";
 import classes from "./components.module.css";
 
 /**
- * The app palette: pastel, illustrated. The ONE place colors are defined.
+ * The app palette: pastel, illustrated. The ONE place colors are defined (palette.json), because it is also read
+ * by PostCSS (so CSS that loads before JavaScript, like boot.css, can use it as $color-<name>).
  * Each color becomes a Mantine theme color, so:
  *   - components accept it by name:        <Button color="sage">
  *   - CSS modules read it as a variable:   var(--mantine-color-sage-6)
  * (every color is a single flat value, so shade 6 is "the" color)
+ *
+ * What each one is for: paper = page and sheet background; cream = navbar and PWA theme color;
+ * peach = main buttons, active tab; butter = helper buttons; sage = positive actions (took, publish);
+ * sky = "added to bench", share; pinkSoft = hearts on the map; pink = selected heart and icons;
+ * ink = text and outlines; inkSoft = secondary text; danger = error text; userDot = "you are here";
+ * overlay = dark backdrop behind dialogs and the full-size photo.
  */
-export const palette = {
-  paper: "#fff7ea", // page and sheet background
-  cream: "#ffefd6", // navbar, PWA theme color
-  peach: "#f8c3ae", // main buttons, active tab, "not here"
-  butter: "#f9e3a0", // helper buttons (navigation, photo)
-  sage: "#bfdcb8", // positive actions (took, publish)
-  sky: "#bee1e6", // "added to bench", share
-  lilac: "#dccfea",
-  pinkSoft: "#f4a0b8", // hearts on the map
-  pink: "#ee7d9c", // selected heart and selected icons
-  ink: "#3b4a52", // text and outlines
-  inkSoft: "#6b7b82", // secondary text
-  danger: "#9b2c2c", // error text
-  userDot: "#5aa7d8", // "you are here" dot on the map
-  overlay: "#232d32", // dark backdrop behind dialogs and the full-size photo
-} as const;
+export const palette = paletteColors;
 
 const FONT_FAMILY = '"Varela Round", system-ui, "Segoe UI", Arial, sans-serif';
 const INK = "var(--mantine-color-ink-6)";

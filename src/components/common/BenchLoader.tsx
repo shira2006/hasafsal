@@ -1,22 +1,12 @@
 import type { CSSProperties } from "react";
+import benchDrawing from "../../assets/bench-loader-paths.json";
 import classes from "./BenchLoader.module.css";
 
-// The logo bench, line by line (the same order you would draw a bench with a pencil)
-const BENCH_STROKES = [
-  "M34 34 L286 30 L288 92 L36 96 Z", // backrest
-  "M37 38 L283 34",
-  "M38 92 L285 88",
-  "M22 112 L298 108 L304 132 L20 138 Z", // seat
-  "M26 116 L296 112",
-  "M52 138 L46 178", // legs
-  "M268 136 L274 178",
-  "M50 96 L52 112", // supports
-  "M270 92 L268 110",
-];
-const HEART_PATH =
-  "M286 62 C274 53 266 46 266 37 C266 31 271 27 276 27 C280 27 284 29 286 33 C288 29 292 27 296 27 C301 27 306 31 306 37 C306 46 298 53 286 62 Z";
-const VIEWBOX_WIDTH = 324;
-const VIEWBOX_HEIGHT = 168;
+// The logo bench, line by line (the same order you would draw a bench with a pencil: backrest, seat, legs, supports).
+// The path data is shared with the first-paint loader in index.html (see bootLoaderPlugin in vite.config.ts).
+const { viewBox, strokes: BENCH_STROKES, heart: HEART_PATH } = benchDrawing;
+const VIEWBOX_WIDTH = viewBox.width;
+const VIEWBOX_HEIGHT = viewBox.height;
 
 interface Props {
   /** Drawing height in pixels */
@@ -38,7 +28,7 @@ export default function BenchLoader({ size = 40, label = "טוענים", showLab
   return (
     <span className={classes.loader} data-once={once || undefined} role="status" aria-label={label}>
       <svg
-        viewBox={`0 20 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`}
+        viewBox={`${viewBox.x} ${viewBox.y} ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`}
         height={size}
         width={(size * VIEWBOX_WIDTH) / VIEWBOX_HEIGHT}
         aria-hidden="true"
