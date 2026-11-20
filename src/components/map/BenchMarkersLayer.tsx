@@ -1,10 +1,9 @@
 import { Marker } from "react-leaflet";
-import { useActiveRoute } from "../../hooks/routing/useActiveRoute";
+import { useOpenBenchId } from "../../hooks/routing/useOpenBenchId";
 import { usePanelNavigation } from "../../hooks/routing/usePanelNavigation";
 import { useDelayedFlag } from "../../hooks/common/useDelayedFlag";
 import { useUnexpiredBenches } from "../../hooks/bench/useBenchExpiry";
 import { useMapBounds } from "../../hooks/map/useMapBounds";
-import { selectedBenchIdOf } from "../../lib/routes";
 import { useBenchesInBounds } from "../../queries/benchQueries";
 import { useBenchesRealtime } from "../../queries/useBenchesRealtime";
 import MapOverlay from "./MapOverlay";
@@ -17,7 +16,7 @@ import { benchPinIcon, selectedBenchPinIcon } from "./mapIcons";
  * notices by itself (it reads the same cache) and leaves: see BenchPage.
  */
 export default function BenchMarkersLayer() {
-  const selectedBenchId = selectedBenchIdOf(useActiveRoute());
+  const selectedBenchId = useOpenBenchId();
   const nav = usePanelNavigation();
 
   const { bounds, movedByApp } = useMapBounds();

@@ -1,13 +1,12 @@
 import { Button, Group } from "@mantine/core";
-import { Link } from "react-router";
+import { Link, useMatch } from "react-router";
 import logo from "../../assets/logo.svg";
-import { useActiveRoute } from "../../hooks/routing/useActiveRoute";
 import { ROUTES } from "../../lib/routes";
 import classes from "./Navbar.module.css";
 
 /** Top bar: logo and the two tabs. The current tab is filled. "Map" stays current while a bench or a sheet is open. */
 export default function Navbar() {
-  const isAboutOpen = useActiveRoute().type === "about";
+  const isAboutOpen = useMatch(ROUTES.about) !== null;
 
   const tabs = [
     { to: ROUTES.map, label: "תצוגת מפה", isCurrent: !isAboutOpen },

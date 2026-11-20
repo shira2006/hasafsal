@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { MapContainer, TileLayer } from "react-leaflet";
-import { useActiveRoute } from "../../hooks/routing/useActiveRoute";
+import { useLocation } from "react-router";
+import { useOpenBenchId } from "../../hooks/routing/useOpenBenchId";
 import { DEFAULT_MAP_CENTER } from "../../lib/geo";
 import { recallMapView } from "../../lib/lastMapView";
-import { selectedBenchIdOf } from "../../lib/routes";
+import { mapViewInSearch, parseMapView } from "../../lib/mapUrl";
 import BenchMarkersLayer from "./BenchMarkersLayer";
 import FollowSelectedBench from "./FollowSelectedBench";
 import MapControls from "./MapControls";
+import MapUrlSync from "./MapUrlSync";
 import NewBenchLayer from "./NewBenchLayer";
 import UserLocationLayer from "./UserLocationLayer";
 import { PinScaler, RememberView, ResizeWatcher } from "./mapControllers";
@@ -19,12 +21,16 @@ const DEFAULT_ZOOM = 16;
  * cache) itself, so this component has no props and no state of its own to pass around.
  */
 export default function MapView() {
-  const route = useActiveRoute();
-  // Where the map was looking the last time it was on screen (null the first time)
-  const [initialView] = useState(recallMapView);
-  // The map already has its place: we were opened straight on a bench (a shared link), or we are coming back from
-  // another page and the map restored where it was looking. Then do not jump to the user's position.
-  const [openedOnBench] = useState(() => selectedBenchIdOf(route) !== null);
+  const { search } = useLocation();
+  const openBenchId = useOpenBenchId();
+
+  // Where the map starts: the view in the URL (a copied link) first, then where the map was looking the last time it
+  // was on screen (we come back from the About page, which has no view in its URL), otherwise the default.
+  const [urlView] = useState(() => parseMapView(mapViewInSearch(search)));
+  const [initialView] = useState(() => urlView ?? recallMapView());
+  // The map already has its place (a view in the URL, a restored view, or a shared link to one bench):
+  // then do not jump to the user's position.
+  const [openedOnBench] = useState(() => openBenchId !== null);
   const mapHasItsPlace = openedOnBench || initialView !== null;
 
   return (
@@ -37,9 +43,10 @@ export default function MapView() {
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} attribution="© OpenStreetMap" />
 
       <RememberView />
+      <MapUrlSync />
       <ResizeWatcher />
       <PinScaler />
-      <FollowSelectedBench />
+      <FollowSelectedBench urlHasView={urlView !== null} />
 
       <UserLocationLayer mapHasItsPlace={mapHasItsPlace} />
       <BenchMarkersLayer />

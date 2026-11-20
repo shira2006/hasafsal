@@ -1,8 +1,9 @@
+import { useMatch } from "react-router";
 import { useMap } from "react-leaflet";
 import { useNearestBench } from "../../hooks/bench/useNearestBench";
-import { useActiveRoute } from "../../hooks/routing/useActiveRoute";
 import { usePanelNavigation } from "../../hooks/routing/usePanelNavigation";
 import { MESSAGES } from "../../lib/messages";
+import { ROUTES } from "../../lib/routes";
 import { centerOnPoint, fitToPoints } from "../../lib/mapCommands";
 import { toast } from "../../lib/toast";
 import { useUserPosition } from "../../stores/userLocationStore";
@@ -12,7 +13,7 @@ import MapOverlay from "./MapOverlay";
 /** The floating buttons over the map: add, nearest bench, my location. */
 export default function MapControls({ mapHasItsPlace }: { mapHasItsPlace: boolean }) {
   const map = useMap();
-  const route = useActiveRoute();
+  const isAddOpen = useMatch(ROUTES.add) !== null;
   const nav = usePanelNavigation();
   const userPosition = useUserPosition();
 
@@ -26,7 +27,7 @@ export default function MapControls({ mapHasItsPlace }: { mapHasItsPlace: boolea
   return (
     <MapOverlay>
       <FloatingMenu
-        showAddButton={route.type !== "add"}
+        showAddButton={!isAddOpen}
         onAdd={nav.openAdd}
         onNearestBench={goToNearestBench}
         onRecenter={() => (userPosition ? centerOnPoint(map, userPosition) : toast.info(MESSAGES.lookingForLocation))}

@@ -1,10 +1,11 @@
 import type L from "leaflet";
 import { useEffect, useMemo } from "react";
 import { Marker, useMap, useMapEvents } from "react-leaflet";
+import { useMatch } from "react-router";
 import { useLatestRef } from "../../hooks/common/useLatestRef";
 import { useNewBenchPoint } from "../../hooks/add/useNewBenchSpot";
-import { useActiveRoute } from "../../hooks/routing/useActiveRoute";
 import { focusOnPoint } from "../../lib/mapCommands";
+import { ROUTES } from "../../lib/routes";
 import { useNewBenchStore } from "../../stores/newBenchStore";
 import MapOverlay from "./MapOverlay";
 import { PlacingBar } from "./MapOverlays";
@@ -12,7 +13,7 @@ import { newBenchPinIcon } from "./mapIcons";
 
 /** The pin of the bench being added: only while the add screen is open. */
 export default function NewBenchLayer() {
-  return useActiveRoute().type === "add" ? <NewBenchPin /> : null;
+  return useMatch(ROUTES.add) ? <NewBenchPin /> : null;
 }
 
 function NewBenchPin() {
