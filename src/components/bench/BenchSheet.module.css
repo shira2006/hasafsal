@@ -52,15 +52,13 @@
 /* Keeps the poster's line breaks, and breaks very long words */
 .description {
   margin: 0;
-  font-size: 17px;
-  line-height: 1.55;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 .readMore {
   margin-top: 6px;
   font-size: 15px;
-  color: var(--app-ink);
+  color: var(--mantine-color-ink-6);
   text-decoration: underline;
 }
 
@@ -69,7 +67,7 @@
   position: sticky;
   bottom: 0;
   padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
-  background: var(--app-paper);
+  background: var(--mantine-color-paper-6);
 }
 .tookButton {
   font-size: 19px;

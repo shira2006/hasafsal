@@ -27,7 +27,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
       <Stack component="main" role="alert" mih="100%" align="center" justify="center" gap={10} p={24} ta="center">
         <Image src={benchDrawing} alt="" h={96} w="auto" />
         <Title order={1} fz={28}>אופס, משהו השתבש</Title>
-        <Text fz={17} c="dimmed" maw={360}>
+        <Text fz="lg" c="dimmed" maw={360}>
           קרתה לנו תקלה. אפשר לנסות לרענן את הדף, ואם זה חוזר, ספרו לנו דרך "עוד על הספסל".
         </Text>
         <Button mt={8} onClick={() => location.reload()}>רענון הדף</Button>

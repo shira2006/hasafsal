@@ -1,9 +1,10 @@
 import { useRef } from "react";
 import { Anchor, Button, FileButton, Group } from "@mantine/core";
+import { MEDIA_QUERIES } from "../../theme/breakpoints";
 import { CameraIcon } from "./icons";
 
 // On touch devices (phones) a small "choose from gallery" link is added. On desktop only the main button (file dialog).
-const IS_TOUCH_DEVICE = typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
+const IS_TOUCH_DEVICE = typeof window !== "undefined" && !!window.matchMedia?.(MEDIA_QUERIES.touchDevice).matches;
 
 interface Props {
   /** There is already a photo (the button replaces it) */
@@ -39,7 +40,7 @@ export default function PhotoPicker({ isReplacing, onFileChosen }: Props) {
       {IS_TOUCH_DEVICE && (
         <FileButton accept="image/*" onChange={handleFile} resetRef={resetGalleryInputRef}>
           {(props) => (
-            <Anchor component="button" type="button" fz={14} {...props}>
+            <Anchor component="button" type="button" fz="sm" {...props}>
               או בחירה מהגלריה
             </Anchor>
           )}

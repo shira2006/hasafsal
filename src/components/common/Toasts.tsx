@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             onClick={() => dismiss(toast.id)}
             role={toast.kind === "error" ? "alert" : "status"}
           >
-            <ThemeIcon color={ICON_COLORS[toast.kind]} radius="xl" size={26} c="ink" aria-hidden="true">
+            <ThemeIcon color={ICON_COLORS[toast.kind]} radius="50%" size={26} c="ink" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                 {ICON_PATHS[toast.kind]}
               </svg>

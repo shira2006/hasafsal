@@ -27,7 +27,7 @@ export default function Navbar() {
               href={tab.href}
               variant={isCurrent ? "filled" : "outline"}
               color={isCurrent ? "peach" : "ink"}
-              radius="sm"
+              radius="xs"
               className={classes.tab}
               aria-current={isCurrent ? "page" : undefined}
             >

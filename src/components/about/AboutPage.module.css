@@ -4,7 +4,7 @@
   inset: 0;
   z-index: 1500;
   overflow: auto;
-  background: var(--app-paper);
+  background: var(--mantine-color-paper-6);
 }
 .inner {
   padding-top: 28px;
@@ -41,5 +41,5 @@
 .credit {
   margin-top: 28px;
   font-size: 13px;
-  color: var(--app-ink-soft);
+  color: var(--mantine-color-dimmed);
 }

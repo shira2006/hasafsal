@@ -27,7 +27,7 @@ export function LoadingBenchesPill({ isLoading }: { isLoading: boolean }) {
 export function PlacingBar({ onConfirm }: { onConfirm: () => void }) {
   return (
     <Paper withBorder className={classes.placingBar} role="status">
-      <Text fz={15}>גוררים את הלב, או מקישים על המפה, למקום המדויק</Text>
+      <Text fz="sm">גוררים את הלב, או מקישים על המפה, למקום המדויק</Text>
       <Button size="sm" onClick={onConfirm}>אישור מיקום</Button>
     </Paper>
   );

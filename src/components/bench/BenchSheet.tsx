@@ -41,8 +41,8 @@ export default function BenchSheet({ bench, userPosition, onTook, onAdded, onMis
       <SheetHeader
         lead={
           <Stack gap={0} className={classes.summary}>
-            <Text fz={14} c="dimmed">פורסם {formatPostedTime(bench.created_at)}</Text>
-            {distance && <Text fz={14} c="dimmed">{distance} ממך</Text>}
+            <Text fz="sm" c="dimmed">פורסם {formatPostedTime(bench.created_at)}</Text>
+            {distance && <Text fz="sm" c="dimmed">{distance} ממך</Text>}
           </Stack>
         }
         actions={
@@ -50,7 +50,7 @@ export default function BenchSheet({ bench, userPosition, onTook, onAdded, onMis
             <ActionIcon
               variant="white"
               size={36}
-              radius={10}
+              radius="sm"
               className={classes.headerButton}
               onClick={() => share(benchLink(bench.id), MESSAGES.shareTextBench)}
               aria-label="שיתוף הספסל"

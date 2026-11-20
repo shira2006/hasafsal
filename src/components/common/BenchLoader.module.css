@@ -26,7 +26,7 @@
   animation-delay: calc(var(--stroke-index, 0) * 0.2s);
 }
 .heart {
-  fill: var(--app-pink);
+  fill: var(--mantine-color-pink-6);
   opacity: 0;
   transform-box: fill-box;
   transform-origin: 50% 100%;

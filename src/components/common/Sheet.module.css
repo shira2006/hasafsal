@@ -10,7 +10,7 @@
   max-height: 62%;
   overflow: auto;
   padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
-  background: var(--app-paper);
+  background: var(--mantine-color-paper-6);
   border-top: var(--app-outline);
   border-radius: 22px 22px 0 0;
 }
@@ -68,7 +68,7 @@
   width: 100%;
   max-height: 20vh;
   object-fit: cover;
-  background: var(--app-butter);
+  background: var(--mantine-color-butter-6);
 }
 @media (max-height: $short-height) {
   .preview {

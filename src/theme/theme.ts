@@ -12,12 +12,15 @@ import {
   rem,
   type CSSVariablesResolver,
 } from "@mantine/core";
+import { DESKTOP_MIN_WIDTH_PX } from "./breakpoints";
 import classes from "./components.module.css";
 
 /**
- * The app palette: pastel, illustrated. ONE source of truth for colors:
- * Mantine gets them as theme colors (so `color="sage"` works on any component),
- * and plain CSS gets them as `--app-*` variables (see `cssVariablesResolver` below).
+ * The app palette: pastel, illustrated. The ONE place colors are defined.
+ * Each color becomes a Mantine theme color, so:
+ *   - components accept it by name:        <Button color="sage">
+ *   - CSS modules read it as a variable:   var(--mantine-color-sage-6)
+ * (every color is a single flat value, so shade 6 is "the" color)
  */
 export const palette = {
   paper: "#fff7ea", // page and sheet background
@@ -31,11 +34,13 @@ export const palette = {
   pink: "#ee7d9c", // selected heart and selected icons
   ink: "#3b4a52", // text and outlines
   inkSoft: "#6b7b82", // secondary text
-  error: "#9b2c2c",
+  danger: "#9b2c2c", // error text
   userDot: "#5aa7d8", // "you are here" dot on the map
+  overlay: "#232d32", // dark backdrop behind dialogs and the full-size photo
 } as const;
 
 const FONT_FAMILY = '"Varela Round", system-ui, "Segoe UI", Arial, sans-serif';
+const INK = "var(--mantine-color-ink-6)";
 
 export const theme = createTheme({
   fontFamily: FONT_FAMILY,
@@ -44,22 +49,28 @@ export const theme = createTheme({
   black: palette.ink,
   primaryColor: "peach",
   primaryShade: 6,
-  // Each pastel is one flat color: the same value for all 10 shades
   colors: {
     peach: colorsTuple(palette.peach),
     butter: colorsTuple(palette.butter),
     sage: colorsTuple(palette.sage),
     sky: colorsTuple(palette.sky),
     lilac: colorsTuple(palette.lilac),
-    pink: colorsTuple(palette.pink),
+    cream: colorsTuple(palette.cream),
     paper: colorsTuple(palette.paper),
+    pink: colorsTuple(palette.pink),
+    pinkSoft: colorsTuple(palette.pinkSoft),
     ink: colorsTuple(palette.ink),
+    danger: colorsTuple(palette.danger),
+    userDot: colorsTuple(palette.userDot),
   },
+
+  // Sizes: use these names (fz="sm", radius="lg") instead of raw numbers
+  fontSizes: { xs: rem(13), sm: rem(15), md: rem(16), lg: rem(17), xl: rem(19) },
   defaultRadius: "md",
-  radius: { sm: rem(8), md: rem(12), lg: rem(18), xl: rem(22) },
-  // Desktop layout (side panel next to the map) starts at 900px
-  breakpoints: { xs: "25em", sm: "40em", md: "56.25em", lg: "75em", xl: "88em" },
-  shadows: { xs: "none", sm: "none", md: "0 2px 6px rgba(59, 74, 82, .28)" },
+  radius: { xs: rem(8), sm: rem(10), md: rem(12), lg: rem(18), xl: rem(20) },
+  // The desktop layout (side panel next to the map) starts at "md". The number lives in breakpoints.json.
+  breakpoints: { xs: "25em", sm: "40em", md: `${DESKTOP_MIN_WIDTH_PX / 16}em`, lg: "75em", xl: "88em" },
+  shadows: { xs: "none", sm: "none", md: `0 2px 6px color-mix(in srgb, ${palette.ink} 28%, transparent)` },
   focusRing: "auto",
 
   // Shared look for every instance of these components: dark outline, ink text, flat pastel fill
@@ -71,7 +82,7 @@ export const theme = createTheme({
       vars: (_theme, props) =>
         props.variant === "subtle" || props.variant === "transparent"
           ? { root: {} }
-          : { root: { "--button-color": palette.ink, "--button-hover-color": palette.ink, "--button-bd": `2px solid ${palette.ink}` } },
+          : { root: { "--button-color": INK, "--button-hover-color": INK, "--button-bd": "var(--app-outline)" } },
     }),
     ActionIcon: ActionIcon.extend({
       defaultProps: { variant: "white", color: "ink" },
@@ -80,7 +91,7 @@ export const theme = createTheme({
       vars: (_theme, props) =>
         props.variant === "subtle" || props.variant === "transparent"
           ? { root: {} }
-          : { root: { "--ai-bd": `2px solid ${palette.ink}` } },
+          : { root: { "--ai-bd": "var(--app-outline)" } },
     }),
     CloseButton: CloseButton.extend({
       defaultProps: { size: "lg" },
@@ -95,7 +106,7 @@ export const theme = createTheme({
         centered: true,
         radius: "lg",
         zIndex: 1850,
-        overlayProps: { color: "rgb(35, 45, 50)", backgroundOpacity: 0.5 },
+        overlayProps: { color: palette.overlay, backgroundOpacity: 0.5 },
       },
       classNames: { content: classes.modalContent, title: classes.modalTitle },
     }),
@@ -103,34 +114,25 @@ export const theme = createTheme({
   },
 });
 
-/** Exposes the palette and a few layout tokens as plain CSS variables (`--app-*`) for CSS modules. */
+/**
+ * Tokens that are not colors, as plain CSS variables for the CSS modules.
+ * (Colors need no extra variables: they are `--mantine-color-<name>-6`.)
+ */
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {
-    "--app-paper": palette.paper,
-    "--app-cream": palette.cream,
-    "--app-peach": palette.peach,
-    "--app-butter": palette.butter,
-    "--app-sage": palette.sage,
-    "--app-sky": palette.sky,
-    "--app-pink-soft": palette.pinkSoft,
-    "--app-pink": palette.pink,
-    "--app-ink": palette.ink,
-    "--app-ink-soft": palette.inkSoft,
-    "--app-error": palette.error,
-    "--app-user-dot": palette.userDot,
-    /** Neutral surface for cards: no separate color per block */
-    "--app-soft": "rgba(59, 74, 82, .06)",
     /** The dark outline used on controls and cards (never on photos) */
-    "--app-outline": `2px solid ${palette.ink}`,
+    "--app-outline": `2px solid ${INK}`,
+    /** Neutral surface for cards: no separate color per block */
+    "--app-soft": `color-mix(in srgb, ${INK} 6%, transparent)`,
     /** Only for buttons that float over the map */
-    "--app-float-shadow": "0 2px 6px rgba(59, 74, 82, .28)",
+    "--app-float-shadow": `0 2px 6px color-mix(in srgb, ${INK} 28%, transparent)`,
     "--app-panel-width": "380px",
   },
   light: {
     "--mantine-color-body": palette.paper,
     "--mantine-color-text": palette.ink,
     "--mantine-color-dimmed": palette.inkSoft,
-    "--mantine-color-error": palette.error,
+    "--mantine-color-error": palette.danger,
   },
   dark: {},
 });

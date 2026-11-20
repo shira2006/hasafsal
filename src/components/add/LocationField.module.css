@@ -18,7 +18,7 @@
 /* No outline around the icon buttons; keyboard users get a soft background instead */
 .iconButton:focus-visible {
   outline: none;
-  background: rgba(59, 74, 82, 0.08);
+  background: color-mix(in srgb, var(--mantine-color-ink-6) 8%, transparent);
 }
 .iconButton:disabled,
 .iconButton[data-disabled] {

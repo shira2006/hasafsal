@@ -5,8 +5,8 @@
   min-height: var(--nav-height);
   padding: 6px 14px;
   padding-top: calc(6px + var(--safe-top));
-  background: var(--app-cream);
-  border-bottom: 1px solid rgba(59, 74, 82, 0.25);
+  background: var(--mantine-color-cream-6);
+  border-bottom: 1px solid color-mix(in srgb, var(--mantine-color-ink-6) 25%, transparent);
 }
 
 .logoLink {
@@ -27,7 +27,7 @@
   white-space: nowrap;
 }
 .tab[data-variant="outline"]:hover {
-  background: rgba(59, 74, 82, 0.07);
+  background: color-mix(in srgb, var(--mantine-color-ink-6) 7%, transparent);
 }
 
 /* Phones: the labels are long, so shrink the size and spacing a little */

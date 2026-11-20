@@ -122,12 +122,12 @@ export default function LocationField({
         classNames={{ input: classes.input, section: classes.section }}
       />
       {import.meta.env.DEV && debugInfo && (
-        <Text fz={13} c="dimmed" dir="ltr" mt={6}>
+        <Text fz="xs" c="dimmed" dir="ltr" mt={6}>
           dev: {debugInfo}
         </Text>
       )}
       {draft?.wasNotFound && (
-        <Text fz={13} c="var(--app-error)" mt={6}>
+        <Text fz="xs" c="danger" mt={6}>
           לא מצאנו את הכתובת. אפשר לנסח אחרת, או לבחור על המפה.
         </Text>
       )}

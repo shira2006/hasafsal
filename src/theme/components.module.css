@@ -1,6 +1,6 @@
 /*
  * Shared look applied through the Mantine theme (see theme.ts `components`).
- * Colors come from the `--app-*` variables that the theme generates from the palette.
+ * Colors are the theme colors (`var(--mantine-color-ink-6)`); `--app-*` variables are the non-color tokens from theme.ts.
  */
 
 .button {
@@ -13,7 +13,7 @@
 .button:disabled,
 .button[data-disabled] {
   background: var(--button-bg);
-  color: var(--app-ink);
+  color: var(--mantine-color-ink-6);
   border: var(--app-outline);
   opacity: 0.45;
   cursor: default;
@@ -38,22 +38,22 @@
   flex-shrink: 0;
   border: var(--app-outline);
   border-radius: 10px;
-  background: #fff;
-  color: var(--app-ink);
+  background: var(--mantine-color-white);
+  color: var(--mantine-color-ink-6);
 }
 
 /* Text fields: white, dark outline. Focus = a thicker inner line instead of an outer ring. */
 .input {
   border: var(--app-outline);
-  background: #fff;
-  color: var(--app-ink);
+  background: var(--mantine-color-white);
+  color: var(--mantine-color-ink-6);
   font-size: 16px; /* 16px stops iOS from zooming into the field */
 }
 .input:focus,
 .input:focus-within {
-  border-color: var(--app-ink);
+  border-color: var(--mantine-color-ink-6);
   outline: none;
-  box-shadow: inset 0 0 0 1.5px var(--app-ink);
+  box-shadow: inset 0 0 0 1.5px var(--mantine-color-ink-6);
 }
 
 /* Field titles ("תמונה", "תיאור", "מיקום"). The font has one weight, so a thin stroke makes them a bit bolder. */
@@ -61,7 +61,7 @@
   font-size: 17px;
   font-weight: 400;
   margin-bottom: 6px;
-  color: var(--app-ink);
+  color: var(--mantine-color-ink-6);
   -webkit-text-stroke: 0.4px currentColor;
 }
 
@@ -71,7 +71,7 @@
 }
 
 .modalContent {
-  background: var(--app-paper);
+  background: var(--mantine-color-paper-6);
   border: var(--app-outline);
   text-align: center;
 }

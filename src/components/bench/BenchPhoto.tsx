@@ -21,7 +21,7 @@ export default function BenchPhoto({ bench }: { bench: Item }) {
     return (
       <Stack className={classes.noPhoto} align="center" gap={4}>
         <img className={classes.noPhotoDrawing} src={benchDrawing} alt="" />
-        <Text fz={17}>אין תמונה, תצטרכו ללכת לשם לגלות</Text>
+        <Text fz="lg">אין תמונה, תצטרכו ללכת לשם לגלות</Text>
       </Stack>
     );
   }

@@ -18,12 +18,12 @@ export default function ActionDialog({ title, description, cancelLabel, onClose,
     <Modal opened onClose={onClose} title={title} withCloseButton={false} size={380}>
       <Stack gap={14}>
         {description && (
-          <Text fz={16} c="dimmed">
+          <Text fz="md" c="dimmed">
             {description}
           </Text>
         )}
         {children}
-        <Anchor component="button" type="button" fz={15} onClick={onClose}>
+        <Anchor component="button" type="button" fz="sm" onClick={onClose}>
           {cancelLabel}
         </Anchor>
       </Stack>

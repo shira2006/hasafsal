@@ -1,6 +1,6 @@
 .card {
   padding: 12px 14px;
-  background: #fff;
+  background: var(--mantine-color-white);
 }
 
 .address {

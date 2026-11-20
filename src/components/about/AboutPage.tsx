@@ -36,14 +36,14 @@ function SuggestionForm() {
   }
 
   return (
-    <Paper component="form" withBorder radius={20} className={classes.card} bg="butter" onSubmit={submit}>
+    <Paper component="form" withBorder radius="xl" className={classes.card} bg="butter" onSubmit={submit}>
       <Title order={2} className={classes.cardTitle}>יש לכם רעיון?</Title>
-      <Text c="dimmed" fz={15}>ספרו לנו מה היה עוזר לכם, מה חסר, או מה לשפר. אנחנו קוראים הכול.</Text>
+      <Text c="dimmed" fz="sm">ספרו לנו מה היה עוזר לכם, מה חסר, או מה לשפר. אנחנו קוראים הכול.</Text>
       <Textarea
         autosize={false}
         rows={4}
         resize="vertical"
-        radius={14}
+        radius="md"
         maxLength={MAX_SUGGESTION_LENGTH}
         value={suggestion}
         onChange={(event) => setSuggestion(event.currentTarget.value)}
@@ -77,7 +77,7 @@ export default function AboutPage() {
           יש אצלכם משהו שעדיין שימושי? פרסמו אותו בספסל, ותנו למי שצריך למצוא אותו.
         </Text>
 
-        <Paper component="section" withBorder radius={20} className={classes.card} bg="sky">
+        <Paper component="section" withBorder radius="xl" className={classes.card} bg="sky">
           <Title order={2} className={classes.cardTitle}>ספרו לשכנים</Title>
           <Text>
             ככל שיותר אנשים מכירים את הספסל, יותר דברים טובים מוצאים בית. שלחו את הקישור לחברים, לקבוצה של הבניין או של

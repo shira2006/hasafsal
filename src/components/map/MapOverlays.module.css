@@ -10,7 +10,7 @@
   align-items: center;
   padding: 6px 14px;
   white-space: nowrap;
-  background: #fff;
+  background: var(--mantine-color-white);
   box-shadow: var(--app-float-shadow);
 }
 
@@ -26,6 +26,6 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  background: var(--app-paper);
+  background: var(--mantine-color-paper-6);
   box-shadow: var(--app-float-shadow);
 }

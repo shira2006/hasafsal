@@ -1,6 +1,6 @@
 /*
  * The only global CSS: font, page size, and Leaflet tweaks.
- * Component styles live next to each component in *.module.css; colors come from the theme (--app-*).
+ * Component styles live next to each component in *.module.css; colors come from the theme (--mantine-color-*).
  */
 
 /* Main font: Varela Round (OFL licence, see src/assets/fonts/OFL.txt). One weight only. */
@@ -44,7 +44,7 @@ h3 {
   margin: 0;
 }
 :focus-visible {
-  outline: 3px solid var(--app-ink);
+  outline: 3px solid var(--mantine-color-ink-6);
   outline-offset: 2px;
 }
 
