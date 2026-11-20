@@ -1,16 +1,19 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useDebouncedValue } from "@mantine/hooks";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createItem } from "../../lib/items";
-import { geocode, reverseGeocode } from "../../lib/geocode";
+import { geocode } from "../../lib/geocode";
 import { friendlyError } from "../../lib/errors";
 import { MESSAGES } from "../../lib/messages";
 import { toast } from "../../lib/toast";
 import type { BenchDraft, Bounds, Item, LatLng, LocationSource } from "../../types";
+import { addBenchToCache } from "../../queries/benchCache";
+import { useAddressQuery } from "../../queries/addressQueries";
 import { useLatestRef } from "../common/useLatestRef";
 import { useStablePosition } from "../map/useStablePosition";
 
 /** Wait after the pin stops moving before looking up its address (one request at a time, Nominatim rules). */
 const ADDRESS_LOOKUP_DELAY_MS = 500;
-const ADDRESS_RETRY_DELAY_MS = 2000;
 /** Above this GPS accuracy we show street + city only: the house number could belong to another building. */
 const APPROXIMATE_ADDRESS_ACCURACY_M = 30;
 /** "Current location" follows the GPS, but only after you moved more than this (the GPS jitters while you stand still). */
@@ -44,11 +47,8 @@ export function useAddBenchFlow({ isOpen, userPosition, userAccuracyMeters, mapC
   const [selection, setSelection] = useState<Selection | null>(null);
   /** Placing mode: the user drags the heart (or taps the map) to set the exact spot. */
   const [isPlacingState, setIsPlacingOnMap] = useState(false);
-  /** The street address found for `point`, so a stale address is never shown for another point. */
-  const [lookup, setLookup] = useState<{ point: LatLng; address: string } | null>(null);
-  const [isLookingUp, setIsLookingUp] = useState(false);
+  const queryClient = useQueryClient();
 
-  const userAccuracyRef = useLatestRef(userAccuracyMeters);
   const mapBoundsRef = useLatestRef(mapBounds);
 
   const stableUserPosition = useStablePosition(userPosition, FOLLOW_GPS_MIN_MOVE_M);
@@ -77,40 +77,18 @@ export function useAddBenchFlow({ isOpen, userPosition, userAccuracyMeters, mapC
     }
   }, [isOpen, chosenLocation, focusOn]);
 
-  // Look up the real address of the chosen location (debounced, one request at a time, one retry)
-  useEffect(() => {
-    if (!isOpen || !chosenLocation || locationSource === "search") {
-      setIsLookingUp(false);
-      return;
-    }
-    const abort = new AbortController();
-    let retryTimer: ReturnType<typeof setTimeout> | undefined;
-    setIsLookingUp(true);
+  // The street address of the chosen location: a cached query (the public geocoder is asked once per place), started
+  // after the pin has stood still for a moment. A typed address already has its label, so it needs no lookup.
+  const [settledLocation] = useDebouncedValue(chosenLocation, ADDRESS_LOOKUP_DELAY_MS);
+  const needsLookup = isOpen && locationSource !== "search";
+  // With a rough GPS fix, show the street and city without a house number
+  const approximate = locationSource === "current" && (userAccuracyMeters ?? 0) > APPROXIMATE_ADDRESS_ACCURACY_M;
+  const lookup = useAddressQuery(needsLookup ? settledLocation : null, { approximate });
 
-    // With a rough GPS fix, show the street and city without a house number
-    const approximate = locationSource === "current" && (userAccuracyRef.current ?? 0) > APPROXIMATE_ADDRESS_ACCURACY_M;
-
-    const lookUp = (canRetry: boolean) =>
-      reverseGeocode(chosenLocation[0], chosenLocation[1], abort.signal, { approximate })
-        .then((address) => {
-          if (address) setLookup({ point: chosenLocation, address });
-          setIsLookingUp(false);
-        })
-        .catch(() => {
-          if (abort.signal.aborted) return;
-          if (canRetry) retryTimer = setTimeout(() => lookUp(false), ADDRESS_RETRY_DELAY_MS);
-          else setIsLookingUp(false);
-        });
-
-    const timer = setTimeout(() => lookUp(true), ADDRESS_LOOKUP_DELAY_MS);
-    return () => {
-      clearTimeout(timer);
-      clearTimeout(retryTimer);
-      abort.abort();
-    };
-  }, [isOpen, chosenLocation, locationSource, userAccuracyRef]);
-
-  const resolvedAddress = selection?.kind === "search" ? selection.address : lookup?.point === chosenLocation ? lookup.address : null;
+  // An address counts only for the exact point it was found for (never a stale one while the pin is moving)
+  const lookedUpAddress = settledLocation === chosenLocation ? (lookup.data ?? null) : null;
+  const resolvedAddress = selection?.kind === "search" ? selection.address : lookedUpAddress;
+  const isResolvingAddress = needsLookup && resolvedAddress === null && (settledLocation !== chosenLocation || lookup.isFetching);
 
   /** The pin was dragged or the map was tapped. */
   const moveToMapPoint = useCallback((point: LatLng) => setSelection({ kind: "map", point }), []);
@@ -134,18 +112,22 @@ export function useAddBenchFlow({ isOpen, userPosition, userAccuracyMeters, mapC
 
   async function publish(draft: BenchDraft) {
     if (!chosenLocation) return;
+    let bench: Item;
     try {
       // Save the address only if it was really found (not the generic "current location" text)
-      const bench = await createItem({
+      bench = await createItem({
         ...draft,
         address: resolvedAddress,
         lat: chosenLocation[0],
         lng: chosenLocation[1],
       });
-      onPublished(bench);
     } catch (error) {
       toast.error(friendlyError(error, MESSAGES.publishFailed));
+      return;
     }
+    // Saved. (Outside the try: a problem below must not be reported as "publishing failed".)
+    addBenchToCache(queryClient, bench); // its heart shows on the map at once
+    onPublished(bench);
   }
 
   const locationLabel = resolvedAddress ?? (locationSource === "current" ? MESSAGES.currentLocationLabel : MESSAGES.mapLocationLabel);
@@ -162,7 +144,7 @@ export function useAddBenchFlow({ isOpen, userPosition, userAccuracyMeters, mapC
     chosenLocation,
     locationSource,
     locationLabel,
-    isResolvingAddress: isLookingUp && resolvedAddress === null,
+    isResolvingAddress,
     isPlacingOnMap: isOpen && isPlacingState,
     setIsPlacingOnMap,
     canUseCurrentLocation: userPosition !== null,

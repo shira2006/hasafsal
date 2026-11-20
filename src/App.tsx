@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router";
+import { useConnectionStatus } from "./hooks/common/useConnectionStatus";
 import { ROUTES, ROUTE_PATTERNS } from "./lib/routes";
 import Navbar from "./components/layout/Navbar";
 import AboutPage from "./pages/AboutPage";
@@ -17,6 +18,8 @@ import classes from "./App.module.css";
  * looking, see lib/lastMapView.ts.)
  */
 export default function App() {
+  useConnectionStatus();
+
   return (
     <div className={classes.app}>
       <Navbar />

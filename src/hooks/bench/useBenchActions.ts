@@ -1,16 +1,16 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { removeItem } from "../../lib/items";
 import { friendlyError } from "../../lib/errors";
+import { removeItem } from "../../lib/items";
 import { MESSAGES } from "../../lib/messages";
 import { markOwnDeletion, unmarkOwnDeletion } from "../../lib/ownDeletions";
 import { toast } from "../../lib/toast";
+import { removeBenchFromCache } from "../../queries/benchCache";
 import type { Item, UpdateMode } from "../../types";
 
 interface Options {
   /** Open the update sheet for this bench. */
   onStartUpdate: (bench: Item, mode: UpdateMode) => void;
-  /** The bench was removed: close its panel. */
-  onBenchRemoved: () => void;
 }
 
 /**
@@ -18,9 +18,11 @@ interface Options {
  * - "לקחתי" (took): ask "is anything left on the bench?". No = remove the bench; yes = update sheet.
  * - "הוספתי לספסל" (added): open the update sheet right away; the bench stays.
  * - "זה לא כאן" (missing): remove the bench for everyone.
+ * Removing a bench takes it out of the cache; the open panel notices the bench is gone and leaves by itself.
  * (Saving an update is useBenchUpdate.)
  */
-export function useBenchActions({ onStartUpdate, onBenchRemoved }: Options) {
+export function useBenchActions({ onStartUpdate }: Options) {
+  const queryClient = useQueryClient();
   /** After "took": the bench we are asking about (the question is a dialog over the bench sheet). */
   const [leftoverQuestionBench, setLeftoverQuestionBench] = useState<Item | null>(null);
 
@@ -28,7 +30,7 @@ export function useBenchActions({ onStartUpdate, onBenchRemoved }: Options) {
     markOwnDeletion(bench.id);
     try {
       const wasRemoved = await removeItem(bench);
-      onBenchRemoved();
+      removeBenchFromCache(queryClient, bench.id);
       if (wasRemoved) toast[kind](successMessage);
       else toast.info(MESSAGES.benchGone); // someone else removed it first
     } catch (error) {

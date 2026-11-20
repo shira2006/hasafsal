@@ -34,6 +34,9 @@ import classes from "./components.module.css";
  */
 export const palette = paletteColors;
 
+/** Dialogs sit above the map (its layers go up to 700) and the bench sheet (1000), and below toasts (2000). */
+export const MODAL_Z_INDEX = 1850;
+
 const FONT_FAMILY = '"Varela Round", system-ui, "Segoe UI", Arial, sans-serif';
 const INK = "var(--mantine-color-ink-6)";
 
@@ -100,7 +103,7 @@ export const theme = createTheme({
       defaultProps: {
         centered: true,
         radius: "lg",
-        zIndex: 1850,
+        zIndex: MODAL_Z_INDEX,
         overlayProps: { color: palette.overlay, backgroundOpacity: 0.5 },
       },
       classNames: { content: classes.modalContent, title: classes.modalTitle },

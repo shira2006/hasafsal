@@ -22,3 +22,14 @@ export function formatDistance(meters: number): string {
 export function boundsCenter(bounds: Bounds): LatLng {
   return [(bounds.south + bounds.north) / 2, (bounds.west + bounds.east) / 2];
 }
+
+/** Is the point inside the rectangle? */
+export function isInsideBounds(bounds: Bounds, lat: number, lng: number): boolean {
+  return lat >= bounds.south && lat <= bounds.north && lng >= bounds.west && lng <= bounds.east;
+}
+
+/** Rounds a rectangle to about 10 meters, so tiny differences between two map moves count as the same area. */
+export function roundBounds(bounds: Bounds, decimals = 4): Bounds {
+  const round = (value: number) => Number(value.toFixed(decimals));
+  return { south: round(bounds.south), west: round(bounds.west), north: round(bounds.north), east: round(bounds.east) };
+}

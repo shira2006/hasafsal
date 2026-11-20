@@ -1,16 +1,27 @@
 /**
  * Benches that THIS browser deleted (taking one, "not here", or replacing it with an update).
- * Everyone, including us, gets a Realtime "deleted" event for them; the app uses this to tell
- * "I removed it" (no message) from "someone else took it" (an apology message).
- * A plain module-level set: it is about this browser session, not about any one screen.
+ * When a bench disappears, the screen that was showing it leaves; this is how it tells "I removed it" (no message)
+ * from "someone else took it" (an apology message).
+ * A plain module-level map: it is about this browser session, not about any one screen. A mark forgets itself
+ * after a few seconds, which is far longer than the delete takes to come back.
  */
-const ownDeletedIds = new Set<string>();
+const OWN_DELETION_MEMORY_MS = 15_000;
+const ownDeletions = new Map<string, ReturnType<typeof setTimeout>>();
 
 /** Call just before deleting a bench. */
-export const markOwnDeletion = (benchId: string) => void ownDeletedIds.add(benchId);
+export function markOwnDeletion(benchId: string) {
+  clearTimeout(ownDeletions.get(benchId));
+  ownDeletions.set(
+    benchId,
+    setTimeout(() => ownDeletions.delete(benchId), OWN_DELETION_MEMORY_MS)
+  );
+}
 
 /** The deletion failed after all: forget the mark. */
-export const unmarkOwnDeletion = (benchId: string) => void ownDeletedIds.delete(benchId);
+export function unmarkOwnDeletion(benchId: string) {
+  clearTimeout(ownDeletions.get(benchId));
+  ownDeletions.delete(benchId);
+}
 
-/** Call from the Realtime delete handler. True if we deleted that bench (and forgets it). */
-export const consumeOwnDeletion = (benchId: string): boolean => ownDeletedIds.delete(benchId);
+/** Did this browser delete that bench just now? */
+export const isOwnDeletion = (benchId: string): boolean => ownDeletions.has(benchId);

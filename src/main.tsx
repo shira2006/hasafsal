@@ -8,7 +8,7 @@ import { HashRouter } from "react-router";
 import "./theme/mantineStyles";
 import "leaflet/dist/leaflet.css";
 import "./theme/global.css";
-import { cssVariablesResolver, theme } from "./theme/theme";
+import { MODAL_Z_INDEX, cssVariablesResolver, theme } from "./theme/theme";
 import App from "./App";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import { queryClient } from "./queries/queryClient";
@@ -19,7 +19,7 @@ createRoot(document.getElementById("root")!).render(
     <DirectionProvider>
       <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} forceColorScheme="light">
         {/* Opens dialogs from anywhere with `modals.open(...)` (see components/dialogs/openShareDialog) */}
-        <ModalsProvider>
+        <ModalsProvider modalProps={{ zIndex: MODAL_Z_INDEX }}>
           {/* The cache for server data (benches, addresses): see src/queries */}
           <QueryClientProvider client={queryClient}>
             <ErrorBoundary>

@@ -1,19 +1,18 @@
 import { useState } from "react";
 import { Outlet } from "react-router";
 import { MESSAGES } from "../lib/messages";
-import { consumeOwnDeletion } from "../lib/ownDeletions";
 import { isPanelRoute, selectedBenchIdOf } from "../lib/routes";
 import { toast } from "../lib/toast";
+import { useBenchesInBounds } from "../queries/benchQueries";
+import { useBenchesRealtime } from "../queries/useBenchesRealtime";
 import { useActiveRoute } from "../hooks/routing/useActiveRoute";
 import { useAddBenchFlow } from "../hooks/add/useAddBenchFlow";
-import { useBenchesInView } from "../hooks/map/useBenchesInView";
 import { useCenterOnFirstFix } from "../hooks/map/useCenterOnFirstFix";
-import { useConnectionStatus } from "../hooks/common/useConnectionStatus";
+import { useDelayedFlag } from "../hooks/common/useDelayedFlag";
 import { useMapViewport } from "../hooks/map/useMapViewport";
 import { useNearestBench } from "../hooks/bench/useNearestBench";
 import { usePanelNavigation } from "../hooks/routing/usePanelNavigation";
 import { useUserAccuracy, useUserPosition, useWatchUserLocation } from "../stores/userLocationStore";
-import type { Item } from "../types";
 import FloatingMenu from "../components/map/FloatingMenu";
 import MapView from "../components/map/MapView";
 import { LoadingBenchesPill, PlacingBar } from "../components/map/MapOverlays";
@@ -42,18 +41,12 @@ export default function MapPage() {
   const mapHasItsPlace = openedOnBench || viewport.initialView !== null;
   useCenterOnFirstFix(viewport.centerOn, userPosition, mapHasItsPlace);
 
-  const benches = useBenchesInView({
-    bounds: viewport.bounds,
-    onBenchDeleted: (benchId) => {
-      // We removed it ourselves: the code that did it closes the panel and shows the message
-      if (consumeOwnDeletion(benchId)) return;
-      if (benchId !== selectedBenchId) return;
-      // Someone else took the bench we are looking at (or updating): explain why it disappeared
-      toast.info(MESSAGES.benchGone);
-      nav.closePanel();
-    },
-  });
-  useConnectionStatus(benches.reload);
+  // The benches of the visible area (a cached query), kept up to date by Realtime. When a bench is deleted, the panel
+  // that shows it notices by itself (it is derived from the same data) and leaves: see BenchPage.
+  const { benches, isLoadingArea } = useBenchesInBounds(viewport.bounds);
+  useBenchesRealtime();
+  // The "loading benches" pill: only for a slow load of a new area, and only after the USER moved the map
+  const isSlowLoad = useDelayedFlag(isLoadingArea, 400);
 
   const addFlow = useAddBenchFlow({
     isOpen: route.type === "add",
@@ -68,22 +61,14 @@ export default function MapPage() {
     },
   });
 
-  /** A bench found outside the current list (nearest bench): remember it, then open it. */
-  function openFoundBench(bench: Item) {
-    benches.rememberBench(bench);
-    nav.openBench(bench.id);
-  }
-
   const { goToNearestBench } = useNearestBench({
     userPosition,
     skipStartupFit: mapHasItsPlace,
-    onShowBench: openFoundBench,
-    onRememberBench: benches.rememberBench,
+    onShowBench: (bench) => nav.openBench(bench.id),
     fitToPoints: viewport.fitToPoints,
   });
 
   const outletContext: MapPageContext = {
-    benches,
     focusOn: viewport.focusOn,
     addFlow,
   };
@@ -92,7 +77,7 @@ export default function MapPage() {
     <div className={classes.stage} data-has-sheet={isPanelRoute(route) || undefined} data-placing={addFlow.isPlacingOnMap || undefined}>
       <div className={classes.mapArea}>
         <MapView
-          benches={benches.benches}
+          benches={benches}
           selectedBenchId={selectedBenchId}
           newBenchLocation={addFlow.chosenLocation}
           isPlacingNewBench={addFlow.isPlacingOnMap}
@@ -108,7 +93,7 @@ export default function MapPage() {
             onRecenter={() => (userPosition ? viewport.centerOn(userPosition) : toast.info(MESSAGES.lookingForLocation))}
           />
         </div>
-        <LoadingBenchesPill isLoading={benches.isSlowLoad && !viewport.movedByApp} />
+        <LoadingBenchesPill isLoading={isSlowLoad && !viewport.movedByApp} />
         {addFlow.isPlacingOnMap && <PlacingBar onConfirm={() => addFlow.setIsPlacingOnMap(false)} />}
       </div>
 

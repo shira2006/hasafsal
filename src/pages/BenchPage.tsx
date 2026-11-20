@@ -11,19 +11,18 @@ import { useMapPageContext } from "./MapPageContext";
 /** `#/b/<id>`: a bench's panel, with the three actions (took / added / not here). */
 export default function BenchPage() {
   const { benchId } = useParams();
-  const { benches, focusOn } = useMapPageContext();
+  const { focusOn } = useMapPageContext();
   const nav = usePanelNavigation();
 
-  const state = useBench(benchId, benches);
+  const state = useBench(benchId);
   const bench = state.status === "found" ? state.bench : null;
   useFocusBench(bench, focusOn);
 
   const actions = useBenchActions({
     onStartUpdate: (benchToUpdate, mode) => nav.openUpdate(benchToUpdate.id, mode),
-    onBenchRemoved: nav.closePanel,
   });
 
-  if (state.status === "missing" || state.status === "failed") return <BenchUnavailable reason={state.status} />;
+  if (state.status === "missing" || state.status === "failed") return <BenchUnavailable benchId={benchId} reason={state.status} />;
   if (!bench) return null; // still loading
 
   return (

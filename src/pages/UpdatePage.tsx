@@ -14,21 +14,19 @@ export default function UpdatePage() {
   const { benchId } = useParams();
   const [searchParams] = useSearchParams();
   const mode = parseUpdateMode(searchParams.get("mode"));
-  const { benches, focusOn } = useMapPageContext();
+  const { focusOn } = useMapPageContext();
   const nav = usePanelNavigation();
 
-  const state = useBench(benchId, benches);
+  const state = useBench(benchId);
   const bench = state.status === "found" ? state.bench : null;
   useFocusBench(bench, focusOn);
 
   const { submitUpdate } = useBenchUpdate({
-    onUpdated: (newBench, message) => {
-      nav.closePanel();
-      openShareDialog(newBench, message);
-    },
+    // The old bench is gone now, so this sheet leaves by itself (see BenchUnavailable): only the sharing is left to do
+    onUpdated: (newBench, message) => openShareDialog(newBench, message),
   });
 
-  if (state.status === "missing" || state.status === "failed") return <BenchUnavailable reason={state.status} />;
+  if (state.status === "missing" || state.status === "failed") return <BenchUnavailable benchId={benchId} reason={state.status} />;
   if (!bench) return null; // still loading
 
   return (

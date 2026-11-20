@@ -1,13 +1,12 @@
 import { useWindowEvent } from "@mantine/hooks";
-import { toast } from "../../lib/toast";
 import { MESSAGES } from "../../lib/messages";
+import { toast } from "../../lib/toast";
 
-/** Shows a toast when the internet connection drops or returns, and calls `onReconnect` when it returns. */
-export function useConnectionStatus(onReconnect: () => void) {
-
+/**
+ * Shows a toast when the internet connection drops or returns.
+ * (Reloading the data when the connection returns is done by the query cache by itself.)
+ */
+export function useConnectionStatus() {
   useWindowEvent("offline", () => toast.error(MESSAGES.offline));
-  useWindowEvent("online", () => {
-    toast.success(MESSAGES.backOnline);
-    onReconnect();
-  });
+  useWindowEvent("online", () => toast.success(MESSAGES.backOnline));
 }

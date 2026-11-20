@@ -1,18 +1,25 @@
-import { useEffect } from "react";
-import { Navigate } from "react-router";
+import { useEffect, useRef } from "react";
+import { usePanelNavigation } from "../../hooks/routing/usePanelNavigation";
 import { MESSAGES } from "../../lib/messages";
-import { ROUTES } from "../../lib/routes";
+import { isOwnDeletion } from "../../lib/ownDeletions";
 import { toast } from "../../lib/toast";
 
 /**
- * Shown instead of a bench panel when the bench in the URL cannot be opened:
- * it goes back to the map (replacing the bad URL in the history), and tells the user why if the bench is gone.
- * (When loading failed, the toast was already shown.)
+ * Shown instead of a bench panel when its bench cannot be shown (it does not exist, it was deleted while the panel
+ * was open, or it failed to load). It closes the panel, and tells the user why when someone else removed it.
+ * (When WE removed it, the action already said so: no second message.)
  */
-export default function BenchUnavailable({ reason }: { reason: "missing" | "failed" }) {
-  useEffect(() => {
-    if (reason === "missing") toast.info(MESSAGES.sharedBenchGone);
-  }, [reason]);
+export default function BenchUnavailable({ benchId, reason }: { benchId: string | undefined; reason: "missing" | "failed" }) {
+  const nav = usePanelNavigation();
+  // Close once. (In development React runs effects twice; closing is a "go back", which must not happen twice.)
+  const didCloseRef = useRef(false);
 
-  return <Navigate to={ROUTES.map} replace />;
+  useEffect(() => {
+    if (didCloseRef.current) return;
+    didCloseRef.current = true;
+    if (reason === "missing" && !(benchId && isOwnDeletion(benchId))) toast.info(MESSAGES.sharedBenchGone);
+    nav.closePanel();
+  }, [benchId, reason, nav]);
+
+  return null;
 }
