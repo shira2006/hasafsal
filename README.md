@@ -12,13 +12,14 @@
 ```
 src/
   App.tsx            מעטפת: סרגל עליון ונתיבים (React Router)
-  pages/             המסכים: MapPage (המפה, והפאנלים שלה: ספסל, עדכון, הוספה) ו-AboutPage (דף נפרד)
-  queries/           TanStack Query: הספסלים, הכתובות ו-Realtime מתעדכנים בתוך המטמון
+  pages/             תיקייה לכל מסך, עם components/ ו-hooks/ משלו:
+    map/             המפה (MapPage) ושכבותיה; בתוכה הפאנלים bench/, add/, update/
+    about/           דף "עוד על הספסל" (דף נפרד)
+  components/        רכיבים משותפים לכמה מסכים: common/, form/, dialogs/, layout/, bench/
+  hooks/             hooks משותפים: api/ (נתוני שרת ו-Realtime, TanStack Query), common/, form/, routing/, share/
   stores/            Zustand: המיקום של המשתמש (GPS) ובחירת המקום של הספסל החדש
-  hooks/             כל הלוגיקה, בתיקיות לפי נושא (common, routing, map, bench, add, share): hook אחד לכל קובץ
-  components/        לפי נושא: bench/, add/, update/, map/, dialogs/, layout/, about/, common/
   theme/             ערכת העיצוב של Mantine (צבעים, גופן, מסגרות) וה-CSS הגלובלי היחיד
-  lib/               items.ts (גישה לנתונים), geocode.ts, auth.ts (מוכן ל-Google), image.ts, geo.ts
+  lib/               פונקציות רגילות: items.ts (גישה לנתונים), geocode.ts, geo.ts, mapUrl.ts ועוד
 supabase/            config.toml, migrations, seed.sql
 ```
 

@@ -11,7 +11,7 @@ import "./theme/global.css";
 import { MODAL_Z_INDEX, cssVariablesResolver, theme } from "./theme/theme";
 import App from "./App";
 import ErrorBoundary from "./components/common/ErrorBoundary";
-import { queryClient } from "./queries/queryClient";
+import { queryClient } from "./lib/queryClient";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

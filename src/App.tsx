@@ -2,11 +2,11 @@ import { Navigate, Route, Routes } from "react-router";
 import { useConnectionStatus } from "./hooks/common/useConnectionStatus";
 import { ROUTES, ROUTE_PATTERNS } from "./lib/routes";
 import Navbar from "./components/layout/Navbar";
-import AboutPage from "./pages/AboutPage";
-import AddPage from "./pages/AddPage";
-import BenchPage from "./pages/BenchPage";
-import MapPage from "./pages/MapPage";
-import UpdatePage from "./pages/UpdatePage";
+import AboutPage from "./pages/about/AboutPage";
+import AddPage from "./pages/map/add/AddPage";
+import BenchPage from "./pages/map/bench/BenchPage";
+import MapPage from "./pages/map/MapPage";
+import UpdatePage from "./pages/map/update/UpdatePage";
 import classes from "./App.module.css";
 
 /**
