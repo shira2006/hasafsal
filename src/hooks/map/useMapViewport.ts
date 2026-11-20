@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { boundsCenter } from "../lib/geo";
-import { recallMapView, rememberMapView } from "../lib/lastMapView";
-import type { Bounds, LatLng, MapMove } from "../types";
-import { MEDIA_QUERIES } from "../theme/breakpoints";
+import { boundsCenter } from "../../lib/geo";
+import { recallMapView, rememberMapView } from "../../lib/lastMapView";
+import type { Bounds, LatLng, MapMove } from "../../types";
+import { MEDIA_QUERIES } from "../../theme/breakpoints";
 
 /** Zoom used when centering on a point */
 const DEFAULT_ZOOM = 17;

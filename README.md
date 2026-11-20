@@ -12,8 +12,8 @@
 ```
 src/
   App.tsx            מעטפת: סרגל עליון ונתיבים (React Router)
-  pages/             המסכים: MapPage (המפה, נשארת טעונה) והפאנלים שלה: ספסל, עדכון, הוספה
-  hooks/             כל הלוגיקה: hook אחד לכל קובץ (טעינת ספסלים, הוספה, עדכון, מפה, קישורים)
+  pages/             המסכים: MapPage (המפה, והפאנלים שלה: ספסל, עדכון, הוספה) ו-AboutPage (דף נפרד)
+  hooks/             כל הלוגיקה, בתיקיות לפי נושא (common, routing, map, bench, add, share): hook אחד לכל קובץ
   components/        לפי נושא: bench/, add/, update/, map/, dialogs/, layout/, about/, common/
   theme/             ערכת העיצוב של Mantine (צבעים, גופן, מסגרות) וה-CSS הגלובלי היחיד
   lib/               items.ts (גישה לנתונים), geocode.ts, auth.ts (מוכן ל-Google), image.ts, geo.ts

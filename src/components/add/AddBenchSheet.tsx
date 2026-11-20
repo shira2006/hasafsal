@@ -1,5 +1,5 @@
-import type { AddBenchFlow } from "../../hooks/useAddBenchFlow";
-import { useBenchForm } from "../../hooks/useBenchForm";
+import type { AddBenchFlow } from "../../hooks/add/useAddBenchFlow";
+import { useBenchForm } from "../../hooks/add/useBenchForm";
 import BenchFormSheet from "../form/BenchFormSheet";
 import LocationField from "./LocationField";
 

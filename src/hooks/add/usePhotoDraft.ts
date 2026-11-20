@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { shrinkImage } from "../lib/image";
-import { friendlyError } from "../lib/errors";
-import { MESSAGES } from "../lib/messages";
-import { toast } from "../lib/toast";
+import { shrinkImage } from "../../lib/image";
+import { friendlyError } from "../../lib/errors";
+import { MESSAGES } from "../../lib/messages";
+import { toast } from "../../lib/toast";
 
 /**
  * The photo in the add / update sheet.

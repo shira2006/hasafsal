@@ -1,6 +1,6 @@
 import { useOutletContext } from "react-router";
-import type { AddBenchFlow } from "../hooks/useAddBenchFlow";
-import type { useBenchesInView } from "../hooks/useBenchesInView";
+import type { AddBenchFlow } from "../hooks/add/useAddBenchFlow";
+import type { useBenchesInView } from "../hooks/map/useBenchesInView";
 import type { LatLng } from "../types";
 
 /**

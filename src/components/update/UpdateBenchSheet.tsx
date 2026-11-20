@@ -1,5 +1,5 @@
 import type { BenchUpdateDraft, Item, UpdateMode } from "../../types";
-import { useBenchForm } from "../../hooks/useBenchForm";
+import { useBenchForm } from "../../hooks/add/useBenchForm";
 import { AddressText, CardField } from "../common/CardField";
 import BenchFormSheet from "../form/BenchFormSheet";
 

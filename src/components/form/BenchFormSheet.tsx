@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CloseButton, Textarea } from "@mantine/core";
-import type { BenchForm } from "../../hooks/useBenchForm";
+import type { BenchForm } from "../../hooks/add/useBenchForm";
 import type { BenchUpdateDraft } from "../../types";
 import PhotoField from "../common/PhotoField";
 import { Sheet, SheetHeader, type SheetVariant } from "../common/Sheet";

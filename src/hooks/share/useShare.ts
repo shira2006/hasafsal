@@ -1,7 +1,7 @@
-import { MESSAGES } from "../lib/messages";
-import { shareLink, type ShareResult } from "../lib/share";
-import { useAsyncAction } from "./useAsyncAction";
-import { toast } from "../lib/toast";
+import { MESSAGES } from "../../lib/messages";
+import { shareLink, type ShareResult } from "../../lib/share";
+import { useAsyncAction } from "../common/useAsyncAction";
+import { toast } from "../../lib/toast";
 
 /**
  * Share a link with the device share sheet (or copy it), with the matching toasts.

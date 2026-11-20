@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDocumentVisibility, usePrevious } from "@mantine/hooks";
-import { fetchItemsInBounds, subscribeItems } from "../lib/items";
-import { friendlyError } from "../lib/errors";
-import { MESSAGES } from "../lib/messages";
-import { toast } from "../lib/toast";
-import type { Bounds, Item } from "../types";
-import { useDelayedFlag } from "./useDelayedFlag";
-import { useLatestRef } from "./useLatestRef";
+import { fetchItemsInBounds, subscribeItems } from "../../lib/items";
+import { friendlyError } from "../../lib/errors";
+import { MESSAGES } from "../../lib/messages";
+import { toast } from "../../lib/toast";
+import type { Bounds, Item } from "../../types";
+import { useDelayedFlag } from "../common/useDelayedFlag";
+import { useLatestRef } from "../common/useLatestRef";
 
 /** Wait this long after the map stops moving before loading, so a fast pan sends one request. */
 const LOAD_DEBOUNCE_MS = 300;

@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { LatLng } from "../types";
+import type { LatLng } from "../../types";
 import { useStablePosition } from "./useStablePosition";
 
 const START: LatLng = [32.0853, 34.7818];

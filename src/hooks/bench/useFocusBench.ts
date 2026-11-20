@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Item, LatLng } from "../types";
+import type { Item, LatLng } from "../../types";
 
 /**
  * Brings a bench into view when its panel opens (or when another bench takes its place).

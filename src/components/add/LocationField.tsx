@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ActionIcon, Group, Text, TextInput } from "@mantine/core";
 import { friendlyError } from "../../lib/errors";
 import { MESSAGES } from "../../lib/messages";
-import { useAsyncAction } from "../../hooks/useAsyncAction";
+import { useAsyncAction } from "../../hooks/common/useAsyncAction";
 import { toast } from "../../lib/toast";
 import BenchLoader from "../common/BenchLoader";
 import { LocateIcon, MapIcon } from "../common/icons";

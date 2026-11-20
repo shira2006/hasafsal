@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { LatLng } from "../types";
-import { useLatestRef } from "./useLatestRef";
+import type { LatLng } from "../../types";
+import { useLatestRef } from "../common/useLatestRef";
 
 interface GeolocationState {
   /** The user's current position, or null until the first GPS fix. */

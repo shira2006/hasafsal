@@ -1,7 +1,7 @@
 import { Button } from "@mantine/core";
 import { MESSAGES } from "../../lib/messages";
 import { benchLink } from "../../lib/share";
-import { useShare } from "../../hooks/useShare";
+import { useShare } from "../../hooks/share/useShare";
 import { ShareIcon } from "../common/icons";
 import ActionDialog from "./ActionDialog";
 

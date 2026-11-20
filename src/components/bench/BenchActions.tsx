@@ -1,6 +1,6 @@
 import { Button, Group, Stack } from "@mantine/core";
 import type { BenchAction, Item } from "../../types";
-import { useAsyncAction } from "../../hooks/useAsyncAction";
+import { useAsyncAction } from "../../hooks/common/useAsyncAction";
 import { SadFaceIcon } from "../common/icons";
 import classes from "./BenchSheet.module.css";
 

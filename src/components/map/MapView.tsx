@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type L from "leaflet";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import type { Item, LatLng } from "../../types";
-import type { MapViewport } from "../../hooks/useMapViewport";
+import type { MapViewport } from "../../hooks/map/useMapViewport";
 import { benchPinIcon, newBenchPinIcon, selectedBenchPinIcon, userPositionIcon } from "./mapIcons";
 import { MoveReporter, PinScaler, ResizeWatcher, TapToPlace } from "./mapControllers";
 import classes from "./MapView.module.css";

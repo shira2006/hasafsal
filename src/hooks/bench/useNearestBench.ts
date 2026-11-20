@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
-import { fetchNearestItem } from "../lib/items";
-import { formatDistance } from "../lib/geo";
-import { friendlyError } from "../lib/errors";
-import { MESSAGES } from "../lib/messages";
-import { toast } from "../lib/toast";
-import type { Item, LatLng } from "../types";
-import { useLatestRef } from "./useLatestRef";
+import { fetchNearestItem } from "../../lib/items";
+import { formatDistance } from "../../lib/geo";
+import { friendlyError } from "../../lib/errors";
+import { MESSAGES } from "../../lib/messages";
+import { toast } from "../../lib/toast";
+import type { Item, LatLng } from "../../types";
+import { useLatestRef } from "../common/useLatestRef";
 
 /** On startup, if the nearest bench is farther than this, zoom out to show both me and it. */
 const FAR_BENCH_METERS = 250;

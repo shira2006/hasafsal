@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { ROUTES, isPanelRoute, parseRoute } from "../lib/routes";
-import type { UpdateMode } from "../types";
+import { ROUTES, isPanelRoute, parseRoute } from "../../lib/routes";
+import type { UpdateMode } from "../../types";
 
 /**
  * Opening and closing panels = changing the URL. This is the ONLY place that knows how (see lib/routes.ts).

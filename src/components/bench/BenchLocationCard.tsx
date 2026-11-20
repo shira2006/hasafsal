@@ -1,6 +1,6 @@
 import { Button, Group } from "@mantine/core";
 import type { Item } from "../../types";
-import { useBenchAddress } from "../../hooks/useBenchAddress";
+import { useBenchAddress } from "../../hooks/bench/useBenchAddress";
 import BenchLoader from "../common/BenchLoader";
 import { AddressText } from "../common/CardField";
 

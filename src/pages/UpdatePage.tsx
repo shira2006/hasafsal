@@ -1,11 +1,11 @@
 import { useParams, useSearchParams } from "react-router";
-import { useBench } from "../hooks/useBench";
-import { useBenchUpdate } from "../hooks/useBenchUpdate";
-import { useFocusBench } from "../hooks/useFocusBench";
-import { usePanelNavigation } from "../hooks/usePanelNavigation";
+import { useBench } from "../hooks/bench/useBench";
+import { useBenchUpdate } from "../hooks/bench/useBenchUpdate";
+import { useFocusBench } from "../hooks/bench/useFocusBench";
+import { usePanelNavigation } from "../hooks/routing/usePanelNavigation";
 import { parseUpdateMode } from "../lib/routes";
 import UpdateBenchSheet from "../components/update/UpdateBenchSheet";
-import BenchUnavailable from "./BenchUnavailable";
+import BenchUnavailable from "../components/bench/BenchUnavailable";
 import { useMapPageContext } from "./MapPageContext";
 
 /** `#/b/<id>/update?mode=took|added`: update a bench (same place, new description and photo). */

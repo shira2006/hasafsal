@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { fetchItemById } from "../lib/items";
-import { friendlyError } from "../lib/errors";
-import { MESSAGES } from "../lib/messages";
-import { toast } from "../lib/toast";
-import { isBenchId } from "../lib/routes";
-import type { Item } from "../types";
+import { fetchItemById } from "../../lib/items";
+import { friendlyError } from "../../lib/errors";
+import { MESSAGES } from "../../lib/messages";
+import { toast } from "../../lib/toast";
+import { isBenchId } from "../../lib/routes";
+import type { Item } from "../../types";
 
 /** `missing`: the bench is gone (or the URL is not a bench id). `failed`: we could not load it (the toast says why). */
 export type BenchState = { status: "loading" } | { status: "found"; bench: Item } | { status: "missing" } | { status: "failed" };

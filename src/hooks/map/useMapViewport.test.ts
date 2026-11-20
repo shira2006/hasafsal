@@ -1,8 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import type L from "leaflet";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { forgetMapView, recallMapView, rememberMapView } from "../lib/lastMapView";
-import type { Bounds, MapMove } from "../types";
+import { forgetMapView, recallMapView, rememberMapView } from "../../lib/lastMapView";
+import type { Bounds, MapMove } from "../../types";
 import { useMapViewport } from "./useMapViewport";
 
 /** Only what the commands under test use. */

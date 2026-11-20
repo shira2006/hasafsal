@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { removeItem } from "../lib/items";
-import { friendlyError } from "../lib/errors";
-import { MESSAGES } from "../lib/messages";
-import { markOwnDeletion, unmarkOwnDeletion } from "../lib/ownDeletions";
-import { toast } from "../lib/toast";
-import type { Item, UpdateMode } from "../types";
+import { removeItem } from "../../lib/items";
+import { friendlyError } from "../../lib/errors";
+import { MESSAGES } from "../../lib/messages";
+import { markOwnDeletion, unmarkOwnDeletion } from "../../lib/ownDeletions";
+import { toast } from "../../lib/toast";
+import type { Item, UpdateMode } from "../../types";
 
 interface Options {
   /** Open the update sheet for this bench. */

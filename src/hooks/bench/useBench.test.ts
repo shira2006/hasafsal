@@ -1,20 +1,20 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Item } from "../types";
+import type { Item } from "../../types";
 
 // A plain function instead of vi.fn(): vitest's spy tracker trips over promises that reject on purpose
 const mocks = vi.hoisted(() => ({
   fetchImpl: (async () => null) as (id: string) => Promise<unknown>,
   fetchedIds: [] as string[],
 }));
-vi.mock("../lib/items", () => ({
+vi.mock("../../lib/items", () => ({
   fetchItemById: (id: string) => {
     mocks.fetchedIds.push(id);
     return mocks.fetchImpl(id);
   },
 }));
-vi.mock("../lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
-vi.mock("../lib/errors", () => ({ friendlyError: (_error: unknown, fallback: string) => fallback }));
+vi.mock("../../lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+vi.mock("../../lib/errors", () => ({ friendlyError: (_error: unknown, fallback: string) => fallback }));
 
 import { useBench } from "./useBench";
 

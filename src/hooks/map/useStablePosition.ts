@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { distanceMeters } from "../lib/geo";
-import type { LatLng } from "../types";
+import { distanceMeters } from "../../lib/geo";
+import type { LatLng } from "../../types";
 
 /**
  * A GPS position that only changes when you really moved.

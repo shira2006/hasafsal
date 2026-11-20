@@ -3,7 +3,7 @@ import type { BenchAction, Item, LatLng } from "../../types";
 import { distanceMeters, formatDistance } from "../../lib/geo";
 import { MESSAGES } from "../../lib/messages";
 import { benchLink } from "../../lib/share";
-import { useShare } from "../../hooks/useShare";
+import { useShare } from "../../hooks/share/useShare";
 import { CardField } from "../common/CardField";
 import { ShareIcon } from "../common/icons";
 import { Sheet, SheetHeader } from "../common/Sheet";

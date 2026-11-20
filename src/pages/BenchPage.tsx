@@ -1,11 +1,11 @@
 import { useParams } from "react-router";
-import { useBench } from "../hooks/useBench";
-import { useBenchActions } from "../hooks/useBenchActions";
-import { useFocusBench } from "../hooks/useFocusBench";
-import { usePanelNavigation } from "../hooks/usePanelNavigation";
+import { useBench } from "../hooks/bench/useBench";
+import { useBenchActions } from "../hooks/bench/useBenchActions";
+import { useFocusBench } from "../hooks/bench/useFocusBench";
+import { usePanelNavigation } from "../hooks/routing/usePanelNavigation";
 import BenchSheet from "../components/bench/BenchSheet";
 import LeftoverDialog from "../components/dialogs/LeftoverDialog";
-import BenchUnavailable from "./BenchUnavailable";
+import BenchUnavailable from "../components/bench/BenchUnavailable";
 import { useMapPageContext } from "./MapPageContext";
 
 /** `#/b/<id>`: a bench's panel, with the three actions (took / added / not here). */

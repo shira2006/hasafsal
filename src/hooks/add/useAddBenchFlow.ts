@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createItem } from "../lib/items";
-import { geocode, reverseGeocode } from "../lib/geocode";
-import { friendlyError } from "../lib/errors";
-import { MESSAGES } from "../lib/messages";
-import { toast } from "../lib/toast";
-import type { BenchDraft, Bounds, LatLng, LocationSource } from "../types";
-import { useLatestRef } from "./useLatestRef";
-import { useStablePosition } from "./useStablePosition";
+import { createItem } from "../../lib/items";
+import { geocode, reverseGeocode } from "../../lib/geocode";
+import { friendlyError } from "../../lib/errors";
+import { MESSAGES } from "../../lib/messages";
+import { toast } from "../../lib/toast";
+import type { BenchDraft, Bounds, LatLng, LocationSource } from "../../types";
+import { useLatestRef } from "../common/useLatestRef";
+import { useStablePosition } from "../map/useStablePosition";
 
 /** Wait after the pin stops moving before looking up its address (one request at a time, Nominatim rules). */
 const ADDRESS_LOOKUP_DELAY_MS = 500;

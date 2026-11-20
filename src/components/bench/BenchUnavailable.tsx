@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Navigate } from "react-router";
-import { MESSAGES } from "../lib/messages";
-import { ROUTES } from "../lib/routes";
-import { toast } from "../lib/toast";
+import { MESSAGES } from "../../lib/messages";
+import { ROUTES } from "../../lib/routes";
+import { toast } from "../../lib/toast";
 
 /**
  * Shown instead of a bench panel when the bench in the URL cannot be opened:

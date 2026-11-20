@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { LatLng } from "../types";
+import type { LatLng } from "../../types";
 
 /**
  * Centers the map on the user ONCE, when the first GPS position arrives.

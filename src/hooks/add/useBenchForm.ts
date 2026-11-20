@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { BenchUpdateDraft } from "../types";
-import { useAsyncAction } from "./useAsyncAction";
+import type { BenchUpdateDraft } from "../../types";
+import { useAsyncAction } from "../common/useAsyncAction";
 import { usePhotoDraft } from "./usePhotoDraft";
 
 interface Options {

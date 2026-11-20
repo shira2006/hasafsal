@@ -1,4 +1,4 @@
-import { usePanelNavigation } from "../hooks/usePanelNavigation";
+import { usePanelNavigation } from "../hooks/routing/usePanelNavigation";
 import AddBenchSheet from "../components/add/AddBenchSheet";
 import { useMapPageContext } from "./MapPageContext";
 

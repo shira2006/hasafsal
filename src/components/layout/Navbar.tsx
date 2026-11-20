@@ -1,7 +1,7 @@
 import { Button, Group } from "@mantine/core";
 import { Link } from "react-router";
 import logo from "../../assets/logo.svg";
-import { useActiveRoute } from "../../hooks/useActiveRoute";
+import { useActiveRoute } from "../../hooks/routing/useActiveRoute";
 import { ROUTES } from "../../lib/routes";
 import classes from "./Navbar.module.css";
 

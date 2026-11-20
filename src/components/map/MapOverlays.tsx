@@ -1,5 +1,5 @@
 import { Button, Paper, Text } from "@mantine/core";
-import { useMinimumVisibleTime } from "../../hooks/useMinimumVisibleTime";
+import { useMinimumVisibleTime } from "../../hooks/common/useMinimumVisibleTime";
 import BenchLoader from "../common/BenchLoader";
 import classes from "./MapOverlays.module.css";
 

@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 import { ROUTES, ROUTE_PATTERNS } from "./lib/routes";
 import Navbar from "./components/layout/Navbar";
-import AboutPage from "./components/about/AboutPage";
+import AboutPage from "./pages/AboutPage";
 import AddPage from "./pages/AddPage";
 import BenchPage from "./pages/BenchPage";
 import MapPage from "./pages/MapPage";

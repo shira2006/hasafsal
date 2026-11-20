@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { Button, Container, Group, Paper, Text, Textarea, Title } from "@mantine/core";
-import { sendSuggestion } from "../../lib/suggestions";
-import { friendlyError } from "../../lib/errors";
-import { MESSAGES } from "../../lib/messages";
-import { useAsyncAction } from "../../hooks/useAsyncAction";
-import { useShare } from "../../hooks/useShare";
-import { toast } from "../../lib/toast";
-import SubmitButton from "../common/SubmitButton";
-import { ShareIcon } from "../common/icons";
+import { sendSuggestion } from "../lib/suggestions";
+import { friendlyError } from "../lib/errors";
+import { MESSAGES } from "../lib/messages";
+import { useAsyncAction } from "../hooks/common/useAsyncAction";
+import { useShare } from "../hooks/share/useShare";
+import { toast } from "../lib/toast";
+import SubmitButton from "../components/common/SubmitButton";
+import { ShareIcon } from "../components/common/icons";
 import classes from "./AboutPage.module.css";
 
 const MAX_SUGGESTION_LENGTH = 1000;

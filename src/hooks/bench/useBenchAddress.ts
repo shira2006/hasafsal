@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { reverseGeocode } from "../lib/geocode";
-import type { Item } from "../types";
+import { reverseGeocode } from "../../lib/geocode";
+import type { Item } from "../../types";
 
 // Addresses already looked up for old benches saved without one, so we do not ask the service again and again.
 // undefined = not looked up yet; null = looked up, no address found.
