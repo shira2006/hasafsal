@@ -13,6 +13,7 @@ import { useAddBenchFlow } from "./hooks/useAddBenchFlow";
 import { useBenchActions } from "./hooks/useBenchActions";
 import { useSharedBenchLink } from "./hooks/useSharedBenchLink";
 import { useNearestBench } from "./hooks/useNearestBench";
+import { useSharePrompt } from "./hooks/useSharePrompt";
 import Navbar from "./components/layout/Navbar";
 import FloatingMenu from "./components/layout/FloatingMenu";
 import MapView from "./components/map/MapView";
@@ -24,12 +25,6 @@ import UpdateBenchSheet from "./components/update/UpdateBenchSheet";
 import LeftoverDialog from "./components/dialogs/LeftoverDialog";
 import ShareDialog from "./components/dialogs/ShareDialog";
 import classes from "./App.module.css";
-
-/** After publishing or updating: offer to share that bench. */
-interface SharePrompt {
-  benchId: string;
-  message: string;
-}
 
 /**
  * The app screen: navbar, map, and at most one panel (bench / update / add) next to or over the map.
@@ -44,12 +39,12 @@ export default function App() {
   const camera = useMapCamera({ userPosition, skipFirstCenter: openedFromLink });
 
   const { panel, selectedBenchId, ...panels } = useActivePanel();
-  const [sharePrompt, setSharePrompt] = useState<SharePrompt | null>(null);
+  const sharePrompt = useSharePrompt();
 
   const benchActions = useBenchActions({
     onStartUpdate: panels.startUpdate,
     onBenchClosed: panels.closePanel,
-    onBenchReplaced: (benchId, message) => setSharePrompt({ benchId, message }),
+    onBenchReplaced: sharePrompt.offerShare,
   });
 
   const benches = useBenchesInView({
@@ -71,7 +66,7 @@ export default function App() {
     focusOn: camera.focusOn,
     onPublished: (benchId) => {
       panels.closePanel();
-      setSharePrompt({ benchId, message: MESSAGES.publishThanks });
+      sharePrompt.offerShare(benchId, MESSAGES.publishThanks);
     },
   });
 
@@ -179,7 +174,9 @@ export default function App() {
         )}
       </div>
 
-      {sharePrompt && <ShareDialog benchId={sharePrompt.benchId} message={sharePrompt.message} onClose={() => setSharePrompt(null)} />}
+      {sharePrompt.prompt && (
+        <ShareDialog benchId={sharePrompt.prompt.benchId} message={sharePrompt.prompt.message} onClose={sharePrompt.dismiss} />
+      )}
       {benchActions.leftoverQuestionBench && (
         <LeftoverDialog onAnswer={benchActions.answerLeftoverQuestion} onClose={benchActions.cancelLeftoverQuestion} />
       )}
