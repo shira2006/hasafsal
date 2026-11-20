@@ -6,7 +6,7 @@ import { friendlyError } from "../lib/errors";
 import { MESSAGES } from "../lib/messages";
 import type { BenchDraft, Bounds, LatLng, LocationSource } from "../types";
 import { useLatestRef } from "./useLatestRef";
-import { useToasts } from "./useToasts";
+import { toast } from "../lib/toast";
 
 /** Wait after the pin stops moving before looking up its address (one request at a time, Nominatim rules). */
 const ADDRESS_LOOKUP_DELAY_MS = 500;
@@ -35,7 +35,6 @@ const centerOf = (bounds: Bounds): LatLng => [(bounds.south + bounds.north) / 2,
  * or by placing the pin on the map. Whether the sheet is open is decided by the caller (`isOpen`).
  */
 export function useAddBenchFlow({ isOpen, userPosition, userAccuracyMeters, visibleBounds, focusOn, onPublished }: Options) {
-  const toast = useToasts();
   const [chosenLocation, setChosenLocation] = useState<LatLng | null>(null);
   const [locationSource, setLocationSource] = useState<LocationSource>("map");
   /** The real street address of the chosen location, once known. */

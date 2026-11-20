@@ -82,3 +82,37 @@
   line-height: 1.3;
   text-align: center;
 }
+
+/* ---------- Toasts (Mantine notifications, see lib/toast.tsx) ---------- */
+
+/* The stack sits just under the navbar */
+.notificationsRoot[data-position="top-center"] {
+  top: calc(var(--nav-height) + 10px + var(--safe-top));
+}
+
+/* A white card with the dark outline, like the other cards */
+.notification {
+  padding-block: 9px;
+  padding-inline: 12px 14px;
+  border: var(--app-outline);
+  box-shadow: var(--app-float-shadow);
+  cursor: pointer;
+}
+/* The round icon: pastel color from the toast kind, dark glyph */
+.notificationIcon {
+  width: 26px;
+  height: 26px;
+  margin-inline-end: 10px;
+  color: var(--mantine-color-ink-6);
+}
+.notificationText {
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.35;
+  color: var(--mantine-color-ink-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification {
+    transition: none;
+  }
+}

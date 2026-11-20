@@ -22,4 +22,5 @@ import "@mantine/core/styles/ModalBase.css";
 import "@mantine/core/styles/Overlay.css";
 import "@mantine/core/styles/Image.css";
 import "@mantine/core/styles/Spoiler.css";
-import "@mantine/core/styles/ThemeIcon.css";
+import "@mantine/core/styles/Notification.css";
+import "@mantine/notifications/styles.css";

@@ -3,7 +3,7 @@ import { removeItem, replaceItem } from "../lib/items";
 import { friendlyError } from "../lib/errors";
 import { MESSAGES } from "../lib/messages";
 import type { BenchUpdateDraft, Item, UpdateMode } from "../types";
-import { useToasts } from "./useToasts";
+import { toast } from "../lib/toast";
 
 interface Options {
   /** Open the update sheet for this bench. */
@@ -22,7 +22,6 @@ interface Options {
  * Updating REPLACES the bench: a new row is inserted, then the old one is deleted.
  */
 export function useBenchActions({ onStartUpdate, onBenchClosed, onBenchReplaced }: Options) {
-  const toast = useToasts();
   /** After "took": the bench we are asking about (the question is a dialog over the bench sheet). */
   const [leftoverQuestionBench, setLeftoverQuestionBench] = useState<Item | null>(null);
 

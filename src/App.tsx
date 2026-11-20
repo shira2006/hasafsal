@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Item } from "./types";
 import { MESSAGES } from "./lib/messages";
 import { openedWithBenchLink } from "./lib/share";
-import { useToasts } from "./hooks/useToasts";
+import { toast } from "./lib/toast";
 import { useHashView } from "./hooks/useHashView";
 import { useGeolocation } from "./hooks/useGeolocation";
 import { useMapCamera } from "./hooks/useMapCamera";
@@ -36,7 +36,6 @@ interface SharePrompt {
  * All logic lives in hooks (src/hooks); this component only connects them and lays out the screen.
  */
 export default function App() {
-  const toast = useToasts();
   const currentView = useHashView();
   const { position: userPosition, accuracyMeters } = useGeolocation(() => toast.info(MESSAGES.noLocationAccess));
 

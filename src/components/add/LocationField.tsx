@@ -3,7 +3,7 @@ import { ActionIcon, Group, Text, TextInput } from "@mantine/core";
 import { friendlyError } from "../../lib/errors";
 import { MESSAGES } from "../../lib/messages";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
-import { useToasts } from "../../hooks/useToasts";
+import { toast } from "../../lib/toast";
 import BenchLoader from "../common/BenchLoader";
 import { LocateIcon, MapIcon } from "../common/icons";
 import classes from "./LocationField.module.css";
@@ -50,7 +50,6 @@ export default function LocationField({
   onUseCurrentLocation,
   onChooseOnMap,
 }: Props) {
-  const toast = useToasts();
   const [savedDraft, setDraft] = useState<Draft | null>(null);
   const draft = savedDraft?.forLabel === locationLabel ? savedDraft : null;
   const fieldText = draft?.text ?? locationLabel;

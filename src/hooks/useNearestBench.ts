@@ -3,7 +3,7 @@ import { fetchNearestItem } from "../lib/items";
 import { formatDistance } from "../lib/geo";
 import { friendlyError } from "../lib/errors";
 import { MESSAGES } from "../lib/messages";
-import { useToasts } from "./useToasts";
+import { toast } from "../lib/toast";
 import type { Item, LatLng } from "../types";
 import { useLatestRef } from "./useLatestRef";
 
@@ -27,7 +27,6 @@ interface Options {
  * - On startup, if it is far from what the map shows, zooms out so both the user and it are visible.
  */
 export function useNearestBench({ userPosition, skipStartupFit, onShowBench, onRememberBench, fitToPoints }: Options) {
-  const toast = useToasts();
   const onRememberBenchRef = useLatestRef(onRememberBench);
   const fitToPointsRef = useLatestRef(fitToPoints);
 
@@ -63,7 +62,7 @@ export function useNearestBench({ userPosition, skipStartupFit, onShowBench, onR
       .catch(() => {
         /* background check: if it fails, just stay on the user's position */
       });
-  }, [userPosition, skipStartupFit, toast, onRememberBenchRef, fitToPointsRef]);
+  }, [userPosition, skipStartupFit, onRememberBenchRef, fitToPointsRef]);
 
   return { goToNearestBench };
 }

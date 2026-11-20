@@ -5,6 +5,7 @@ import {
   CloseButton,
   Input,
   Modal,
+  Notification,
   Paper,
   Textarea,
   colorsTuple,
@@ -12,6 +13,7 @@ import {
   rem,
   type CSSVariablesResolver,
 } from "@mantine/core";
+import { Notifications } from "@mantine/notifications";
 import { DESKTOP_MIN_WIDTH_PX } from "./breakpoints";
 import paletteColors from "./palette.json";
 import classes from "./components.module.css";
@@ -102,6 +104,15 @@ export const theme = createTheme({
         overlayProps: { color: palette.overlay, backgroundOpacity: 0.5 },
       },
       classNames: { content: classes.modalContent, title: classes.modalTitle },
+    }),
+    // Toasts (see lib/toast.tsx): a stack at the top center, under the navbar, above sheets and dialogs
+    Notifications: Notifications.extend({
+      defaultProps: { position: "top-center", limit: 3, zIndex: 2000, containerWidth: 420, transitionDuration: 220 },
+      classNames: { root: classes.notificationsRoot },
+    }),
+    Notification: Notification.extend({
+      defaultProps: { radius: "md", withCloseButton: false },
+      classNames: { root: classes.notification, icon: classes.notificationIcon, description: classes.notificationText },
     }),
     Anchor: Anchor.extend({ defaultProps: { c: "ink", underline: "always" } }),
   },

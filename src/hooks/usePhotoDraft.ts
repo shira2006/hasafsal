@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { shrinkImage } from "../lib/image";
 import { friendlyError } from "../lib/errors";
 import { MESSAGES } from "../lib/messages";
-import { useToasts } from "./useToasts";
+import { toast } from "../lib/toast";
 
 /**
  * The photo in the add / update sheet.
@@ -10,7 +10,6 @@ import { useToasts } from "./useToasts";
  * - When updating a bench, its existing photo can be kept (`keepExistingPhoto`) until replaced or removed.
  */
 export function usePhotoDraft(existingPhotoUrl: string | null = null) {
-  const toast = useToasts();
   const [newPhoto, setNewPhoto] = useState<Blob | null>(null);
   const [newPhotoPreviewUrl, setNewPhotoPreviewUrl] = useState<string | null>(null);
   const [keepExistingPhoto, setKeepExistingPhoto] = useState(existingPhotoUrl !== null);

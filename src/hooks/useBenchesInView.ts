@@ -6,7 +6,7 @@ import { MESSAGES } from "../lib/messages";
 import type { Bounds, Item } from "../types";
 import { useDelayedFlag } from "./useDelayedFlag";
 import { useLatestRef } from "./useLatestRef";
-import { useToasts } from "./useToasts";
+import { toast } from "../lib/toast";
 
 /** Wait this long after the map stops moving before loading, so a fast pan sends one request. */
 const LOAD_DEBOUNCE_MS = 300;
@@ -39,7 +39,6 @@ const isInside = (bounds: Bounds, bench: Item) =>
  *   and the list is reloaded when the tab comes back.
  */
 export function useBenchesInView({ onBenchDeleted }: Options) {
-  const toast = useToasts();
   const [benchesById, setBenchesById] = useState<Map<string, Item>>(new Map());
   const [loadRequest, setLoadRequest] = useState<LoadRequest | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -89,7 +88,7 @@ export function useBenchesInView({ onBenchDeleted }: Options) {
       isStale = true;
       clearTimeout(timer);
     };
-  }, [loadRequest, toast]);
+  }, [loadRequest]);
 
   // Realtime: subscribed only while the tab is visible
   const visibility = useDocumentVisibility();

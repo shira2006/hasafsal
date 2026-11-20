@@ -4,7 +4,7 @@ import { fetchItemById } from "../lib/items";
 import { benchIdFromHash } from "../lib/share";
 import { friendlyError } from "../lib/errors";
 import { MESSAGES } from "../lib/messages";
-import { useToasts } from "./useToasts";
+import { toast } from "../lib/toast";
 import type { Item } from "../types";
 import { useLatestRef } from "./useLatestRef";
 
@@ -13,7 +13,6 @@ import { useLatestRef } from "./useLatestRef";
  * Works on first load and when the hash changes while the app is open.
  */
 export function useSharedBenchLink(onBenchFound: (bench: Item) => void) {
-  const toast = useToasts();
   const onBenchFoundRef = useLatestRef(onBenchFound);
 
   const openBenchFromHash = useCallback(async () => {
@@ -30,7 +29,7 @@ export function useSharedBenchLink(onBenchFound: (bench: Item) => void) {
     } catch (error) {
       toast.error(friendlyError(error, MESSAGES.openSharedBenchFailed));
     }
-  }, [toast, onBenchFoundRef]);
+  }, [onBenchFoundRef]);
 
   useEffect(() => {
     openBenchFromHash();

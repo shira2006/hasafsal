@@ -5,7 +5,7 @@ import { friendlyError } from "../../lib/errors";
 import { MESSAGES } from "../../lib/messages";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useShare } from "../../hooks/useShare";
-import { useToasts } from "../../hooks/useToasts";
+import { toast } from "../../lib/toast";
 import SubmitButton from "../common/SubmitButton";
 import { ShareIcon } from "../common/icons";
 import classes from "./AboutPage.module.css";
@@ -15,7 +15,6 @@ const MIN_SUGGESTION_LENGTH = 3;
 
 /** The suggestions form. Suggestions go to the `suggestions` table (readable only in Supabase Studio). */
 function SuggestionForm() {
-  const toast = useToasts();
   const [suggestion, setSuggestion] = useState("");
   const isValid = suggestion.trim().length >= MIN_SUGGESTION_LENGTH;
 
