@@ -1,5 +1,6 @@
 import { Anchor, Button, Stack, Text } from "@mantine/core";
 import { useShare } from "../../hooks/share/useShare";
+import { formatExpiry } from "../../lib/expiry";
 import { benchLink, buildBenchShareText } from "../../lib/share";
 import type { Item } from "../../types";
 import { ShareIcon } from "../common/icons";
@@ -29,6 +30,9 @@ export default function ShareBenchPrompt({ bench, onDone }: Props) {
       <Text fz="md">
         הצעד הכי חשוב עכשיו: לשתף! שלחו את הקישור לקבוצות הוואטסאפ והפייסבוק של השכונה והבניין, כדי שהפריט יגיע למי
         שצריך אותו לפני שיפנו אותו.
+      </Text>
+      <Text fz="sm" c="dimmed">
+        הספסל יופיע במפה עד {formatExpiry(bench.expires_at)}.
       </Text>
       <Button color="sky" size="lg" onClick={shareBench} disabled={isSharing} leftSection={<ShareIcon />}>
         שיתוף עכשיו

@@ -22,14 +22,14 @@ describe("buildBenchShareText", () => {
       "יש משהו למסירה ברחוב, בחינם:",
       "שולחן ושתי כיסאות",
       "כתובת: ארלוזורוב 5, תל אביב",
-      "תמונה ומיקום מדויק בקישור:",
+      "תמונה ומיקום מדויק בקישור (כדאי להזדרז, לפני שמפנים):",
     ]);
   });
 
   it("leaves out what is missing (a bench may have only a photo, or no found address)", () => {
     expect(buildBenchShareText({ description: null, address: null }).split("\n")).toEqual([
       "יש משהו למסירה ברחוב, בחינם:",
-      "תמונה ומיקום מדויק בקישור:",
+      "תמונה ומיקום מדויק בקישור (כדאי להזדרז, לפני שמפנים):",
     ]);
   });
 });

@@ -12,7 +12,7 @@ export function buildBenchShareText({ description, address }: Pick<Item, "descri
   const lines = ["יש משהו למסירה ברחוב, בחינם:"];
   if (description?.trim()) lines.push(description.trim());
   if (address) lines.push(`כתובת: ${address}`);
-  lines.push("תמונה ומיקום מדויק בקישור:");
+  lines.push("תמונה ומיקום מדויק בקישור (כדאי להזדרז, לפני שמפנים):");
   return lines.join("\n");
 }
 

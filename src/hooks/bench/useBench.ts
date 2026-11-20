@@ -5,6 +5,7 @@ import { isBenchId } from "../../lib/routes";
 import { toast } from "../../lib/toast";
 import { useBenchQuery } from "../../queries/benchQueries";
 import type { Item } from "../../types";
+import { useIsExpired } from "./useBenchExpiry";
 
 /** `missing`: the bench is gone (or the URL is not a bench id). `failed`: we could not load it (a toast says why). */
 export type BenchState = { status: "loading" } | { status: "found"; bench: Item } | { status: "missing" } | { status: "failed" };
@@ -22,7 +23,10 @@ export function useBench(benchId: string | undefined): BenchState {
     if (query.isError) toast.error(friendlyError(query.error, MESSAGES.openSharedBenchFailed));
   }, [query.isError, query.error]);
 
+  const isExpired = useIsExpired(query.data ?? null);
+
   if (!isBenchId(benchId)) return { status: "missing" };
+  if (isExpired) return { status: "missing" };
   if (query.data) return { status: "found", bench: query.data };
   if (query.data === null) return { status: "missing" };
   if (query.isError) return { status: "failed" };

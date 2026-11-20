@@ -14,6 +14,8 @@ export interface Item {
   /** Street address saved when the bench was posted (older items may not have it). */
   address: string | null;
   created_at: string;
+  /** When the bench leaves the map (set by the database: 5 hours, with Saturday not counted). */
+  expires_at: string;
 }
 
 /** The rectangle of the map that is currently visible. */

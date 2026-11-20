@@ -1,6 +1,7 @@
 import { ActionIcon, CloseButton, Stack, Text } from "@mantine/core";
 import type { BenchAction, Item } from "../../types";
 import { distanceMeters, formatDistance } from "../../lib/geo";
+import { formatExpiry } from "../../lib/expiry";
 import { benchLink, buildBenchShareText } from "../../lib/share";
 import { useUserPosition } from "../../stores/userLocationStore";
 import { useShare } from "../../hooks/share/useShare";
@@ -43,6 +44,7 @@ export default function BenchSheet({ bench, onTook, onAdded, onMissing, onClose 
           <Stack gap={0} className={classes.summary}>
             <Text fz="sm" c="dimmed">פורסם {formatPostedTime(bench.created_at)}</Text>
             {distance && <Text fz="sm" c="dimmed">{distance} ממך</Text>}
+            <Text fz="sm" c="dimmed">במפה עד {formatExpiry(bench.expires_at)}</Text>
           </Stack>
         }
         actions={

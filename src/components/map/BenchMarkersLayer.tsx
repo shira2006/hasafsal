@@ -2,6 +2,7 @@ import { Marker } from "react-leaflet";
 import { useActiveRoute } from "../../hooks/routing/useActiveRoute";
 import { usePanelNavigation } from "../../hooks/routing/usePanelNavigation";
 import { useDelayedFlag } from "../../hooks/common/useDelayedFlag";
+import { useUnexpiredBenches } from "../../hooks/bench/useBenchExpiry";
 import { useMapBounds } from "../../hooks/map/useMapBounds";
 import { selectedBenchIdOf } from "../../lib/routes";
 import { useBenchesInBounds } from "../../queries/benchQueries";
@@ -20,7 +21,8 @@ export default function BenchMarkersLayer() {
   const nav = usePanelNavigation();
 
   const { bounds, movedByApp } = useMapBounds();
-  const { benches, isLoadingArea } = useBenchesInBounds(bounds);
+  const { benches: loadedBenches, isLoadingArea } = useBenchesInBounds(bounds);
+  const benches = useUnexpiredBenches(loadedBenches);
   useBenchesRealtime();
   // The pill: only for a slow load of a new area, and only after the USER moved the map
   const isSlowLoad = useDelayedFlag(isLoadingArea, 400);
