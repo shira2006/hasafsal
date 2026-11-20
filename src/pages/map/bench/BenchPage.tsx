@@ -1,10 +1,10 @@
 import { useParams } from "react-router";
+import BenchUnavailable from "../../../components/bench/BenchUnavailable";
+import { openLeftoverDialog } from "../../../components/dialogs/dialogs";
 import { useBench } from "../../../hooks/api/useBench";
-import { useBenchActions } from "./hooks/useBenchActions";
 import { usePanelNavigation } from "../../../hooks/routing/usePanelNavigation";
 import BenchSheet from "./components/BenchSheet";
-import LeftoverDialog from "./components/LeftoverDialog";
-import BenchUnavailable from "../../../components/bench/BenchUnavailable";
+import { useBenchActions } from "./hooks/useBenchActions";
 
 /** `#/b/<id>`: a bench's panel, with the three actions (took / added / not here). */
 export default function BenchPage() {
@@ -16,23 +16,19 @@ export default function BenchPage() {
 
   const actions = useBenchActions({
     onStartUpdate: (benchToUpdate, mode) => nav.openUpdate(benchToUpdate.id, mode),
+    askWhatIsLeft: openLeftoverDialog,
   });
 
   if (state.status === "missing" || state.status === "failed") return <BenchUnavailable benchId={benchId} reason={state.status} />;
   if (!bench) return null; // still loading
 
   return (
-    <>
-      <BenchSheet
-        bench={bench}
-        onTook={actions.tookFromBench}
-        onAdded={actions.addedToBench}
-        onMissing={actions.reportMissing}
-        onClose={nav.closePanel}
-      />
-      {actions.leftoverQuestionBench && (
-        <LeftoverDialog onAnswer={actions.answerLeftoverQuestion} onClose={actions.cancelLeftoverQuestion} />
-      )}
-    </>
+    <BenchSheet
+      bench={bench}
+      onTook={actions.tookFromBench}
+      onAdded={actions.addedToBench}
+      onMissing={actions.reportMissing}
+      onClose={nav.closePanel}
+    />
   );
 }

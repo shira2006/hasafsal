@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { friendlyError } from "../../../../lib/errors";
 import { removeItem } from "../../../../lib/items";
 import { MESSAGES } from "../../../../lib/messages";
@@ -11,6 +10,8 @@ import type { Item, UpdateMode } from "../../../../types";
 interface Options {
   /** Open the update sheet for this bench. */
   onStartUpdate: (bench: Item, mode: UpdateMode) => void;
+  /** Ask "is anything left on the bench?" and call `onAnswer` with the answer (the page supplies the dialog). */
+  askWhatIsLeft: (onAnswer: (somethingIsLeft: boolean) => void) => void;
 }
 
 /**
@@ -21,10 +22,8 @@ interface Options {
  * Removing a bench takes it out of the cache; the open panel notices the bench is gone and leaves by itself.
  * (Saving an update is useBenchUpdate.)
  */
-export function useBenchActions({ onStartUpdate }: Options) {
+export function useBenchActions({ onStartUpdate, askWhatIsLeft }: Options) {
   const queryClient = useQueryClient();
-  /** After "took": the bench we are asking about (the question is a dialog over the bench sheet). */
-  const [leftoverQuestionBench, setLeftoverQuestionBench] = useState<Item | null>(null);
 
   async function removeBench(bench: Item, successMessage: string, kind: "success" | "info") {
     markOwnDeletion(bench.id);
@@ -39,25 +38,13 @@ export function useBenchActions({ onStartUpdate }: Options) {
     }
   }
 
-  const tookFromBench = (bench: Item) => setLeftoverQuestionBench(bench);
+  const tookFromBench = (bench: Item) =>
+    askWhatIsLeft((somethingIsLeft) => {
+      if (somethingIsLeft) onStartUpdate(bench, "took");
+      else removeBench(bench, MESSAGES.benchTaken, "success");
+    });
   const addedToBench = (bench: Item) => onStartUpdate(bench, "added");
   const reportMissing = (bench: Item) => removeBench(bench, MESSAGES.benchMissingRemoved, "info");
 
-  /** Answer to "is anything left on the bench?" */
-  function answerLeftoverQuestion(somethingIsLeft: boolean) {
-    const bench = leftoverQuestionBench;
-    if (!bench) return;
-    setLeftoverQuestionBench(null);
-    if (somethingIsLeft) onStartUpdate(bench, "took");
-    else removeBench(bench, MESSAGES.benchTaken, "success");
-  }
-
-  return {
-    leftoverQuestionBench,
-    tookFromBench,
-    addedToBench,
-    reportMissing,
-    answerLeftoverQuestion,
-    cancelLeftoverQuestion: () => setLeftoverQuestionBench(null),
-  };
+  return { tookFromBench, addedToBench, reportMissing };
 }

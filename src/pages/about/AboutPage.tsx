@@ -3,8 +3,8 @@ import { Button, Container, Group, Paper, Text, Textarea, Title } from "@mantine
 import { sendSuggestion } from "../../lib/suggestions";
 import { friendlyError } from "../../lib/errors";
 import { MESSAGES } from "../../lib/messages";
+import { shareWithToasts } from "../../lib/share";
 import { useAsyncAction } from "../../hooks/common/useAsyncAction";
-import { useShare } from "../../hooks/share/useShare";
 import { toast } from "../../lib/toast";
 import SubmitButton from "../../components/common/SubmitButton";
 import { ShareIcon } from "../../components/common/icons";
@@ -58,8 +58,6 @@ function SuggestionForm() {
 
 /** "עוד על הספסל" (#/about): the short story, a share card, and the suggestions form. */
 export default function AboutPage() {
-  const { share } = useShare();
-
   return (
     <article className={classes.page}>
       <Container size={640} px={20} className={classes.inner}>
@@ -86,7 +84,7 @@ export default function AboutPage() {
             <Button
               color="paper"
               leftSection={<ShareIcon />}
-              onClick={() => share(`${location.origin}/`, MESSAGES.shareTextSite)}
+              onClick={() => shareWithToasts(`${location.origin}/`, MESSAGES.shareTextSite)}
             >
               שיתוף הספסל
             </Button>

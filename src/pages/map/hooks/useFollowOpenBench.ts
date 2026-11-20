@@ -1,15 +1,15 @@
 import { useEffect, useRef } from "react";
 import { useMap } from "react-leaflet";
+import { useBenchQuery } from "../../../hooks/api/benchQueries";
 import { useOpenBenchId } from "../../../hooks/routing/useOpenBenchId";
 import { focusOnPoint } from "../../../lib/mapCommands";
-import { useBenchQuery } from "../../../hooks/api/benchQueries";
 
 /**
- * Brings the bench of the open panel into view (tap a heart, open a shared link, nearest bench).
+ * Brings the bench of the open panel into view (tap a heart, open a shared link, nearest bench). Use it inside <MapContainer>.
  * The panel is chosen by the URL, so the map follows the URL: no one has to send it a command.
  * `urlHasView`: the URL already says where the map looks (a copied address bar), so the first bench is not focused.
  */
-export default function FollowSelectedBench({ urlHasView }: { urlHasView: boolean }) {
+export function useFollowOpenBench(urlHasView: boolean) {
   const map = useMap();
   const openBenchId = useOpenBenchId();
   const { data: bench } = useBenchQuery(openBenchId ?? undefined);
@@ -28,5 +28,4 @@ export default function FollowSelectedBench({ urlHasView }: { urlHasView: boolea
     focusedBenchIdRef.current = benchId;
     focusOnPoint(map, [lat, lng]);
   }, [map, openBenchId, benchId, lat, lng]);
-  return null;
 }

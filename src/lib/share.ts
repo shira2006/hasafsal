@@ -1,5 +1,7 @@
 import type { Item } from "../types";
+import { MESSAGES } from "./messages";
 import { ROUTES } from "./routes";
+import { toast } from "./toast";
 
 /** Link to one bench: opens the map centered on it, with the bench panel open (see lib/routes.ts). */
 export const benchLink = (benchId: string) => `${location.origin}/#${ROUTES.bench(benchId)}`;
@@ -34,4 +36,19 @@ export async function shareLink(url: string, text: string): Promise<ShareResult>
   }
   await navigator.clipboard.writeText(`${text}\n${url}`);
   return "copied";
+}
+
+/**
+ * Shares a link and tells the user what happened with a toast (copied, or failed).
+ * Resolves to the result, or null if sharing failed. This is what the buttons call.
+ */
+export async function shareWithToasts(url: string, text: string): Promise<ShareResult | null> {
+  try {
+    const result = await shareLink(url, text);
+    if (result === "copied") toast.success(MESSAGES.linkCopied);
+    return result;
+  } catch {
+    toast.error(MESSAGES.shareFailed);
+    return null;
+  }
 }

@@ -1,7 +1,9 @@
 import { useDebouncedValue } from "@mantine/hooks";
+import { useLocation } from "react-router";
+import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { geocode } from "../../../../lib/geocode";
 import { boundsAround } from "../../../../lib/geo";
-import { recallMapView } from "../../../../lib/lastMapView";
+import { mapViewInSearch, parseMapView } from "../../../../lib/mapUrl";
 import { MESSAGES } from "../../../../lib/messages";
 import { useAddressQuery } from "../../../../hooks/api/addressQueries";
 import { useNewBenchStore } from "../../../../stores/newBenchStore";
@@ -39,6 +41,7 @@ export function useNewBenchPoint() {
 export function useNewBenchSpot() {
   const { point, source, pick } = useNewBenchPoint();
   const store = useNewBenchStore;
+  const locationRef = useLatestRef(useLocation());
   const userPosition = useUserPosition();
   const accuracyMeters = useUserAccuracy();
 
@@ -56,7 +59,8 @@ export function useNewBenchSpot() {
 
   /** Search a typed address. Returns false if nothing was found. */
   async function searchAddress(query: string): Promise<boolean> {
-    const center = recallMapView()?.center ?? null;
+    // Prefer results near where the map looks (the view is in the URL)
+    const center = parseMapView(mapViewInSearch(locationRef.current.search))?.center ?? null;
     const result = await geocode(query, center ? boundsAround(center, SEARCH_NEARBY_DEGREES) : null);
     if (!result) return false;
     store.getState().pickSearchResult([result.lat, result.lng], result.label);

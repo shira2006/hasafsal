@@ -1,16 +1,16 @@
 /* No card around the photo: just the photo on the dark backdrop */
-.content {
+.photoContent {
   background: transparent;
   border: 0;
   box-shadow: none;
   overflow: visible;
 }
-.body {
+.photoBody {
   padding: 0;
 }
 
 /* The close button floats over the photo's top corner (it must stay reachable on a phone) */
-.header {
+.photoHeader {
   position: absolute;
   top: 8px;
   inset-inline-start: 8px;

@@ -20,7 +20,7 @@ createRoot(document.getElementById("root")!).render(
       <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} forceColorScheme="light">
         {/* Opens dialogs from anywhere with `modals.open(...)` (see components/dialogs/openShareDialog) */}
         <ModalsProvider modalProps={{ zIndex: MODAL_Z_INDEX }}>
-          {/* The cache for server data (benches, addresses): see src/queries */}
+          {/* The cache for server data (benches, addresses): see src/hooks/api */}
           <QueryClientProvider client={queryClient}>
             <ErrorBoundary>
               <Notifications />

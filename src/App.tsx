@@ -15,7 +15,7 @@ import classes from "./App.module.css";
  * Two pages: the map (MapPage, with its panels: a bench, the update sheet, the add sheet) and About. The panels are
  * child routes of MapPage, so the map stays mounted while they open and close; at "/" no panel is open. About is a page of its own. Adding a
  * screen means adding one <Route> line here. (Leaving the map for About removes it; it remembers where it was
- * looking, see lib/lastMapView.ts.)
+ * looking: the view travels in the URL, see lib/mapUrl.ts.)
  */
 export default function App() {
   useConnectionStatus();

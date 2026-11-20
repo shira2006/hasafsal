@@ -16,7 +16,7 @@ src/
     map/             המפה (MapPage) ושכבותיה; בתוכה הפאנלים bench/, add/, update/
     about/           דף "עוד על הספסל" (דף נפרד)
   components/        רכיבים משותפים לכמה מסכים: common/, form/, dialogs/, layout/, bench/
-  hooks/             hooks משותפים: api/ (נתוני שרת ו-Realtime, TanStack Query), common/, form/, routing/, share/
+  hooks/             hooks משותפים: api/ (נתוני שרת ו-Realtime, TanStack Query), common/, form/, routing/
   stores/            Zustand: המיקום של המשתמש (GPS) ובחירת המקום של הספסל החדש
   theme/             ערכת העיצוב של Mantine (צבעים, גופן, מסגרות) וה-CSS הגלובלי היחיד
   lib/               פונקציות רגילות: items.ts (גישה לנתונים), geocode.ts, geo.ts, mapUrl.ts ועוד
