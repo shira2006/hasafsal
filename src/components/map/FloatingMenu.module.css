@@ -4,3 +4,13 @@
   inset-inline-end: 14px;
   bottom: calc(18px + env(safe-area-inset-bottom));
 }
+
+/* Hide the floating buttons while placing the pin, and on mobile while a panel covers them (the flags are set by MapPage) */
+[data-placing] .menu {
+  display: none;
+}
+@media (max-width: $mobile-max) {
+  [data-has-sheet] .menu {
+    display: none;
+  }
+}

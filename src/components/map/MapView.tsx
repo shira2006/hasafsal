@@ -1,84 +1,50 @@
-import { useMemo } from "react";
-import type L from "leaflet";
-import { MapContainer, Marker, TileLayer } from "react-leaflet";
-import type { Item, LatLng } from "../../types";
-import type { MapViewport } from "../../hooks/map/useMapViewport";
-import { useUserPosition } from "../../stores/userLocationStore";
-import { benchPinIcon, newBenchPinIcon, selectedBenchPinIcon, userPositionIcon } from "./mapIcons";
-import { MoveReporter, PinScaler, ResizeWatcher, TapToPlace } from "./mapControllers";
+import { useState } from "react";
+import { MapContainer, TileLayer } from "react-leaflet";
+import { useActiveRoute } from "../../hooks/routing/useActiveRoute";
+import { DEFAULT_MAP_CENTER } from "../../lib/geo";
+import { recallMapView } from "../../lib/lastMapView";
+import { selectedBenchIdOf } from "../../lib/routes";
+import BenchMarkersLayer from "./BenchMarkersLayer";
+import FollowSelectedBench from "./FollowSelectedBench";
+import MapControls from "./MapControls";
+import NewBenchLayer from "./NewBenchLayer";
+import UserLocationLayer from "./UserLocationLayer";
+import { PinScaler, RememberView, ResizeWatcher } from "./mapControllers";
 import classes from "./MapView.module.css";
 
-/** Tel Aviv, until we know where the user is */
-const DEFAULT_CENTER: LatLng = [32.0853, 34.7818];
 const DEFAULT_ZOOM = 16;
 
-interface Props {
-  benches: Item[];
-  selectedBenchId: string | null;
-  /** Location of the bench being added (null when not adding) */
-  newBenchLocation: LatLng | null;
-  /** The user is placing the new bench: its heart can be dragged, and tapping the map moves it */
-  isPlacingNewBench: boolean;
-  /** The map's viewport (see useMapViewport): the map attaches itself to it and reports its bounds to it */
-  viewport: MapViewport;
-  onNewBenchMoved: (point: LatLng) => void;
-  onBenchClick: (benchId: string) => void;
-}
-
-/** The Leaflet map: OpenStreetMap tiles, bench hearts, the user's dot and the new-bench pin. */
-export default function MapView({
-  benches,
-  selectedBenchId,
-  newBenchLocation,
-  isPlacingNewBench,
-  viewport,
-  onNewBenchMoved,
-  onBenchClick,
-}: Props) {
-  const userPosition = useUserPosition();
-  const newBenchPinHandlers = useMemo(
-    () => ({
-      dragend: (event: L.LeafletEvent) => {
-        const { lat, lng } = (event.target as L.Marker).getLatLng();
-        onNewBenchMoved([lat, lng]);
-      },
-    }),
-    [onNewBenchMoved]
-  );
+/**
+ * The Leaflet map and its layers. Each layer owns its own data and reads the rest (the URL, the stores, the query
+ * cache) itself, so this component has no props and no state of its own to pass around.
+ */
+export default function MapView() {
+  const route = useActiveRoute();
+  // Where the map was looking the last time it was on screen (null the first time)
+  const [initialView] = useState(recallMapView);
+  // The map already has its place: we were opened straight on a bench (a shared link), or we are coming back from
+  // another page and the map restored where it was looking. Then do not jump to the user's position.
+  const [openedOnBench] = useState(() => selectedBenchIdOf(route) !== null);
+  const mapHasItsPlace = openedOnBench || initialView !== null;
 
   return (
     <MapContainer
-      ref={viewport.attachMap}
-      center={viewport.initialView?.center ?? DEFAULT_CENTER}
-      zoom={viewport.initialView?.zoom ?? DEFAULT_ZOOM}
+      center={initialView?.center ?? DEFAULT_MAP_CENTER}
+      zoom={initialView?.zoom ?? DEFAULT_ZOOM}
       zoomControl={false}
       className={classes.map}
     >
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} attribution="© OpenStreetMap" />
 
-      <MoveReporter onMove={viewport.reportMove} />
-      <ResizeWatcher markAppMove={viewport.markAppMove} />
+      <RememberView />
+      <ResizeWatcher />
       <PinScaler />
-      <TapToPlace isActive={isPlacingNewBench && newBenchLocation !== null} onPlace={onNewBenchMoved} />
+      <FollowSelectedBench />
 
-      {userPosition && <Marker position={userPosition} icon={userPositionIcon} interactive={false} />}
-      {benches.map((bench) => (
-        <Marker
-          key={bench.id}
-          position={[bench.lat, bench.lng]}
-          icon={bench.id === selectedBenchId ? selectedBenchPinIcon : benchPinIcon}
-          eventHandlers={{ click: () => onBenchClick(bench.id) }}
-        />
-      ))}
-      {newBenchLocation && (
-        <Marker
-          position={newBenchLocation}
-          icon={newBenchPinIcon}
-          draggable={isPlacingNewBench}
-          eventHandlers={newBenchPinHandlers}
-          zIndexOffset={1000}
-        />
-      )}
+      <UserLocationLayer mapHasItsPlace={mapHasItsPlace} />
+      <BenchMarkersLayer />
+      <NewBenchLayer />
+      <MapControls mapHasItsPlace={mapHasItsPlace} />
     </MapContainer>
   );
 }

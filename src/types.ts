@@ -48,7 +48,3 @@ export interface MapLook {
   zoom: number;
 }
 
-/** What the map reports after every move: where it looks, and the area that is visible. */
-export interface MapMove extends MapLook {
-  bounds: Bounds;
-}

@@ -1,11 +1,11 @@
 /**
  * Small invisible components that live inside <MapContainer> and talk to Leaflet through `useMap()`.
  * Each one does one job, so MapView itself stays a plain list of layers.
- * (Moving the map on command is not here: that is the useMapViewport hook.)
  */
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { useMap, useMapEvents } from "react-leaflet";
-import type { LatLng, MapMove } from "../../types";
+import { rememberMapView } from "../../lib/lastMapView";
+import { markAppMove } from "../../lib/mapCommands";
 
 /** Zoom level at which a heart is drawn at normal size */
 const NORMAL_PIN_ZOOM = 17;
@@ -13,52 +13,40 @@ const MIN_PIN_SCALE = 0.4;
 const MAX_PIN_SCALE = 1.15;
 const PIN_SCALE_PER_ZOOM_LEVEL = 0.15;
 
-/** Reports where the map looks (and the visible bounds) on mount and after every move. */
-export function MoveReporter({ onMove }: { onMove: (move: MapMove) => void }) {
+/** Remembers where the map looks after every move, so a map built later (after the About page) starts there. */
+export function RememberView() {
   const map = useMap();
-  const report = useCallback(() => {
-    const bounds = map.getBounds();
-    const { lat, lng } = map.getCenter();
-    onMove({
-      bounds: { south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast() },
-      center: [lat, lng],
-      zoom: map.getZoom(),
-    });
-  }, [map, onMove]);
-
-  useMapEvents({ moveend: report });
-  useEffect(report, [report]);
+  useMapEvents({
+    moveend: () => {
+      const { lat, lng } = map.getCenter();
+      rememberMapView({ center: [lat, lng], zoom: map.getZoom() });
+    },
+  });
   return null;
 }
 
 /** Scales the hearts with the zoom: 1 at zoom 17, smaller when zoomed out, a bit bigger when zoomed in. */
 export function PinScaler() {
   const map = useMap();
-  const apply = useCallback(() => {
-    const scale = Math.min(
-      MAX_PIN_SCALE,
-      Math.max(MIN_PIN_SCALE, 1 - (NORMAL_PIN_ZOOM - map.getZoom()) * PIN_SCALE_PER_ZOOM_LEVEL)
-    );
-    map.getContainer().style.setProperty("--pin-scale", String(scale));
+  useEffect(() => {
+    const apply = () => {
+      const scale = Math.min(
+        MAX_PIN_SCALE,
+        Math.max(MIN_PIN_SCALE, 1 - (NORMAL_PIN_ZOOM - map.getZoom()) * PIN_SCALE_PER_ZOOM_LEVEL)
+      );
+      map.getContainer().style.setProperty("--pin-scale", String(scale));
+    };
+    apply();
+    map.on("zoom", apply);
+    return () => {
+      map.off("zoom", apply);
+    };
   }, [map]);
-
-  useMapEvents({ zoom: apply });
-  useEffect(apply, [apply]);
-  return null;
-}
-
-/** While placing the new bench, tapping the map also moves the heart there. */
-export function TapToPlace({ isActive, onPlace }: { isActive: boolean; onPlace: (point: LatLng) => void }) {
-  useMapEvents({
-    click: (event) => {
-      if (isActive) onPlace([event.latlng.lat, event.latlng.lng]);
-    },
-  });
   return null;
 }
 
 /** When the map's size changes (e.g. the desktop side panel opens), tell Leaflet. */
-export function ResizeWatcher({ markAppMove }: { markAppMove: () => void }) {
+export function ResizeWatcher() {
   const map = useMap();
   useEffect(() => {
     const observer = new ResizeObserver(() => {
@@ -67,6 +55,6 @@ export function ResizeWatcher({ markAppMove }: { markAppMove: () => void }) {
     });
     observer.observe(map.getContainer());
     return () => observer.disconnect();
-  }, [map, markAppMove]);
+  }, [map]);
   return null;
 }

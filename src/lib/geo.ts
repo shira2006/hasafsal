@@ -33,3 +33,11 @@ export function roundBounds(bounds: Bounds, decimals = 4): Bounds {
   const round = (value: number) => Number(value.toFixed(decimals));
   return { south: round(bounds.south), west: round(bounds.west), north: round(bounds.north), east: round(bounds.east) };
 }
+
+/** A square around a point, `degrees` to each side (0.01 degree is about 1 km). */
+export function boundsAround(center: LatLng, degrees: number): Bounds {
+  return { south: center[0] - degrees, north: center[0] + degrees, west: center[1] - degrees, east: center[1] + degrees };
+}
+
+/** Tel Aviv: where the map starts until we know where the user is. */
+export const DEFAULT_MAP_CENTER: LatLng = [32.0853, 34.7818];

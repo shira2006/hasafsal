@@ -1,20 +1,22 @@
-import type { AddBenchFlow } from "../../hooks/add/useAddBenchFlow";
 import { useBenchForm } from "../../hooks/add/useBenchForm";
+import type { NewBenchSpot } from "../../hooks/add/useNewBenchSpot";
+import type { BenchDraft } from "../../types";
 import BenchFormSheet from "../form/BenchFormSheet";
 import LocationField from "./LocationField";
 
 interface Props {
-  /** The location side of adding a bench (from useAddBenchFlow): where, its address, searching, publishing */
-  flow: AddBenchFlow;
+  /** Where the new bench goes (from useNewBenchSpot): its address, searching, placing on the map */
+  spot: NewBenchSpot;
+  onPublish: (draft: BenchDraft) => Promise<void>;
   onClose: () => void;
 }
 
 /**
  * "מצאת ספסל?": post a new bench. Photo (optional), one description (the items + where exactly),
  * and the location (current location by default). A photo or a description is required.
- * The form (photo, description) is local to this sheet; the location comes from `flow`.
+ * The form (photo, description) is local to this sheet; the location comes from `spot`.
  */
-export default function AddBenchSheet({ flow, onClose }: Props) {
+export default function AddBenchSheet({ spot, onPublish, onClose }: Props) {
   const form = useBenchForm();
 
   return (
@@ -25,21 +27,21 @@ export default function AddBenchSheet({ flow, onClose }: Props) {
       // One paragraph about both the items and where exactly they are
       descriptionPlaceholder="תארו את הפריטים, ואיפה בדיוק למצוא אותם"
       form={form}
-      onSubmit={({ photo, description }) => flow.publish({ photo, description })}
+      onSubmit={({ photo, description }) => onPublish({ photo, description })}
       onClose={onClose}
       // While the user places the pin on the map, the sheet hides on mobile so the whole map is visible
-      isHiddenOnMobile={flow.isPlacingOnMap}
+      isHiddenOnMobile={spot.isPlacing}
     >
       <LocationField
-        locationLabel={flow.locationLabel}
-        isResolvingAddress={flow.isResolvingAddress}
-        isCurrentLocation={flow.locationSource === "current"}
-        isChosenOnMap={flow.locationSource === "map"}
-        canUseCurrentLocation={flow.canUseCurrentLocation}
-        debugInfo={flow.debugInfo}
-        onSearch={flow.searchAddress}
-        onUseCurrentLocation={flow.switchToCurrentLocation}
-        onChooseOnMap={() => flow.setIsPlacingOnMap(true)}
+        locationLabel={spot.label}
+        isResolvingAddress={spot.isResolvingAddress}
+        isCurrentLocation={spot.source === "current"}
+        isChosenOnMap={spot.source === "map"}
+        canUseCurrentLocation={spot.canUseCurrentLocation}
+        debugInfo={spot.debugInfo}
+        onSearch={spot.searchAddress}
+        onUseCurrentLocation={spot.useCurrentLocation}
+        onChooseOnMap={spot.startPlacing}
       />
     </BenchFormSheet>
   );
