@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { MESSAGES } from "../lib/messages";
 import { useWindowEvent } from "@mantine/hooks";
 import { fetchItemById } from "../lib/items";
@@ -11,11 +11,9 @@ import { useLatestRef } from "./useLatestRef";
 /**
  * Opens a shared bench link (#/b/<id>): loads the bench and hands it to `onBenchFound`.
  * Works on first load and when the hash changes while the app is open.
- * Returns whether the app was opened from such a link (then the map should not jump to the user's position).
  */
 export function useSharedBenchLink(onBenchFound: (bench: Item) => void) {
   const toast = useToasts();
-  const [openedFromLink] = useState(() => benchIdFromHash() !== null);
   const onBenchFoundRef = useLatestRef(onBenchFound);
 
   const openBenchFromHash = useCallback(async () => {
@@ -38,6 +36,4 @@ export function useSharedBenchLink(onBenchFound: (bench: Item) => void) {
     openBenchFromHash();
   }, [openBenchFromHash]);
   useWindowEvent("hashchange", openBenchFromHash);
-
-  return { openedFromLink };
 }

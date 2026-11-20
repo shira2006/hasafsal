@@ -1,45 +1,53 @@
 /**
  * Small invisible components that live inside <MapContainer> and talk to Leaflet through `useMap()`.
  * Each one does one job, so MapView itself stays a plain list of layers.
+ * (Moving the map on command is not here: that is the useMapCamera hook.)
  */
-import { useEffect, useRef, type MutableRefObject } from "react";
-import L from "leaflet";
+import { useCallback, useEffect } from "react";
 import { useMap, useMapEvents } from "react-leaflet";
 import type { Bounds, LatLng } from "../../types";
-import type { FitRequest, FocusRequest } from "../../hooks/useMapCamera";
 
-const DEFAULT_ZOOM = 17;
-const MIN_FOCUS_ZOOM = 16;
+/** Zoom level at which a heart is drawn at normal size */
+const NORMAL_PIN_ZOOM = 17;
+const MIN_PIN_SCALE = 0.4;
+const MAX_PIN_SCALE = 1.15;
+const PIN_SCALE_PER_ZOOM_LEVEL = 0.15;
 
-/** Reports the visible bounds after every move. `movedByApp` = the app moved the map (not a user drag/zoom). */
+/** Reports the visible bounds on mount and after every move. `movedByApp` tells app moves from user drags/zooms. */
 export function BoundsReporter({
   onBoundsChange,
-  appMoveFlagRef,
+  consumeAppMoveFlag,
 }: {
   onBoundsChange: (bounds: Bounds, movedByApp: boolean) => void;
-  appMoveFlagRef: MutableRefObject<boolean>;
+  consumeAppMoveFlag: () => boolean;
 }) {
   const map = useMap();
-  const report = () => {
+  const report = useCallback(() => {
     const bounds = map.getBounds();
-    const movedByApp = appMoveFlagRef.current;
-    appMoveFlagRef.current = false;
-    onBoundsChange({ south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast() }, movedByApp);
-  };
+    onBoundsChange(
+      { south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast() },
+      consumeAppMoveFlag()
+    );
+  }, [map, onBoundsChange, consumeAppMoveFlag]);
+
   useMapEvents({ moveend: report });
-  useEffect(report, []); // eslint-disable-line react-hooks/exhaustive-deps -- report once on mount
+  useEffect(report, [report]);
   return null;
 }
 
 /** Scales the hearts with the zoom: 1 at zoom 17, smaller when zoomed out, a bit bigger when zoomed in. */
 export function PinScaler() {
   const map = useMap();
-  const apply = () => {
-    const scale = Math.min(1.15, Math.max(0.4, 1 - (DEFAULT_ZOOM - map.getZoom()) * 0.15));
+  const apply = useCallback(() => {
+    const scale = Math.min(
+      MAX_PIN_SCALE,
+      Math.max(MIN_PIN_SCALE, 1 - (NORMAL_PIN_ZOOM - map.getZoom()) * PIN_SCALE_PER_ZOOM_LEVEL)
+    );
     map.getContainer().style.setProperty("--pin-scale", String(scale));
-  };
+  }, [map]);
+
   useMapEvents({ zoom: apply });
-  useEffect(apply, []); // eslint-disable-line react-hooks/exhaustive-deps -- apply once on mount
+  useEffect(apply, [apply]);
   return null;
 }
 
@@ -64,69 +72,5 @@ export function ResizeWatcher({ markAppMove }: { markAppMove: () => void }) {
     observer.observe(map.getContainer());
     return () => observer.disconnect();
   }, [map, markAppMove]);
-  return null;
-}
-
-/** Zooms so all requested points are visible (me and the nearest bench). */
-export function FitController({ fitRequest, markAppMove }: { fitRequest: FitRequest | null; markAppMove: () => void }) {
-  const map = useMap();
-  useEffect(() => {
-    if (!fitRequest) return;
-    markAppMove();
-    map.fitBounds(L.latLngBounds(fitRequest.points), { padding: [70, 70], maxZoom: DEFAULT_ZOOM });
-  }, [fitRequest?.requestId]); // eslint-disable-line react-hooks/exhaustive-deps -- only on a new request
-  return null;
-}
-
-/**
- * Moves the map so a point is visible: a selected bench, a search result or the new bench pin.
- * On mobile the bottom sheet covers the lower part, so the point is placed above the map's center.
- */
-export function FocusController({ focusRequest, markAppMove }: { focusRequest: FocusRequest | null; markAppMove: () => void }) {
-  const map = useMap();
-  useEffect(() => {
-    if (!focusRequest) return;
-    const zoom = Math.max(map.getZoom(), MIN_FOCUS_ZOOM);
-    const isMobile = window.matchMedia("(max-width: 899px)").matches;
-    const verticalShift = isMobile ? map.getSize().y * 0.2 : 0;
-    const target = map.unproject(map.project(focusRequest.position, zoom).add([0, verticalShift]), zoom);
-    markAppMove();
-    map.setView(target, zoom);
-  }, [focusRequest?.requestId]); // eslint-disable-line react-hooks/exhaustive-deps -- only on a new request
-  return null;
-}
-
-/**
- * Centers on the user once, when the first position arrives (unless the app was opened from a bench link,
- * where the map is already on that bench), and again every time the "my location" button is pressed.
- */
-export function RecenterController({
-  userPosition,
-  recenterRequestId,
-  skipFirstCenter,
-  markAppMove,
-}: {
-  userPosition: LatLng | null;
-  recenterRequestId: number;
-  skipFirstCenter: boolean;
-  markAppMove: () => void;
-}) {
-  const map = useMap();
-  const isFirstPositionRef = useRef(true);
-
-  useEffect(() => {
-    if (!userPosition || !isFirstPositionRef.current) return;
-    isFirstPositionRef.current = false;
-    if (skipFirstCenter) return;
-    markAppMove();
-    map.setView(userPosition, DEFAULT_ZOOM);
-  }, [userPosition, map]); // eslint-disable-line react-hooks/exhaustive-deps -- only the first position matters
-
-  useEffect(() => {
-    if (!recenterRequestId || !userPosition) return;
-    markAppMove();
-    map.setView(userPosition, DEFAULT_ZOOM);
-  }, [recenterRequestId]); // eslint-disable-line react-hooks/exhaustive-deps -- only on a new request
-
   return null;
 }

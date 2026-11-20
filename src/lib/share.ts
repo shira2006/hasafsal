@@ -7,6 +7,9 @@ export function benchIdFromHash(hash = location.hash): string | null {
   return match ? match[1] : null;
 }
 
+/** True if the app was opened from a shared bench link (#/b/<id>). Then the map starts on that bench, not on the user. */
+export const openedWithBenchLink = () => benchIdFromHash() !== null;
+
 export type ShareResult = "shared" | "copied" | "cancelled";
 
 /** Opens the device's share sheet; if there is none (or it fails), copies the link instead. */

@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { MESSAGES } from "./lib/messages";
 import type { Item } from "./types";
 import { useToasts } from "./hooks/useToasts";
 import { useHashView } from "./hooks/useHashView";
 import { useGeolocation } from "./hooks/useGeolocation";
 import { useMapCamera } from "./hooks/useMapCamera";
+import { openedWithBenchLink } from "./lib/share";
 import { useBenchesInView } from "./hooks/useBenchesInView";
 import { useConnectionStatus } from "./hooks/useConnectionStatus";
 import { useAddBenchFlow } from "./hooks/useAddBenchFlow";
@@ -41,7 +42,9 @@ export default function App() {
   const toast = useToasts();
   const currentView = useHashView();
   const { position: userPosition, accuracyMeters } = useGeolocation(() => toast.info(MESSAGES.noLocationAccess));
-  const camera = useMapCamera();
+  // Opened from a shared bench link: the map starts on that bench, not on the user
+  const [openedFromLink] = useState(openedWithBenchLink);
+  const camera = useMapCamera({ userPosition, skipFirstCenter: openedFromLink });
 
   const [selectedBenchId, setSelectedBenchId] = useState<string | null>(null);
   const [sharePrompt, setSharePrompt] = useState<SharePrompt | null>(null);
@@ -89,7 +92,7 @@ export default function App() {
     addFlow.open();
   }
 
-  const { openedFromLink } = useSharedBenchLink(rememberAndShowBench);
+  useSharedBenchLink(rememberAndShowBench);
   const { goToNearestBench } = useNearestBench({
     userPosition,
     skipStartupFit: openedFromLink,
@@ -100,7 +103,6 @@ export default function App() {
 
   const isLoadingPillVisible = useMinimumVisibleTime(benches.isSlowUserLoad && currentView === "map", LOADING_PILL_MIN_VISIBLE_MS);
 
-  const benchList = useMemo(() => [...benches.benchesById.values()], [benches.benchesById]);
   const selectedBench = selectedBenchId ? benches.benchesById.get(selectedBenchId) ?? null : null;
   const { pendingUpdate, leftoverQuestionBench } = benchActions;
   const isAnySheetOpen = selectedBench !== null || addFlow.isOpen || pendingUpdate !== null;
@@ -120,15 +122,12 @@ export default function App() {
 
         <div className={classes.mapArea}>
           <MapView
-            benches={benchList}
+            benches={benches.benches}
             selectedBenchId={selectedBenchId}
             userPosition={userPosition}
             newBenchLocation={addFlow.chosenLocation}
             isPlacingNewBench={addFlow.isPlacingOnMap}
-            focusRequest={camera.focusRequest}
-            fitRequest={camera.fitRequest}
-            recenterRequestId={camera.recenterRequestId}
-            skipFirstCenter={openedFromLink}
+            camera={camera}
             onNewBenchMoved={addFlow.moveToMapPoint}
             onBenchClick={handleBenchClick}
             onBoundsChange={benches.handleBoundsChange}
