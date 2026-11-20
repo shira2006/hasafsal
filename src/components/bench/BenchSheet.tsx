@@ -1,8 +1,7 @@
 import { ActionIcon, CloseButton, Stack, Text } from "@mantine/core";
 import type { BenchAction, Item } from "../../types";
 import { distanceMeters, formatDistance } from "../../lib/geo";
-import { MESSAGES } from "../../lib/messages";
-import { benchLink } from "../../lib/share";
+import { benchLink, buildBenchShareText } from "../../lib/share";
 import { useUserPosition } from "../../stores/userLocationStore";
 import { useShare } from "../../hooks/share/useShare";
 import { CardField } from "../common/CardField";
@@ -53,7 +52,7 @@ export default function BenchSheet({ bench, onTook, onAdded, onMissing, onClose 
               size={36}
               radius="sm"
               className={classes.headerButton}
-              onClick={() => share(benchLink(bench.id), MESSAGES.shareTextBench)}
+              onClick={() => share(benchLink(bench.id), buildBenchShareText(bench))}
               aria-label="שיתוף הספסל"
               title="שיתוף"
             >

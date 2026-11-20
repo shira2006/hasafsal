@@ -7,7 +7,7 @@ import type { BenchUpdateDraft, Item, UpdateMode } from "../../types";
 
 interface Options {
   /** The bench was replaced by an updated one. */
-  onUpdated: (newBenchId: string, thankYouMessage: string) => void;
+  onUpdated: (newBench: Item, thankYouMessage: string) => void;
 }
 
 /**
@@ -18,8 +18,8 @@ export function useBenchUpdate({ onUpdated }: Options) {
   async function submitUpdate(bench: Item, mode: UpdateMode, draft: BenchUpdateDraft) {
     markOwnDeletion(bench.id); // deleting the old row is ours: no "someone took it" message
     try {
-      const newBenchId = await replaceItem(bench, draft);
-      onUpdated(newBenchId, mode === "took" ? MESSAGES.updateThanksAfterTook : MESSAGES.updateThanksAfterAdded);
+      const newBench = await replaceItem(bench, draft);
+      onUpdated(newBench, mode === "took" ? MESSAGES.updateThanksAfterTook : MESSAGES.updateThanksAfterAdded);
     } catch (error) {
       unmarkOwnDeletion(bench.id);
       toast.error(friendlyError(error, MESSAGES.updateFailed));

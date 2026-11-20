@@ -44,7 +44,7 @@ interface NewBench extends BenchDraft {
 }
 
 /** Posts a new bench. The photo is optional, but a photo or a description is required (also enforced in the DB). */
-export async function createItem(bench: NewBench): Promise<string> {
+export async function createItem(bench: NewBench): Promise<Item> {
   const photo = bench.photo ? await uploadPhoto(bench.photo) : null;
   const { data, error } = await supabase
     .from("items")
@@ -56,13 +56,13 @@ export async function createItem(bench: NewBench): Promise<string> {
       photo_url: photo?.url ?? null,
       photo_path: photo?.path ?? null,
     })
-    .select("id")
+    .select()
     .single();
   if (error) {
     if (photo) deletePhotoFile(photo.path);
     throw error;
   }
-  return data.id as string;
+  return data as Item;
 }
 
 /**
@@ -105,7 +105,7 @@ export async function fetchItemById(id: string): Promise<Item | null> {
  * or the old one (`keepExistingPhoto`). The new row is created FIRST and only then is the old one deleted,
  * so if creating fails, the old bench stays as it was.
  */
-export async function replaceItem(oldBench: Item, update: BenchDraft & { keepExistingPhoto: boolean }): Promise<string> {
+export async function replaceItem(oldBench: Item, update: BenchDraft & { keepExistingPhoto: boolean }): Promise<Item> {
   const uploaded = update.photo ? await uploadPhoto(update.photo) : null;
   const reuseOldPhoto = !uploaded && update.keepExistingPhoto && !!oldBench.photo_url;
   const photo_url = uploaded?.url ?? (reuseOldPhoto ? oldBench.photo_url : null);
@@ -121,23 +121,23 @@ export async function replaceItem(oldBench: Item, update: BenchDraft & { keepExi
       photo_url,
       photo_path,
     })
-    .select("id")
+    .select()
     .single();
   if (error) {
     if (uploaded) deletePhotoFile(uploaded.path);
     throw error;
   }
-  const newBenchId = data.id as string;
+  const newBench = data as Item;
 
   // The new bench is already on the map. Remove the old one (and its photo, unless it is reused).
   const deletion = await supabase.from("items").delete().eq("id", oldBench.id);
   if (deletion.error) {
     // An old version stays, but the new one is published: do not fail the action
     console.error(deletion.error);
-    return newBenchId;
+    return newBench;
   }
   if (oldBench.photo_path && oldBench.photo_path !== photo_path) deletePhotoFile(oldBench.photo_path);
-  return newBenchId;
+  return newBench;
 }
 
 /** Deletes the bench. Returns false if it was already gone (someone else took it first). */

@@ -4,7 +4,7 @@ import { geocode, reverseGeocode } from "../../lib/geocode";
 import { friendlyError } from "../../lib/errors";
 import { MESSAGES } from "../../lib/messages";
 import { toast } from "../../lib/toast";
-import type { BenchDraft, Bounds, LatLng, LocationSource } from "../../types";
+import type { BenchDraft, Bounds, Item, LatLng, LocationSource } from "../../types";
 import { useLatestRef } from "../common/useLatestRef";
 import { useStablePosition } from "../map/useStablePosition";
 
@@ -27,7 +27,7 @@ interface Options {
   mapBounds: Bounds | null;
   focusOn: (position: LatLng) => void;
   /** The new bench was saved. */
-  onPublished: (benchId: string) => void;
+  onPublished: (bench: Item) => void;
 }
 
 /** A spot the user picked themselves, instead of the default "current location". */
@@ -136,13 +136,13 @@ export function useAddBenchFlow({ isOpen, userPosition, userAccuracyMeters, mapC
     if (!chosenLocation) return;
     try {
       // Save the address only if it was really found (not the generic "current location" text)
-      const benchId = await createItem({
+      const bench = await createItem({
         ...draft,
         address: resolvedAddress,
         lat: chosenLocation[0],
         lng: chosenLocation[1],
       });
-      onPublished(benchId);
+      onPublished(bench);
     } catch (error) {
       toast.error(friendlyError(error, MESSAGES.publishFailed));
     }

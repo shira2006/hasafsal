@@ -35,10 +35,8 @@ export const MESSAGES = {
   backOnline: "החיבור חזר",
 
   // Sharing
-  linkCopied: "הקישור הועתק",
+  linkCopied: "הועתק: אפשר להדביק בקבוצה",
   shareFailed: "לא הצלחנו לשתף. נסו שוב",
-  shareTextBench: "מצאתי משהו למסירה בספסל:",
-  shareTextNewBench: "יש ספסל חדש עם משהו למסירה! ככה אפשר למצוא אותו:",
   shareTextSite: "הספסל: מצאו או השאירו דברים לאחרים, ממש ליד הבית",
 
   // Suggestions form

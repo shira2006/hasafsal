@@ -12,13 +12,12 @@ import { useConnectionStatus } from "../hooks/common/useConnectionStatus";
 import { useMapViewport } from "../hooks/map/useMapViewport";
 import { useNearestBench } from "../hooks/bench/useNearestBench";
 import { usePanelNavigation } from "../hooks/routing/usePanelNavigation";
-import { useSharePrompt } from "../hooks/share/useSharePrompt";
 import { useUserAccuracy, useUserPosition, useWatchUserLocation } from "../stores/userLocationStore";
 import type { Item } from "../types";
 import FloatingMenu from "../components/map/FloatingMenu";
 import MapView from "../components/map/MapView";
 import { LoadingBenchesPill, PlacingBar } from "../components/map/MapOverlays";
-import ShareDialog from "../components/dialogs/ShareDialog";
+import { openShareDialog } from "../components/dialogs/openShareDialog";
 import type { MapPageContext } from "./MapPageContext";
 import classes from "./MapPage.module.css";
 
@@ -43,8 +42,6 @@ export default function MapPage() {
   const mapHasItsPlace = openedOnBench || viewport.initialView !== null;
   useCenterOnFirstFix(viewport.centerOn, userPosition, mapHasItsPlace);
 
-  const sharePrompt = useSharePrompt();
-
   const benches = useBenchesInView({
     bounds: viewport.bounds,
     onBenchDeleted: (benchId) => {
@@ -65,9 +62,9 @@ export default function MapPage() {
     mapCenter: viewport.center,
     mapBounds: viewport.bounds,
     focusOn: viewport.focusOn,
-    onPublished: (benchId) => {
+    onPublished: (bench) => {
       nav.closePanel();
-      sharePrompt.offerShare(benchId, MESSAGES.publishThanks);
+      openShareDialog(bench, MESSAGES.publishThanks);
     },
   });
 
@@ -89,41 +86,34 @@ export default function MapPage() {
     benches,
     focusOn: viewport.focusOn,
     addFlow,
-    offerShare: sharePrompt.offerShare,
   };
 
   return (
-    <>
-      <div className={classes.stage} data-has-sheet={isPanelRoute(route) || undefined} data-placing={addFlow.isPlacingOnMap || undefined}>
-        <div className={classes.mapArea}>
-          <MapView
-            benches={benches.benches}
-            selectedBenchId={selectedBenchId}
-            newBenchLocation={addFlow.chosenLocation}
-            isPlacingNewBench={addFlow.isPlacingOnMap}
-            viewport={viewport}
-            onNewBenchMoved={addFlow.moveToMapPoint}
-            onBenchClick={nav.openBench}
+    <div className={classes.stage} data-has-sheet={isPanelRoute(route) || undefined} data-placing={addFlow.isPlacingOnMap || undefined}>
+      <div className={classes.mapArea}>
+        <MapView
+          benches={benches.benches}
+          selectedBenchId={selectedBenchId}
+          newBenchLocation={addFlow.chosenLocation}
+          isPlacingNewBench={addFlow.isPlacingOnMap}
+          viewport={viewport}
+          onNewBenchMoved={addFlow.moveToMapPoint}
+          onBenchClick={nav.openBench}
+        />
+        <div className={classes.floatingMenu}>
+          <FloatingMenu
+            showAddButton={route.type !== "add"}
+            onAdd={nav.openAdd}
+            onNearestBench={goToNearestBench}
+            onRecenter={() => (userPosition ? viewport.centerOn(userPosition) : toast.info(MESSAGES.lookingForLocation))}
           />
-          <div className={classes.floatingMenu}>
-            <FloatingMenu
-              showAddButton={route.type !== "add"}
-              onAdd={nav.openAdd}
-              onNearestBench={goToNearestBench}
-              onRecenter={() => (userPosition ? viewport.centerOn(userPosition) : toast.info(MESSAGES.lookingForLocation))}
-            />
-          </div>
-          <LoadingBenchesPill isLoading={benches.isSlowLoad && !viewport.movedByApp} />
-          {addFlow.isPlacingOnMap && <PlacingBar onConfirm={() => addFlow.setIsPlacingOnMap(false)} />}
         </div>
-
-        {/* The panel for the current URL (bench, update or add); nothing at "/" */}
-        <Outlet context={outletContext} />
+        <LoadingBenchesPill isLoading={benches.isSlowLoad && !viewport.movedByApp} />
+        {addFlow.isPlacingOnMap && <PlacingBar onConfirm={() => addFlow.setIsPlacingOnMap(false)} />}
       </div>
 
-      {sharePrompt.prompt && (
-        <ShareDialog benchId={sharePrompt.prompt.benchId} message={sharePrompt.prompt.message} onClose={sharePrompt.dismiss} />
-      )}
-    </>
+      {/* The panel for the current URL (bench, update or add); nothing at "/" */}
+      <Outlet context={outletContext} />
+    </div>
   );
 }

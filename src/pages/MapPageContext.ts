@@ -14,8 +14,6 @@ export interface MapPageContext {
   focusOn: (position: LatLng) => void;
   /** The location side of adding a bench (the map shows its pin) */
   addFlow: AddBenchFlow;
-  /** Open the "share this bench?" dialog */
-  offerShare: (benchId: string, message: string) => void;
 }
 
 /** For the panels rendered inside MapPage's <Outlet />. */

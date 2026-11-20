@@ -4,6 +4,7 @@ import { useBenchUpdate } from "../hooks/bench/useBenchUpdate";
 import { useFocusBench } from "../hooks/bench/useFocusBench";
 import { usePanelNavigation } from "../hooks/routing/usePanelNavigation";
 import { parseUpdateMode } from "../lib/routes";
+import { openShareDialog } from "../components/dialogs/openShareDialog";
 import UpdateBenchSheet from "../components/update/UpdateBenchSheet";
 import BenchUnavailable from "../components/bench/BenchUnavailable";
 import { useMapPageContext } from "./MapPageContext";
@@ -13,7 +14,7 @@ export default function UpdatePage() {
   const { benchId } = useParams();
   const [searchParams] = useSearchParams();
   const mode = parseUpdateMode(searchParams.get("mode"));
-  const { benches, focusOn, offerShare } = useMapPageContext();
+  const { benches, focusOn } = useMapPageContext();
   const nav = usePanelNavigation();
 
   const state = useBench(benchId, benches);
@@ -21,9 +22,9 @@ export default function UpdatePage() {
   useFocusBench(bench, focusOn);
 
   const { submitUpdate } = useBenchUpdate({
-    onUpdated: (newBenchId, message) => {
+    onUpdated: (newBench, message) => {
       nav.closePanel();
-      offerShare(newBenchId, message);
+      openShareDialog(newBench, message);
     },
   });
 
