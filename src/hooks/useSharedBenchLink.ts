@@ -1,9 +1,9 @@
 import { useCallback, useEffect } from "react";
-import { MESSAGES } from "../lib/messages";
 import { useWindowEvent } from "@mantine/hooks";
 import { fetchItemById } from "../lib/items";
 import { benchIdFromHash } from "../lib/share";
 import { friendlyError } from "../lib/errors";
+import { MESSAGES } from "../lib/messages";
 import { useToasts } from "./useToasts";
 import type { Item } from "../types";
 import { useLatestRef } from "./useLatestRef";

@@ -1,6 +1,6 @@
 import { useWindowEvent } from "@mantine/hooks";
-import { MESSAGES } from "../lib/messages";
 import { useToasts } from "./useToasts";
+import { MESSAGES } from "../lib/messages";
 
 /** Shows a toast when the internet connection drops or returns, and calls `onReconnect` when it returns. */
 export function useConnectionStatus(onReconnect: () => void) {

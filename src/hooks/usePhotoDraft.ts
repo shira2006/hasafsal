@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { MESSAGES } from "../lib/messages";
 import { shrinkImage } from "../lib/image";
 import { friendlyError } from "../lib/errors";
+import { MESSAGES } from "../lib/messages";
 import { useToasts } from "./useToasts";
 
 /**

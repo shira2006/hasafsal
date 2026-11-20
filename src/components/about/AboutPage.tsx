@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { MESSAGES } from "../../lib/messages";
 import { Button, Container, Group, Paper, Text, Textarea, Title } from "@mantine/core";
 import { sendSuggestion } from "../../lib/suggestions";
 import { friendlyError } from "../../lib/errors";
+import { MESSAGES } from "../../lib/messages";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useShare } from "../../hooks/useShare";
 import { useToasts } from "../../hooks/useToasts";

@@ -37,6 +37,7 @@ npm run dev             # http://localhost:5173/
 - Studio (ממשק למסד הנתונים): http://127.0.0.1:54323
 - איפוס מסד מקומי לפי המיגרציות והדמו: `npm run db:reset`
 - עצירה: `npm run db:stop`
+- בדיקות לפני PR: `npm run lint` (כללי hooks), `npm test` ו-`npm run build`. אותן שלוש רצות ב-CI על PR ל-`main`
 - אם `db:start` נכשל עם `analytics ... unhealthy` (נפוץ ב-Windows): ודאו שב-`supabase/config.toml` יש `[analytics] enabled = false`
 
 ## תהליך עבודה

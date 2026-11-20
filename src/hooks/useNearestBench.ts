@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import { MESSAGES } from "../lib/messages";
 import { fetchNearestItem } from "../lib/items";
 import { formatDistance } from "../lib/geo";
 import { friendlyError } from "../lib/errors";
+import { MESSAGES } from "../lib/messages";
 import { useToasts } from "./useToasts";
 import type { Item, LatLng } from "../types";
 import { useLatestRef } from "./useLatestRef";
