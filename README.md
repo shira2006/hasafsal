@@ -1,9 +1,9 @@
 # הספסל
 
-אפליקציית מפה (PWA) בעברית למציאת ופרסום חפצים שהושארו ברחוב או על ספסל.
+אפליקציית מפה (PWA) בעברית לשיתוף תמונה, מיקום ותיאור של חפצים שהושארו ברחוב או על ספסל, כדי שלא יזרקו אותם אלא יגיעו לידיים הנכונות. אחרי הפרסום מבקשים מהמשתמש לשתף מיד בקבוצות השכונה. ספסל נעלם מהמפה 5 שעות אחרי הפרסום (העירייה מפנה בערך אז), והשעון לא רץ בשבת.
 
 ## מבנה
-- **Frontend:** React 18 + TypeScript + Vite, מפה עם Leaflet / react-leaflet (OpenStreetMap)
+- **Frontend:** React 18 + TypeScript + Vite, TanStack Query (נתוני שרת), Zustand (מצב קטן משותף), מפה עם Leaflet / react-leaflet (OpenStreetMap)
 - **Backend:** Supabase (Postgres, Storage לתמונות, Realtime)
 - **CI/CD:** פריסה (CD) רק מ-`main`. בדיקת בנייה (CI) רצה רק על PR ל-`main`. ל-`dev` אין פריסה ואין workflow
 - **סכמה:** `supabase/migrations/` (הסכמה כקוד), נתוני דמו ב-`supabase/seed.sql`
@@ -13,6 +13,8 @@
 src/
   App.tsx            מעטפת: סרגל עליון ונתיבים (React Router)
   pages/             המסכים: MapPage (המפה, והפאנלים שלה: ספסל, עדכון, הוספה) ו-AboutPage (דף נפרד)
+  queries/           TanStack Query: הספסלים, הכתובות ו-Realtime מתעדכנים בתוך המטמון
+  stores/            Zustand: המיקום של המשתמש (GPS) ובחירת המקום של הספסל החדש
   hooks/             כל הלוגיקה, בתיקיות לפי נושא (common, routing, map, bench, add, share): hook אחד לכל קובץ
   components/        לפי נושא: bench/, add/, update/, map/, dialogs/, layout/, about/, common/
   theme/             ערכת העיצוב של Mantine (צבעים, גופן, מסגרות) וה-CSS הגלובלי היחיד
