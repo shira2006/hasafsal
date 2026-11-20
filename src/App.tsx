@@ -11,9 +11,10 @@ import classes from "./App.module.css";
 /**
  * The app shell: the navbar, and the screen the URL asks for (see lib/routes.ts for the URLs).
  *
- * Every screen lives INSIDE MapPage, which stays mounted while the URL changes. That keeps the map's position and zoom
- * when you open About and come back, and it makes panels (a bench, the update sheet, the add sheet) simple routes:
- * adding a screen means adding one <Route> line here.
+ * Two pages: the map (MapPage, with its panels: a bench, the update sheet, the add sheet) and About. The panels are
+ * child routes of MapPage, so the map stays mounted while they open and close. About is a page of its own. Adding a
+ * screen means adding one <Route> line here. (Leaving the map for About removes it; it remembers where it was
+ * looking, see lib/lastMapView.ts.)
  */
 export default function App() {
   return (
@@ -25,10 +26,10 @@ export default function App() {
           <Route path={ROUTE_PATTERNS.bench} element={<BenchPage />} />
           <Route path={ROUTE_PATTERNS.update} element={<UpdatePage />} />
           <Route path={ROUTE_PATTERNS.add} element={<AddPage />} />
-          <Route path={ROUTE_PATTERNS.about} element={<AboutPage />} />
-          {/* Any other URL: back to the map */}
-          <Route path="*" element={<Navigate to={ROUTES.map} replace />} />
         </Route>
+        <Route path={ROUTE_PATTERNS.about} element={<AboutPage />} />
+        {/* Any other URL: back to the map */}
+        <Route path="*" element={<Navigate to={ROUTES.map} replace />} />
       </Routes>
     </div>
   );

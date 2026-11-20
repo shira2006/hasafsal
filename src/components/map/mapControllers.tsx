@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect } from "react";
 import { useMap, useMapEvents } from "react-leaflet";
-import type { Bounds, LatLng } from "../../types";
+import type { LatLng, MapMove } from "../../types";
 
 /** Zoom level at which a heart is drawn at normal size */
 const NORMAL_PIN_ZOOM = 17;
@@ -13,13 +13,18 @@ const MIN_PIN_SCALE = 0.4;
 const MAX_PIN_SCALE = 1.15;
 const PIN_SCALE_PER_ZOOM_LEVEL = 0.15;
 
-/** Reports the visible bounds on mount and after every move. */
-export function BoundsReporter({ onBoundsChange }: { onBoundsChange: (bounds: Bounds) => void }) {
+/** Reports where the map looks (and the visible bounds) on mount and after every move. */
+export function MoveReporter({ onMove }: { onMove: (move: MapMove) => void }) {
   const map = useMap();
   const report = useCallback(() => {
     const bounds = map.getBounds();
-    onBoundsChange({ south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast() });
-  }, [map, onBoundsChange]);
+    const { lat, lng } = map.getCenter();
+    onMove({
+      bounds: { south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast() },
+      center: [lat, lng],
+      zoom: map.getZoom(),
+    });
+  }, [map, onMove]);
 
   useMapEvents({ moveend: report });
   useEffect(report, [report]);

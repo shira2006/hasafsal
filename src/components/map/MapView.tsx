@@ -4,11 +4,12 @@ import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import type { Item, LatLng } from "../../types";
 import type { MapViewport } from "../../hooks/useMapViewport";
 import { benchPinIcon, newBenchPinIcon, selectedBenchPinIcon, userPositionIcon } from "./mapIcons";
-import { BoundsReporter, PinScaler, ResizeWatcher, TapToPlace } from "./mapControllers";
+import { MoveReporter, PinScaler, ResizeWatcher, TapToPlace } from "./mapControllers";
 import classes from "./MapView.module.css";
 
 /** Tel Aviv, until we know where the user is */
 const DEFAULT_CENTER: LatLng = [32.0853, 34.7818];
+const DEFAULT_ZOOM = 16;
 
 interface Props {
   benches: Item[];
@@ -46,10 +47,16 @@ export default function MapView({
   );
 
   return (
-    <MapContainer ref={viewport.attachMap} center={DEFAULT_CENTER} zoom={16} zoomControl={false} className={classes.map}>
+    <MapContainer
+      ref={viewport.attachMap}
+      center={viewport.initialView?.center ?? DEFAULT_CENTER}
+      zoom={viewport.initialView?.zoom ?? DEFAULT_ZOOM}
+      zoomControl={false}
+      className={classes.map}
+    >
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} attribution="© OpenStreetMap" />
 
-      <BoundsReporter onBoundsChange={viewport.reportBounds} />
+      <MoveReporter onMove={viewport.reportMove} />
       <ResizeWatcher markAppMove={viewport.markAppMove} />
       <PinScaler />
       <TapToPlace isActive={isPlacingNewBench && newBenchLocation !== null} onPlace={onNewBenchMoved} />

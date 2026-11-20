@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import { boundsCenter } from "../lib/geo";
-import type { Bounds, LatLng } from "../types";
+import { recallMapView, rememberMapView } from "../lib/lastMapView";
+import type { Bounds, LatLng, MapMove } from "../types";
 import { MEDIA_QUERIES } from "../theme/breakpoints";
 
 /** Zoom used when centering on a point */
@@ -24,15 +25,17 @@ interface ViewportState {
  * The map's viewport: what part of the map is visible (it updates after every move), and commands to move it.
  * ("Viewport" like a window onto the map. It has nothing to do with the phone's photo camera.)
  *
- * - State: `bounds`, `center`, `movedByApp`
+ * - State: `bounds`, `center`, `movedByApp`, and `initialView` (where the map was looking last time it was on screen)
  * - Commands: `focusOn`, `fitToPoints`, `centerOn`. They move Leaflet directly; a command sent before the map exists
  *   (very early on startup) waits and runs as soon as the map is attached.
- * - The map calls `attachMap` once and `reportBounds` after every move.
+ * - The map calls `attachMap` once and `reportMove` after every move. Every move is also remembered (lib/lastMapView),
+ *   so a map built later (after visiting another page) starts where this one was.
  *
  * It knows nothing about the user's GPS position or about benches: other hooks combine it with those.
  */
 export function useMapViewport() {
   const [state, setState] = useState<ViewportState | null>(null);
+  const [initialView] = useState(recallMapView);
   const mapRef = useRef<L.Map | null>(null);
   const queuedCommandsRef = useRef<Array<(map: L.Map) => void>>([]);
   const appMoveFlagRef = useRef(false);
@@ -47,11 +50,12 @@ export function useMapViewport() {
     }, APP_MOVE_MARK_MS);
   }, []);
 
-  /** The map calls this after every move with its new bounds. */
-  const reportBounds = useCallback((bounds: Bounds) => {
+  /** The map calls this after every move. */
+  const reportMove = useCallback(({ bounds, center, zoom }: MapMove) => {
     const movedByApp = appMoveFlagRef.current;
     appMoveFlagRef.current = false;
     setState({ bounds, movedByApp });
+    rememberMapView({ center, zoom });
   }, []);
 
   const withMap = useCallback((command: (map: L.Map) => void) => {
@@ -111,9 +115,11 @@ export function useMapViewport() {
     bounds,
     center,
     movedByApp: state?.movedByApp ?? false,
+    /** Where the map was looking the last time it was on screen (null the first time) */
+    initialView,
     attachMap,
     markAppMove,
-    reportBounds,
+    reportMove,
     focusOn,
     fitToPoints,
     centerOn,

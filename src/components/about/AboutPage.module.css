@@ -1,8 +1,7 @@
-/* Shown over the map (the map stays mounted, so its position and zoom are kept) */
+/* A page of its own: fills the space under the navbar and scrolls by itself */
 .page {
-  position: absolute;
-  inset: 0;
-  z-index: 1500;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   background: var(--mantine-color-paper-6);
 }

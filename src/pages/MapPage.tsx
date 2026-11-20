@@ -24,8 +24,8 @@ import classes from "./MapPage.module.css";
 
 /**
  * The map and everything the map needs: the user's position, the visible area, the benches, the add flow's pin.
- * It is the layout of all screens and stays mounted while the URL changes, so the map keeps its position and zoom;
- * the panel for the current URL (bench, update, add) or the About page is drawn into the <Outlet />.
+ * It is the layout of the map's screens: while the URL changes between them (map, a bench, update, add) it stays
+ * mounted, and the panel for the current URL is drawn into the <Outlet />. The About page is a separate page (App.tsx).
  */
 export default function MapPage() {
   const route = useActiveRoute();
@@ -34,10 +34,12 @@ export default function MapPage() {
 
   const { position: userPosition, accuracyMeters } = useGeolocation(() => toast.info(MESSAGES.noLocationAccess));
 
-  // Opened straight on a bench (a shared link): the map starts on that bench, not on the user
+  // The map already has its place: either we were opened straight on a bench (a shared link), or the user is coming
+  // back from another page and the map restored where it was looking. Then do not jump to the user's position.
   const [openedOnBench] = useState(() => selectedBenchId !== null);
   const viewport = useMapViewport();
-  useCenterOnFirstFix(viewport.centerOn, userPosition, openedOnBench);
+  const mapHasItsPlace = openedOnBench || viewport.initialView !== null;
+  useCenterOnFirstFix(viewport.centerOn, userPosition, mapHasItsPlace);
 
   const sharePrompt = useSharePrompt();
 
@@ -75,7 +77,7 @@ export default function MapPage() {
 
   const { goToNearestBench } = useNearestBench({
     userPosition,
-    skipStartupFit: openedOnBench,
+    skipStartupFit: mapHasItsPlace,
     onShowBench: openFoundBench,
     onRememberBench: benches.rememberBench,
     fitToPoints: viewport.fitToPoints,
@@ -111,7 +113,7 @@ export default function MapPage() {
               onRecenter={() => (userPosition ? viewport.centerOn(userPosition) : toast.info(MESSAGES.lookingForLocation))}
             />
           </div>
-          <LoadingBenchesPill isLoading={benches.isSlowLoad && !viewport.movedByApp && route.type !== "about"} />
+          <LoadingBenchesPill isLoading={benches.isSlowLoad && !viewport.movedByApp} />
           {addFlow.isPlacingOnMap && <PlacingBar onConfirm={() => addFlow.setIsPlacingOnMap(false)} />}
         </div>
 

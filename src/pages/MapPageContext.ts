@@ -4,7 +4,7 @@ import type { useBenchesInView } from "../hooks/useBenchesInView";
 import type { LatLng } from "../types";
 
 /**
- * What MapPage shares with the panel that is open in it (bench, update, add, About).
+ * What MapPage shares with the panel that is open in it (bench, update, add).
  * MapPage owns the things the MAP also needs (the benches, the viewport, the add flow's pin), and the panels use them.
  */
 export interface MapPageContext {

@@ -41,3 +41,14 @@ export type BenchUpdateDraft = BenchDraft & { keepExistingPhoto: boolean };
 
 /** A button action in the bench sheet (took / added / missing). */
 export type BenchAction = (bench: Item) => void | Promise<void>;
+
+/** Where the map is looking: its center and zoom level. */
+export interface MapLook {
+  center: LatLng;
+  zoom: number;
+}
+
+/** What the map reports after every move: where it looks, and the area that is visible. */
+export interface MapMove extends MapLook {
+  bounds: Bounds;
+}
