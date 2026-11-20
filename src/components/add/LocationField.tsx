@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { MESSAGES } from "../../lib/messages";
+import { useState, type FormEvent } from "react";
 import { ActionIcon, Group, Text, TextInput } from "@mantine/core";
 import { friendlyError } from "../../lib/errors";
+import { MESSAGES } from "../../lib/messages";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useToasts } from "../../hooks/useToasts";
 import BenchLoader from "../common/BenchLoader";
 import { LocateIcon, MapIcon } from "../common/icons";
@@ -23,6 +24,18 @@ interface Props {
 }
 
 /**
+ * What the user typed in the field. It belongs to the location label that was showing when they typed:
+ * as soon as the location changes (dragged, searched, back to current), the draft no longer applies and the
+ * field shows the new location. (So there is no effect copying a prop into state.)
+ */
+interface Draft {
+  forLabel: string;
+  text: string;
+  /** The last search for this text found nothing */
+  wasNotFound: boolean;
+}
+
+/**
  * One field that shows the chosen location, and where the user can type an address (Enter = search).
  * Inside it: "current location" and "choose on the map" icons; the active one is pink.
  */
@@ -38,30 +51,25 @@ export default function LocationField({
   onChooseOnMap,
 }: Props) {
   const toast = useToasts();
-  const [fieldText, setFieldText] = useState(locationLabel);
-  const [isSearching, setIsSearching] = useState(false);
-  const [wasNotFound, setWasNotFound] = useState(false);
+  const [savedDraft, setDraft] = useState<Draft | null>(null);
+  const draft = savedDraft?.forLabel === locationLabel ? savedDraft : null;
+  const fieldText = draft?.text ?? locationLabel;
 
-  // When the location changes (dragged, searched, back to current), show the new one
-  useEffect(() => {
-    setFieldText(locationLabel);
-    setWasNotFound(false);
-  }, [locationLabel]);
+  const { run: searchAddress, isRunning: isSearching } = useAsyncAction(async (query: string) => {
+    try {
+      const wasFound = await onSearch(query);
+      // When found, the location changes and the draft drops by itself
+      if (!wasFound) setDraft({ forLabel: locationLabel, text: fieldText, wasNotFound: true });
+    } catch (error) {
+      toast.error(friendlyError(error, MESSAGES.addressSearchFailed));
+    }
+  });
 
-  async function search(event: FormEvent) {
+  function submitSearch(event: FormEvent) {
     event.preventDefault();
     const query = fieldText.trim();
     if (!query || query === locationLabel || isSearching) return;
-    setIsSearching(true);
-    setWasNotFound(false);
-    try {
-      const found = await onSearch(query);
-      setWasNotFound(!found);
-    } catch (error) {
-      toast.error(friendlyError(error, MESSAGES.addressSearchFailed));
-    } finally {
-      setIsSearching(false);
-    }
+    searchAddress(query);
   }
 
   const icons = (
@@ -96,20 +104,17 @@ export default function LocationField({
   );
 
   return (
-    <form onSubmit={search}>
+    <form onSubmit={submitSearch}>
       <TextInput
         label="מיקום"
         type="search"
         enterKeyHint="search"
         placeholder="הקלידו כתובת"
         value={fieldText}
-        onChange={(event) => {
-          setFieldText(event.currentTarget.value);
-          setWasNotFound(false);
-        }}
+        onChange={(event) => setDraft({ forLabel: locationLabel, text: event.currentTarget.value, wasNotFound: false })}
         onFocus={(event) => event.currentTarget.select()}
         onBlur={() => {
-          if (!isSearching) setFieldText(locationLabel);
+          if (!isSearching) setDraft(null);
         }}
         rightSection={icons}
         rightSectionWidth="auto"
@@ -121,7 +126,7 @@ export default function LocationField({
           dev: {debugInfo}
         </Text>
       )}
-      {wasNotFound && (
+      {draft?.wasNotFound && (
         <Text fz={13} c="var(--app-error)" mt={6}>
           לא מצאנו את הכתובת. אפשר לנסח אחרת, או לבחור על המפה.
         </Text>

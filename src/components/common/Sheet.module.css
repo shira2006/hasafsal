@@ -75,10 +75,3 @@
     max-height: 14vh;
   }
 }
-
-/* Read-only card (e.g. the fixed location in the update sheet) */
-.address {
-  margin: 0;
-  font-size: 18px;
-  overflow-wrap: anywhere;
-}

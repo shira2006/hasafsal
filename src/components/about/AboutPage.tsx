@@ -3,9 +3,10 @@ import { MESSAGES } from "../../lib/messages";
 import { Button, Container, Group, Paper, Text, Textarea, Title } from "@mantine/core";
 import { sendSuggestion } from "../../lib/suggestions";
 import { friendlyError } from "../../lib/errors";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useShare } from "../../hooks/useShare";
 import { useToasts } from "../../hooks/useToasts";
-import BenchLoader from "../common/BenchLoader";
+import SubmitButton from "../common/SubmitButton";
 import { ShareIcon } from "../common/icons";
 import classes from "./AboutPage.module.css";
 
@@ -16,22 +17,22 @@ const MIN_SUGGESTION_LENGTH = 3;
 function SuggestionForm() {
   const toast = useToasts();
   const [suggestion, setSuggestion] = useState("");
-  const [isSending, setIsSending] = useState(false);
   const isValid = suggestion.trim().length >= MIN_SUGGESTION_LENGTH;
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!isValid || isSending) return;
-    setIsSending(true);
+  const { run: send, isRunning: isSending } = useAsyncAction(async () => {
     try {
       await sendSuggestion(suggestion);
       setSuggestion("");
       toast.success(MESSAGES.suggestionThanks);
     } catch (error) {
       toast.error(friendlyError(error, MESSAGES.suggestionFailed));
-    } finally {
-      setIsSending(false);
     }
+  });
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!isValid || isSending) return;
+    send();
   }
 
   return (
@@ -50,9 +51,7 @@ function SuggestionForm() {
         aria-label="ההצעה שלכם"
       />
       <Group>
-        <Button type="submit" disabled={!isValid || isSending}>
-          {isSending ? <><BenchLoader size={18} label="שולחים" /> שולחים...</> : "שליחה"}
-        </Button>
+        <SubmitButton type="submit" label="שליחה" busyLabel="שולחים..." isSubmitting={isSending} disabled={!isValid} />
       </Group>
     </Paper>
   );

@@ -5,12 +5,6 @@
   box-shadow: none;
 }
 
-/* White card with the dark outline (description, location) */
-.card {
-  padding: 12px 14px;
-  background: #fff;
-}
-
 /* ---------- Photo ---------- */
 /* While loading: a soft surface with the loader; the photo fades in */
 .photoFrame {
@@ -68,13 +62,6 @@
   font-size: 15px;
   color: var(--app-ink);
   text-decoration: underline;
-}
-
-.address {
-  flex: 1;
-  min-width: 0;
-  font-size: 18px;
-  overflow-wrap: anywhere;
 }
 
 /* ---------- Actions: stuck to the bottom, even when the sheet scrolls ---------- */

@@ -1,10 +1,8 @@
-import { useState } from "react";
 import { Button, Group, Stack } from "@mantine/core";
-import type { Item } from "../../types";
+import type { BenchAction, Item } from "../../types";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { SadFaceIcon } from "../common/icons";
 import classes from "./BenchSheet.module.css";
-
-type BenchAction = (bench: Item) => void | Promise<void>;
 
 interface Props {
   bench: Item;
@@ -16,18 +14,10 @@ interface Props {
 /**
  * The three actions, stuck to the bottom of the sheet:
  * "לקחתי" (took, the main action), "הוספתי לספסל" (added, the bench stays) and "זה לא כאן" (not here).
+ * All are disabled while one is running.
  */
 export default function BenchActions({ bench, onTook, onAdded, onMissing }: Props) {
-  const [isBusy, setIsBusy] = useState(false);
-
-  async function run(action: BenchAction) {
-    setIsBusy(true);
-    try {
-      await action(bench);
-    } finally {
-      setIsBusy(false);
-    }
-  }
+  const { run, isRunning: isBusy } = useAsyncAction((action: BenchAction) => action(bench));
 
   return (
     <Stack className={classes.actions} gap={8}>

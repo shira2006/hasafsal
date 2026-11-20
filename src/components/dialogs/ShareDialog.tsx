@@ -1,8 +1,9 @@
-import { Anchor, Button, Modal, Stack, Text } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { MESSAGES } from "../../lib/messages";
 import { benchLink } from "../../lib/share";
 import { useShare } from "../../hooks/useShare";
 import { ShareIcon } from "../common/icons";
+import ActionDialog from "./ActionDialog";
 
 interface Props {
   /** The bench that was just published or updated */
@@ -23,14 +24,15 @@ export default function ShareDialog({ benchId, message, onClose }: Props) {
   }
 
   return (
-    <Modal opened onClose={onClose} title={message} withCloseButton={false} size={380}>
-      <Stack gap={14}>
-        <Text fz={16} c="dimmed">רוצים לספר לחברים ולשכנים? שולחים להם קישור ישר לספסל הזה.</Text>
-        <Button color="sky" size="lg" onClick={shareBench} disabled={isSharing} leftSection={<ShareIcon />}>
-          שיתוף הספסל
-        </Button>
-        <Anchor component="button" type="button" fz={15} onClick={onClose}>לא עכשיו</Anchor>
-      </Stack>
-    </Modal>
+    <ActionDialog
+      title={message}
+      description="רוצים לספר לחברים ולשכנים? שולחים להם קישור ישר לספסל הזה."
+      cancelLabel="לא עכשיו"
+      onClose={onClose}
+    >
+      <Button color="sky" size="lg" onClick={shareBench} disabled={isSharing} leftSection={<ShareIcon />}>
+        שיתוף הספסל
+      </Button>
+    </ActionDialog>
   );
 }

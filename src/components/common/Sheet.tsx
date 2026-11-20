@@ -2,10 +2,12 @@ import type { ReactNode } from "react";
 import { Group, Title } from "@mantine/core";
 import classes from "./Sheet.module.css";
 
+export type SheetVariant = "default" | "tall" | "bench";
+
 interface SheetProps {
   children: ReactNode;
   /** "bench": the bench view (actions stick to the bottom); "tall": may use up to 90% of the screen */
-  variant?: "default" | "tall" | "bench";
+  variant?: SheetVariant;
   /** Hide on mobile (while the user places the pin, the whole map must be visible) */
   isHiddenOnMobile?: boolean;
 }
@@ -23,22 +25,24 @@ export function Sheet({ children, variant = "default", isHiddenOnMobile = false 
 }
 
 interface SheetHeaderProps {
-  /** Title on the right; or any content (e.g. the bench summary) */
-  title: ReactNode;
-  /** Buttons on the left (publish, share, close...) */
+  /** A heading. Use `lead` instead for custom content. */
+  title?: string;
+  /** Custom content in the heading's place (e.g. the bench summary: posted time and distance) */
+  lead?: ReactNode;
+  /** Buttons on the other side (publish, share, close...) */
   actions: ReactNode;
 }
 
-/** Top row of a sheet: title on one side, actions (and the close button) on the other. */
-export function SheetHeader({ title, actions }: SheetHeaderProps) {
+/** Top row of a sheet: a heading (or custom lead content) on one side, actions (and the close button) on the other. */
+export function SheetHeader({ title, lead, actions }: SheetHeaderProps) {
   return (
     <Group justify="space-between" wrap="nowrap" gap={10}>
-      {typeof title === "string" ? (
+      {title !== undefined ? (
         <Title order={2} className={classes.title}>
           {title}
         </Title>
       ) : (
-        title
+        lead
       )}
       <Group gap={8} wrap="nowrap">
         {actions}

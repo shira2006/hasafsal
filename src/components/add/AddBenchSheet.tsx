@@ -1,10 +1,6 @@
-import { useState } from "react";
-import { Button, CloseButton, Textarea } from "@mantine/core";
 import type { BenchDraft } from "../../types";
-import { usePhotoDraft } from "../../hooks/usePhotoDraft";
-import BenchLoader from "../common/BenchLoader";
-import PhotoField from "../common/PhotoField";
-import { Sheet, SheetHeader } from "../common/Sheet";
+import { useBenchForm } from "../../hooks/useBenchForm";
+import BenchFormSheet from "../form/BenchFormSheet";
 import LocationField from "./LocationField";
 
 interface Props {
@@ -41,47 +37,20 @@ export default function AddBenchSheet({
   onChooseOnMap,
   onClose,
 }: Props) {
-  const photoDraft = usePhotoDraft();
-  const [description, setDescription] = useState("");
-  const [isPublishing, setIsPublishing] = useState(false);
-
-  const canPublish = (photoDraft.hasPhoto || description.trim().length > 0) && !isPublishing;
-
-  async function publish() {
-    setIsPublishing(true);
-    try {
-      await onSubmit({ photo: photoDraft.newPhoto, description: description.trim() });
-    } finally {
-      setIsPublishing(false);
-    }
-  }
+  const form = useBenchForm();
 
   return (
-    <Sheet isHiddenOnMobile={isPlacingOnMap}>
-      <SheetHeader
-        title="הוספת מיקום לספסל"
-        actions={
-          <>
-            <Button size="sm" color="sage" disabled={!canPublish} onClick={publish}>
-              {isPublishing ? <><BenchLoader size={16} label="מעלים" /> מעלים...</> : "פרסום"}
-            </Button>
-            <CloseButton onClick={onClose} aria-label="סגירה" />
-          </>
-        }
-      />
-
-      <PhotoField photoUrl={photoDraft.shownPhotoUrl} onFileChosen={photoDraft.choosePhotoFile} onRemove={photoDraft.removePhoto} />
-
-      {/* One paragraph about both the items and where exactly they are */}
-      <Textarea
-        label="תיאור"
-        minRows={2}
-        maxLength={500}
-        placeholder="תארו את הפריטים, ואיפה בדיוק למצוא אותם"
-        value={description}
-        onChange={(event) => setDescription(event.currentTarget.value)}
-      />
-
+    <BenchFormSheet
+      title="הוספת מיקום לספסל"
+      submitLabel="פרסום"
+      busyLabel="מעלים..."
+      // One paragraph about both the items and where exactly they are
+      descriptionPlaceholder="תארו את הפריטים, ואיפה בדיוק למצוא אותם"
+      form={form}
+      onSubmit={({ photo, description }) => onSubmit({ photo, description })}
+      onClose={onClose}
+      isHiddenOnMobile={isPlacingOnMap}
+    >
       <LocationField
         locationLabel={locationLabel}
         isResolvingAddress={isResolvingAddress}
@@ -93,6 +62,6 @@ export default function AddBenchSheet({
         onUseCurrentLocation={onUseCurrentLocation}
         onChooseOnMap={onChooseOnMap}
       />
-    </Sheet>
+    </BenchFormSheet>
   );
 }

@@ -1,9 +1,10 @@
-import { ActionIcon, CloseButton, Input, Paper, Stack, Text } from "@mantine/core";
-import { MESSAGES } from "../../lib/messages";
-import type { Item, LatLng } from "../../types";
+import { ActionIcon, CloseButton, Stack, Text } from "@mantine/core";
+import type { BenchAction, Item, LatLng } from "../../types";
 import { distanceMeters, formatDistance } from "../../lib/geo";
+import { MESSAGES } from "../../lib/messages";
 import { benchLink } from "../../lib/share";
 import { useShare } from "../../hooks/useShare";
+import { CardField } from "../common/CardField";
 import { ShareIcon } from "../common/icons";
 import { Sheet, SheetHeader } from "../common/Sheet";
 import BenchPhoto from "./BenchPhoto";
@@ -16,11 +17,11 @@ interface Props {
   bench: Item;
   userPosition: LatLng | null;
   /** "לקחתי": asks whether anything is left */
-  onTook: (bench: Item) => void;
+  onTook: BenchAction;
   /** "הוספתי לספסל": the bench stays and gets updated */
-  onAdded: (bench: Item) => void;
+  onAdded: BenchAction;
   /** "זה לא כאן": the bench is no longer there */
-  onMissing: (bench: Item) => Promise<void>;
+  onMissing: BenchAction;
   onClose: () => void;
 }
 
@@ -38,7 +39,7 @@ export default function BenchSheet({ bench, userPosition, onTook, onAdded, onMis
     <Sheet variant="bench">
       {/* Summary on the right (posted time, distance from me); share and close on the left, outside the photo */}
       <SheetHeader
-        title={
+        lead={
           <Stack gap={0} className={classes.summary}>
             <Text fz={14} c="dimmed">פורסם {formatPostedTime(bench.created_at)}</Text>
             {distance && <Text fz={14} c="dimmed">{distance} ממך</Text>}
@@ -64,15 +65,13 @@ export default function BenchSheet({ bench, userPosition, onTook, onAdded, onMis
 
       <BenchPhoto key={bench.id} bench={bench} />
 
-      <Input.Wrapper label="תיאור">
-        <Paper withBorder className={classes.card}>
-          <BenchDescription key={bench.id} text={descriptionText} />
-        </Paper>
-      </Input.Wrapper>
+      <CardField label="תיאור">
+        <BenchDescription key={bench.id} text={descriptionText} />
+      </CardField>
 
-      <Input.Wrapper label="מיקום">
+      <CardField label="מיקום">
         <BenchLocationCard bench={bench} />
-      </Input.Wrapper>
+      </CardField>
 
       <BenchActions bench={bench} onTook={onTook} onAdded={onAdded} onMissing={onMissing} />
     </Sheet>
