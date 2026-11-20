@@ -35,3 +35,19 @@ export interface BenchDraft {
   photo: Blob | null;
   description: string;
 }
+
+/** A bench plus whether to keep its existing photo: what the update sheet submits. */
+export type BenchUpdateDraft = BenchDraft & { keepExistingPhoto: boolean };
+
+/** A button action in the bench sheet (took / added / missing). */
+export type BenchAction = (bench: Item) => void | Promise<void>;
+
+/**
+ * The one panel that is open next to (desktop) or over (mobile) the map. Only one at a time, by design:
+ * a single value makes "two panels open" impossible.
+ */
+export type ActivePanel =
+  | { type: "none" }
+  | { type: "bench"; benchId: string }
+  | { type: "update"; bench: Item; mode: UpdateMode }
+  | { type: "add" };

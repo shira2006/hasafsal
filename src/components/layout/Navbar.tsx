@@ -1,6 +1,6 @@
 import { Button, Group } from "@mantine/core";
 import logo from "../../assets/logo.svg";
-import type { AppView } from "../../hooks/useHashView";
+import { type AppView, useHashView } from "../../hooks/useHashView";
 import classes from "./Navbar.module.css";
 
 const TABS: { view: AppView; href: string; label: string }[] = [
@@ -9,7 +9,9 @@ const TABS: { view: AppView; href: string; label: string }[] = [
 ];
 
 /** Top bar: logo and the two tabs. The current tab is filled; navigation is by hash. */
-export default function Navbar({ currentView }: { currentView: AppView }) {
+export default function Navbar() {
+  const currentView = useHashView();
+
   return (
     <Group component="header" className={classes.navbar} wrap="nowrap" justify="space-between">
       <a className={classes.logoLink} href="#/" aria-label="הספסל, למפה">

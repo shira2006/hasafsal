@@ -1,9 +1,21 @@
 import { Button, Paper, Text } from "@mantine/core";
+import { useHashView } from "../../hooks/useHashView";
+import { useMinimumVisibleTime } from "../../hooks/useMinimumVisibleTime";
 import BenchLoader from "../common/BenchLoader";
 import classes from "./MapOverlays.module.css";
 
-/** Small "loading benches" pill at the top of the map. The bench drawing always finishes once shown. */
-export function LoadingBenchesPill() {
+/** Once shown, the pill stays until its drawing animation has finished. */
+const PILL_MIN_VISIBLE_MS = 2000;
+
+/**
+ * Small "loading benches" pill at the top of the map. Show it with `isLoading`;
+ * it keeps itself on screen long enough for the bench drawing to finish, and hides on the About page.
+ */
+export function LoadingBenchesPill({ isLoading }: { isLoading: boolean }) {
+  const currentView = useHashView();
+  const isVisible = useMinimumVisibleTime(isLoading && currentView === "map", PILL_MIN_VISIBLE_MS);
+  if (!isVisible) return null;
+
   return (
     <Paper withBorder className={classes.loadingPill}>
       <BenchLoader size={26} once label="טוענים ספסלים..." showLabel />

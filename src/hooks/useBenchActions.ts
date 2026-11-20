@@ -1,17 +1,14 @@
 import { useRef, useState } from "react";
-import { MESSAGES } from "../lib/messages";
 import { removeItem, replaceItem } from "../lib/items";
 import { friendlyError } from "../lib/errors";
+import { MESSAGES } from "../lib/messages";
+import type { BenchUpdateDraft, Item, UpdateMode } from "../types";
 import { useToasts } from "./useToasts";
-import type { BenchDraft, Item, UpdateMode } from "../types";
-
-export interface PendingUpdate {
-  bench: Item;
-  mode: UpdateMode;
-}
 
 interface Options {
-  /** Close the bench sheet (the bench was removed or replaced). */
+  /** Open the update sheet for this bench. */
+  onStartUpdate: (bench: Item, mode: UpdateMode) => void;
+  /** The bench was removed or replaced: close its panel. */
   onBenchClosed: () => void;
   /** The bench was replaced by an updated one: offer to share it. */
   onBenchReplaced: (newBenchId: string, thankYouMessage: string) => void;
@@ -24,12 +21,10 @@ interface Options {
  * - "זה לא כאן" (missing): remove the bench for everyone.
  * Updating REPLACES the bench: a new row is inserted, then the old one is deleted.
  */
-export function useBenchActions({ onBenchClosed, onBenchReplaced }: Options) {
+export function useBenchActions({ onStartUpdate, onBenchClosed, onBenchReplaced }: Options) {
   const toast = useToasts();
-  /** After "took": the bench we are asking about. */
+  /** After "took": the bench we are asking about (the question is a dialog over the bench sheet). */
   const [leftoverQuestionBench, setLeftoverQuestionBench] = useState<Item | null>(null);
-  /** The bench being updated in the update sheet. */
-  const [pendingUpdate, setPendingUpdate] = useState<PendingUpdate | null>(null);
 
   // Benches this user deleted, so the Realtime delete event for them does not show "someone took it"
   const ownDeletedIdsRef = useRef(new Set<string>());
@@ -53,7 +48,7 @@ export function useBenchActions({ onBenchClosed, onBenchReplaced }: Options) {
   }
 
   const tookFromBench = (bench: Item) => setLeftoverQuestionBench(bench);
-  const addedToBench = (bench: Item) => setPendingUpdate({ bench, mode: "added" });
+  const addedToBench = (bench: Item) => onStartUpdate(bench, "added");
   const reportMissing = (bench: Item) => removeBench(bench, MESSAGES.benchMissingRemoved, "info");
 
   /** Answer to "is anything left on the bench?" */
@@ -61,17 +56,15 @@ export function useBenchActions({ onBenchClosed, onBenchReplaced }: Options) {
     const bench = leftoverQuestionBench;
     if (!bench) return;
     setLeftoverQuestionBench(null);
-    if (somethingIsLeft) setPendingUpdate({ bench, mode: "took" });
+    if (somethingIsLeft) onStartUpdate(bench, "took");
     else removeBench(bench, MESSAGES.benchTaken, "success");
   }
 
-  async function submitUpdate(draft: BenchDraft & { keepExistingPhoto: boolean }) {
-    if (!pendingUpdate) return;
-    const { bench, mode } = pendingUpdate;
+  /** Replace `bench` with the updated version. */
+  async function submitUpdate(bench: Item, mode: UpdateMode, draft: BenchUpdateDraft) {
     ownDeletedIdsRef.current.add(bench.id); // deleting the old row is ours: no extra toast
     try {
       const newBenchId = await replaceItem(bench, draft);
-      setPendingUpdate(null);
       onBenchClosed();
       onBenchReplaced(newBenchId, mode === "took" ? MESSAGES.updateThanksAfterTook : MESSAGES.updateThanksAfterAdded);
     } catch (error) {
@@ -80,23 +73,14 @@ export function useBenchActions({ onBenchClosed, onBenchReplaced }: Options) {
     }
   }
 
-  /** Close the leftover question and the update sheet (another panel is opening). */
-  function reset() {
-    setLeftoverQuestionBench(null);
-    setPendingUpdate(null);
-  }
-
   return {
     leftoverQuestionBench,
-    pendingUpdate,
     tookFromBench,
     addedToBench,
     reportMissing,
     answerLeftoverQuestion,
     cancelLeftoverQuestion: () => setLeftoverQuestionBench(null),
     submitUpdate,
-    cancelUpdate: () => setPendingUpdate(null),
     consumeOwnDeletion,
-    reset,
   };
 }
