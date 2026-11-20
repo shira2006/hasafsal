@@ -117,7 +117,7 @@ export default function MapPage() {
           {addFlow.isPlacingOnMap && <PlacingBar onConfirm={() => addFlow.setIsPlacingOnMap(false)} />}
         </div>
 
-        {/* The panel for the current URL, or the About page (drawn over the map) */}
+        {/* The panel for the current URL (bench, update or add); nothing at "/" */}
         <Outlet context={outletContext} />
       </div>
 
