@@ -2,9 +2,6 @@ import { useEffect, useState } from "react";
 import type { LatLng } from "../types";
 import { useLatestRef } from "./useLatestRef";
 
-/** Toast text when location access is denied or unavailable. */
-export const NO_LOCATION_MESSAGE = "אין גישה למיקום. אשרו מיקום בדפדפן";
-
 interface GeolocationState {
   /** The user's current position, or null until the first GPS fix. */
   position: LatLng | null;

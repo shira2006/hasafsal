@@ -1,22 +1,13 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { ThemeIcon, UnstyledButton } from "@mantine/core";
+import { ToastContext, type ToastApi, type ToastKind } from "../../hooks/useToasts";
 import classes from "./Toasts.module.css";
-
-type ToastKind = "success" | "error" | "info";
 
 interface Toast {
   id: number;
   kind: ToastKind;
   text: string;
 }
-
-export interface ToastApi {
-  success: (text: string) => void;
-  error: (text: string) => void;
-  info: (text: string) => void;
-}
-
-const ToastContext = createContext<ToastApi | null>(null);
 
 const ICON_PATHS: Record<ToastKind, ReactNode> = {
   success: <path d="M5 12.5l4.5 4.5L19 7.5" />,
@@ -86,11 +77,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   );
-}
-
-/** Show toasts from any component: `const toast = useToasts(); toast.success("...")`. */
-export function useToasts(): ToastApi {
-  const api = useContext(ToastContext);
-  if (!api) throw new Error("useToasts must be used inside ToastProvider");
-  return api;
 }

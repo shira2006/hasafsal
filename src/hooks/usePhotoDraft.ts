@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { MESSAGES } from "../lib/messages";
 import { shrinkImage } from "../lib/image";
 import { friendlyError } from "../lib/errors";
-import { useToasts } from "../components/common/Toasts";
+import { useToasts } from "./useToasts";
 
 /**
  * The photo in the add / update sheet.
@@ -29,7 +30,7 @@ export function usePhotoDraft(existingPhotoUrl: string | null = null) {
       setNewPhotoPreviewUrl(URL.createObjectURL(shrunkPhoto));
       setKeepExistingPhoto(false);
     } catch (error) {
-      toast.error(friendlyError(error, "לא הצלחנו לטעון את התמונה. נסו תמונה אחרת"));
+      toast.error(friendlyError(error, MESSAGES.photoLoadFailed));
     }
   }
 

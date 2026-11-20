@@ -1,4 +1,5 @@
 import { Anchor, Button, Modal, Stack, Text } from "@mantine/core";
+import { MESSAGES } from "../../lib/messages";
 import { benchLink } from "../../lib/share";
 import { useShare } from "../../hooks/useShare";
 import { ShareIcon } from "../common/icons";
@@ -17,7 +18,7 @@ export default function ShareDialog({ benchId, message, onClose }: Props) {
 
   async function shareBench() {
     if (isSharing) return;
-    const result = await share(benchLink(benchId), "יש ספסל חדש עם משהו למסירה! ככה אפשר למצוא אותו:");
+    const result = await share(benchLink(benchId), MESSAGES.shareTextNewBench);
     if (result === "shared" || result === "copied") onClose();
   }
 

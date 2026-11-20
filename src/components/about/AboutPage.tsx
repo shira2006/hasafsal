@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
+import { MESSAGES } from "../../lib/messages";
 import { Button, Container, Group, Paper, Text, Textarea, Title } from "@mantine/core";
 import { sendSuggestion } from "../../lib/suggestions";
 import { friendlyError } from "../../lib/errors";
 import { useShare } from "../../hooks/useShare";
-import { useToasts } from "../common/Toasts";
+import { useToasts } from "../../hooks/useToasts";
 import BenchLoader from "../common/BenchLoader";
 import { ShareIcon } from "../common/icons";
 import classes from "./AboutPage.module.css";
@@ -25,9 +26,9 @@ function SuggestionForm() {
     try {
       await sendSuggestion(suggestion);
       setSuggestion("");
-      toast.success("תודה! ההצעה שלכם התקבלה");
+      toast.success(MESSAGES.suggestionThanks);
     } catch (error) {
-      toast.error(friendlyError(error, "לא הצלחנו לשלוח. נסו שוב בעוד רגע"));
+      toast.error(friendlyError(error, MESSAGES.suggestionFailed));
     } finally {
       setIsSending(false);
     }
@@ -87,7 +88,7 @@ export default function AboutPage() {
             <Button
               color="paper"
               leftSection={<ShareIcon />}
-              onClick={() => share(`${location.origin}/`, "הספסל: מצאו או השאירו דברים לאחרים, ממש ליד הבית")}
+              onClick={() => share(`${location.origin}/`, MESSAGES.shareTextSite)}
             >
               שיתוף הספסל
             </Button>

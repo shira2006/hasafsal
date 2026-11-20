@@ -1,4 +1,5 @@
 import { ActionIcon, CloseButton, Input, Paper, Stack, Text } from "@mantine/core";
+import { MESSAGES } from "../../lib/messages";
 import type { Item, LatLng } from "../../types";
 import { distanceMeters, formatDistance } from "../../lib/geo";
 import { benchLink } from "../../lib/share";
@@ -50,7 +51,7 @@ export default function BenchSheet({ bench, userPosition, onTook, onAdded, onMis
               size={36}
               radius={10}
               className={classes.headerButton}
-              onClick={() => share(benchLink(bench.id), "מצאתי משהו למסירה בספסל:")}
+              onClick={() => share(benchLink(bench.id), MESSAGES.shareTextBench)}
               aria-label="שיתוף הספסל"
               title="שיתוף"
             >

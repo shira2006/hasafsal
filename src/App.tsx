@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
+import { MESSAGES } from "./lib/messages";
 import type { Item } from "./types";
-import { useToasts } from "./components/common/Toasts";
+import { useToasts } from "./hooks/useToasts";
 import { useHashView } from "./hooks/useHashView";
-import { NO_LOCATION_MESSAGE, useGeolocation } from "./hooks/useGeolocation";
+import { useGeolocation } from "./hooks/useGeolocation";
 import { useMapCamera } from "./hooks/useMapCamera";
 import { useBenchesInView } from "./hooks/useBenchesInView";
 import { useConnectionStatus } from "./hooks/useConnectionStatus";
 import { useAddBenchFlow } from "./hooks/useAddBenchFlow";
-import { BENCH_GONE_MESSAGE, useBenchActions } from "./hooks/useBenchActions";
+import { useBenchActions } from "./hooks/useBenchActions";
 import { useSharedBenchLink } from "./hooks/useSharedBenchLink";
 import { useNearestBench } from "./hooks/useNearestBench";
 import { useMinimumVisibleTime } from "./hooks/useMinimumVisibleTime";
@@ -39,7 +40,7 @@ interface SharePrompt {
 export default function App() {
   const toast = useToasts();
   const currentView = useHashView();
-  const { position: userPosition, accuracyMeters } = useGeolocation(() => toast.info(NO_LOCATION_MESSAGE));
+  const { position: userPosition, accuracyMeters } = useGeolocation(() => toast.info(MESSAGES.noLocationAccess));
   const camera = useMapCamera();
 
   const [selectedBenchId, setSelectedBenchId] = useState<string | null>(null);
@@ -54,7 +55,7 @@ export default function App() {
     onBenchDeleted: (benchId) => {
       const deletedByThisUser = benchActions.consumeOwnDeletion(benchId);
       // Someone else took the bench we are looking at: explain why it disappeared
-      if (benchId === selectedBenchId && !deletedByThisUser) toast.info(BENCH_GONE_MESSAGE);
+      if (benchId === selectedBenchId && !deletedByThisUser) toast.info(MESSAGES.benchGone);
       setSelectedBenchId((current) => (current === benchId ? null : current));
     },
   });
@@ -65,7 +66,7 @@ export default function App() {
     userAccuracyMeters: accuracyMeters,
     visibleBounds: benches.visibleBounds,
     focusOn: camera.focusOn,
-    onPublished: (benchId) => setSharePrompt({ benchId, message: "מלכ/ה כבר נדאג למצוא לפריט בית חדש" }),
+    onPublished: (benchId) => setSharePrompt({ benchId, message: MESSAGES.publishThanks }),
   });
 
   /** Only one panel at a time: opening a bench closes the add flow, the update sheet and the leftover question. */
@@ -137,7 +138,7 @@ export default function App() {
               showAddButton={!addFlow.isOpen}
               onAdd={openAddFlow}
               onNearestBench={goToNearestBench}
-              onRecenter={() => (userPosition ? camera.recenterOnUser() : toast.info("מחפשים מיקום..."))}
+              onRecenter={() => (userPosition ? camera.recenterOnUser() : toast.info(MESSAGES.lookingForLocation))}
             />
           </div>
           {isLoadingPillVisible && <LoadingBenchesPill />}

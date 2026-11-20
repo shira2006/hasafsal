@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import { MESSAGES } from "../lib/messages";
 import { useWindowEvent } from "@mantine/hooks";
 import { fetchItemById } from "../lib/items";
 import { benchIdFromHash } from "../lib/share";
 import { friendlyError } from "../lib/errors";
-import { useToasts } from "../components/common/Toasts";
+import { useToasts } from "./useToasts";
 import type { Item } from "../types";
 import { useLatestRef } from "./useLatestRef";
 
@@ -24,12 +25,12 @@ export function useSharedBenchLink(onBenchFound: (bench: Item) => void) {
     try {
       const bench = await fetchItemById(benchId);
       if (!bench) {
-        toast.info("הספסל הזה כבר לא כאן, כנראה שמישהו כבר לקח אותו");
+        toast.info(MESSAGES.sharedBenchGone);
         return;
       }
       onBenchFoundRef.current(bench);
     } catch (error) {
-      toast.error(friendlyError(error, "לא הצלחנו לפתוח את הספסל"));
+      toast.error(friendlyError(error, MESSAGES.openSharedBenchFailed));
     }
   }, [toast, onBenchFoundRef]);
 

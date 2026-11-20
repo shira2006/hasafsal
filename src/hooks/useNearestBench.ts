@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
+import { MESSAGES } from "../lib/messages";
 import { fetchNearestItem } from "../lib/items";
 import { formatDistance } from "../lib/geo";
 import { friendlyError } from "../lib/errors";
-import { useToasts } from "../components/common/Toasts";
+import { useToasts } from "./useToasts";
 import type { Item, LatLng } from "../types";
 import { useLatestRef } from "./useLatestRef";
-import { NO_LOCATION_MESSAGE } from "./useGeolocation";
 
 /** On startup, if the nearest bench is farther than this, zoom out to show both me and it. */
 const FAR_BENCH_METERS = 250;
@@ -33,18 +33,18 @@ export function useNearestBench({ userPosition, skipStartupFit, onShowBench, onR
 
   async function goToNearestBench() {
     if (!userPosition) {
-      toast.info(NO_LOCATION_MESSAGE);
+      toast.info(MESSAGES.noLocationAccess);
       return;
     }
     try {
       const nearest = await fetchNearestItem(userPosition[0], userPosition[1]);
       if (!nearest) {
-        toast.info("עוד לא פורסמו ספסלים באזור. אפשר להיות הראשונים!");
+        toast.info(MESSAGES.noBenchesYet);
         return;
       }
       onShowBench(nearest.item);
     } catch (error) {
-      toast.error(friendlyError(error, "לא הצלחנו למצוא את הספסל הקרוב"));
+      toast.error(friendlyError(error, MESSAGES.findNearestFailed));
     }
   }
 
@@ -58,7 +58,7 @@ export function useNearestBench({ userPosition, skipStartupFit, onShowBench, onR
         if (!nearest || nearest.meters <= FAR_BENCH_METERS) return;
         onRememberBenchRef.current(nearest.item);
         fitToPointsRef.current([userPosition, [nearest.item.lat, nearest.item.lng]]);
-        toast.info(`הספסל הקרוב ביותר נמצא במרחק ${formatDistance(nearest.meters)}`);
+        toast.info(MESSAGES.nearestBenchAt(formatDistance(nearest.meters)));
       })
       .catch(() => {
         /* background check: if it fails, just stay on the user's position */

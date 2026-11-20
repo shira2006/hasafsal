@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import { MESSAGES } from "../lib/messages";
 import { createItem } from "../lib/items";
 import { geocode, reverseGeocode } from "../lib/geocode";
 import { distanceMeters } from "../lib/geo";
 import { friendlyError } from "../lib/errors";
-import { useToasts } from "../components/common/Toasts";
+import { useToasts } from "./useToasts";
 import type { BenchDraft, Bounds, LatLng, LocationSource } from "../types";
 import { useLatestRef } from "./useLatestRef";
 
@@ -101,7 +102,7 @@ export function useAddBenchFlow({ userPosition, userAccuracyMeters, visibleBound
       close();
       onPublished(benchId);
     } catch (error) {
-      toast.error(friendlyError(error, "לא הצלחנו לפרסם את הפריט. נסו שוב"));
+      toast.error(friendlyError(error, MESSAGES.publishFailed));
     }
   }
 
@@ -145,7 +146,7 @@ export function useAddBenchFlow({ userPosition, userAccuracyMeters, visibleBound
     }
   }, [userPosition, chosenLocation, locationSource]);
 
-  const locationLabel = resolvedAddress ?? (locationSource === "current" ? "המיקום הנוכחי" : "מיקום שנבחר במפה");
+  const locationLabel = resolvedAddress ?? (locationSource === "current" ? MESSAGES.currentLocationLabel : MESSAGES.mapLocationLabel);
 
   /** Dev-only line under the location field: pin and GPS coordinates. */
   const debugInfo = chosenLocation

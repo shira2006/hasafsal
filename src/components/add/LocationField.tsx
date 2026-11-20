@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { MESSAGES } from "../../lib/messages";
 import { ActionIcon, Group, Text, TextInput } from "@mantine/core";
 import { friendlyError } from "../../lib/errors";
-import { useToasts } from "../common/Toasts";
+import { useToasts } from "../../hooks/useToasts";
 import BenchLoader from "../common/BenchLoader";
 import { LocateIcon, MapIcon } from "../common/icons";
 import classes from "./LocationField.module.css";
@@ -57,7 +58,7 @@ export default function LocationField({
       const found = await onSearch(query);
       setWasNotFound(!found);
     } catch (error) {
-      toast.error(friendlyError(error, "החיפוש לא הצליח. נסו שוב"));
+      toast.error(friendlyError(error, MESSAGES.addressSearchFailed));
     } finally {
       setIsSearching(false);
     }

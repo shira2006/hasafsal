@@ -1,11 +1,9 @@
 import { useRef, useState } from "react";
+import { MESSAGES } from "../lib/messages";
 import { removeItem, replaceItem } from "../lib/items";
 import { friendlyError } from "../lib/errors";
-import { useToasts } from "../components/common/Toasts";
+import { useToasts } from "./useToasts";
 import type { BenchDraft, Item, UpdateMode } from "../types";
-
-/** Shown when a bench disappeared before we could act on it. */
-export const BENCH_GONE_MESSAGE = "ממש מצטערים, כנראה שזה נפל לנו בין הכסאות";
 
 export interface PendingUpdate {
   bench: Item;
@@ -47,16 +45,16 @@ export function useBenchActions({ onBenchClosed, onBenchReplaced }: Options) {
       const wasRemoved = await removeItem(bench);
       onBenchClosed();
       if (wasRemoved) toast[kind](successMessage);
-      else toast.info(BENCH_GONE_MESSAGE); // someone else removed it first
+      else toast.info(MESSAGES.benchGone); // someone else removed it first
     } catch (error) {
       ownDeletedIdsRef.current.delete(bench.id);
-      toast.error(friendlyError(error, "לא הצלחנו להסיר את הפריט. נסו שוב"));
+      toast.error(friendlyError(error, MESSAGES.removeBenchFailed));
     }
   }
 
   const tookFromBench = (bench: Item) => setLeftoverQuestionBench(bench);
   const addedToBench = (bench: Item) => setPendingUpdate({ bench, mode: "added" });
-  const reportMissing = (bench: Item) => removeBench(bench, "ממש מצטערים שלא מצאתם. הסרנו אותו מהמפה", "info");
+  const reportMissing = (bench: Item) => removeBench(bench, MESSAGES.benchMissingRemoved, "info");
 
   /** Answer to "is anything left on the bench?" */
   function answerLeftoverQuestion(somethingIsLeft: boolean) {
@@ -64,7 +62,7 @@ export function useBenchActions({ onBenchClosed, onBenchReplaced }: Options) {
     if (!bench) return;
     setLeftoverQuestionBench(null);
     if (somethingIsLeft) setPendingUpdate({ bench, mode: "took" });
-    else removeBench(bench, "תתחדש/י!", "success");
+    else removeBench(bench, MESSAGES.benchTaken, "success");
   }
 
   async function submitUpdate(draft: BenchDraft & { keepExistingPhoto: boolean }) {
@@ -75,10 +73,10 @@ export function useBenchActions({ onBenchClosed, onBenchReplaced }: Options) {
       const newBenchId = await replaceItem(bench, draft);
       setPendingUpdate(null);
       onBenchClosed();
-      onBenchReplaced(newBenchId, mode === "took" ? "תתחדש/י! תודה שהשארת משהו לאחרים" : "תודה! הספסל עודכן");
+      onBenchReplaced(newBenchId, mode === "took" ? MESSAGES.updateThanksAfterTook : MESSAGES.updateThanksAfterAdded);
     } catch (error) {
       ownDeletedIdsRef.current.delete(bench.id);
-      toast.error(friendlyError(error, "לא הצלחנו לעדכן את הספסל. נסו שוב"));
+      toast.error(friendlyError(error, MESSAGES.updateFailed));
     }
   }
 

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MESSAGES } from "../lib/messages";
 import { useDocumentVisibility } from "@mantine/hooks";
 import { fetchItemsInBounds, subscribeItems } from "../lib/items";
 import { friendlyError } from "../lib/errors";
-import { useToasts } from "../components/common/Toasts";
+import { useToasts } from "./useToasts";
 import type { Bounds, Item } from "../types";
 import { useDelayedFlag } from "./useDelayedFlag";
 import { useLatestRef } from "./useLatestRef";
@@ -72,7 +73,7 @@ export function useBenchesInView({ onBenchDeleted }: Options) {
         setBenchesById(new Map(benches.map((bench) => [bench.id, bench])));
       } catch (error) {
         if (isStale) return;
-        toast.error(friendlyError(error, "לא הצלחנו לטעון את הספסלים"));
+        toast.error(friendlyError(error, MESSAGES.loadBenchesFailed));
       } finally {
         if (!isStale) setIsLoading(false);
       }
