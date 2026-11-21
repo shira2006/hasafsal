@@ -19,10 +19,10 @@ export function useBenchActions() {
   const tookFromBench = (bench: Bench) =>
     openLeftoverDialog((somethingIsLeft) => {
       if (somethingIsLeft) nav.openUpdate(bench.id);
-      else remove.mutate({ bench, successMessage: MESSAGES.benchTaken, tone: "success" });
+      else remove.mutate({ bench, kind: "took", successMessage: MESSAGES.benchTaken, tone: "success" });
     });
   const addedToBench = (bench: Bench) => nav.openUpdate(bench.id);
-  const reportMissing = (bench: Bench) => remove.mutate({ bench, successMessage: MESSAGES.benchMissingRemoved, tone: "info" });
+  const reportMissing = (bench: Bench) => remove.mutate({ bench, kind: "missing", successMessage: MESSAGES.benchMissingRemoved, tone: "info" });
 
   return { tookFromBench, addedToBench, reportMissing };
 }

@@ -24,3 +24,18 @@ describe("friendlyError", () => {
     expect(friendlyError(new Error("חיפוש כתובת נכשל (500)"), "נסו שוב")).toBe("נסו שוב");
   });
 });
+
+describe("friendlyError: answers of the database functions", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("a rate limit is explained", () => {
+    expect(friendlyError({ message: "rate_limited", code: "P0001" }, "נסו שוב")).toBe("יותר מדי פעולות ברצף. נסו שוב עוד קצת");
+  });
+
+  it("a bench that is already gone is explained", () => {
+    expect(friendlyError({ message: "bench_gone", code: "P0001" }, "נסו שוב")).toBe("הספסל כבר לא כאן");
+  });
+});

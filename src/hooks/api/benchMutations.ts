@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { friendlyError } from "../../lib/errors";
-import { createBench, deleteBench, replaceBench } from "../../api/benches";
+import { type ReportResult, createBench, replaceBench, reportMissing, takeBench } from "../../api/benches";
 import { MESSAGES } from "../../lib/messages";
 import { toast } from "../../lib/toast";
 import type { Bench, BenchUpdateDraft } from "../../types";
@@ -62,23 +62,37 @@ export function useUpdateBench({ onUpdated }: { onUpdated: (newBench: Bench, tha
 
 interface RemoveVariables {
   bench: Bench;
-  /** What to tell the user once it is done */
+  /** "took": the user took it. "missing": the user went there and it is not there. */
+  kind: "took" | "missing";
+  /** What to tell the user once the bench is really removed */
   successMessage: string;
   tone: "success" | "info";
 }
 
 /**
- * Remove a bench for everyone ("took it, nothing left", "not here"). Optimistic: it leaves the screen at once, and comes
- * back if the server refuses. If someone else removed it first, the user is told so.
+ * Remove a bench ("took it, nothing left", "not here"). Optimistic: it leaves the screen at once, and comes back if the
+ * server refuses. What the server decides:
+ *  - took it: the bench is removed for everyone (or someone else removed it first, and the user is told so)
+ *  - not here: a REPORT. The bench is removed when its poster says so, or a second person does. After one report
+ *    from someone else it stays for everyone, so it comes back on this screen too, with a thank-you.
  */
 export function useRemoveBench() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ bench }: RemoveVariables) => deleteBench(bench),
+    mutationFn: async ({ bench, kind }: RemoveVariables): Promise<ReportResult> => {
+      if (kind === "took") return (await takeBench(bench)) ? "removed" : "gone";
+      return reportMissing(bench);
+    },
     onMutate: ({ bench }) => removeBenchOptimistically(queryClient, bench.id),
-    onSuccess: (wasRemoved, { successMessage, tone }) => {
-      if (wasRemoved) toast[tone](successMessage);
-      else toast.info(MESSAGES.benchGone); // someone else removed it first
+    onSuccess: (result, { successMessage, tone }, snapshot) => {
+      if (result === "removed") {
+        toast[tone](successMessage);
+      } else if (result === "gone") {
+        toast.info(MESSAGES.benchGone); // someone else removed it first
+      } else {
+        if (snapshot) restoreBench(queryClient, snapshot);
+        toast.info(MESSAGES.reportRecorded);
+      }
     },
     onError: (error, _variables, snapshot) => {
       if (snapshot) restoreBench(queryClient, snapshot);

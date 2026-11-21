@@ -23,6 +23,7 @@ export const MESSAGES = {
   benchMissingRemoved: "ממש מצטערים שלא מצאתם. הסרנו אותו מהמפה",
   benchTaken: "תתחדש/י!",
   removeBenchFailed: "לא הצלחנו להסיר את הפריט. נסו שוב",
+  reportRecorded: "תודה, הדיווח נרשם. נסיר את הספסל כשעוד מישהו ידווח שהוא לא שם",
   updateThanks: "תודה! הספסל עודכן",
   updateFailed: "לא הצלחנו לעדכן את הספסל. נסו שוב",
   publishThanks: "מלכ/ה כבר נדאג למצוא לפריט בית חדש",

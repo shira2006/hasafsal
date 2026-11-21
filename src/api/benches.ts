@@ -1,6 +1,7 @@
 import { PHOTO_BUCKET, supabase } from "./supabase";
 import type { BenchDraft, Bounds, Bench } from "../types";
 import { distanceMeters } from "../lib/geo";
+import { ensureUser } from "./auth";
 
 const MAX_BENCHES_PER_LOAD = 200;
 /** Search radiuses for the nearest bench, growing until something is found. */
@@ -25,16 +26,17 @@ interface UploadedPhoto {
   url: string;
 }
 
+/**
+ * Uploads a photo into the user's own folder of the bucket ("<user id>/<file>.jpg": the only place the database lets
+ * them write to). The browser never deletes photo files: one whose bench failed to save, or is gone, is an orphan that
+ * the cleanup job removes later.
+ */
 async function uploadPhoto(photo: Blob): Promise<UploadedPhoto> {
-  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const userId = await ensureUser();
+  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
   const upload = await supabase.storage.from(PHOTO_BUCKET).upload(path, photo, { contentType: "image/jpeg" });
   if (upload.error) throw upload.error;
   return { path, url: supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl };
-}
-
-/** Deletes a photo file in the background (failures are ignored: worst case an orphan file stays). */
-function deletePhotoFile(path: string) {
-  supabase.storage.from(PHOTO_BUCKET).remove([path]);
 }
 
 interface NewBench extends BenchDraft {
@@ -45,6 +47,7 @@ interface NewBench extends BenchDraft {
 
 /** Posts a new bench. The photo is optional, but a photo or a description is required (also enforced in the DB). */
 export async function createBench(bench: NewBench): Promise<Bench> {
+  await ensureUser(); // the database fills `created_by` from the session, and refuses a post without one
   const photo = bench.photo ? await uploadPhoto(bench.photo) : null;
   const { data, error } = await supabase
     .from("items")
@@ -58,10 +61,7 @@ export async function createBench(bench: NewBench): Promise<Bench> {
     })
     .select()
     .single();
-  if (error) {
-    if (photo) deletePhotoFile(photo.path);
-    throw error;
-  }
+  if (error) throw error;
   return data as Bench;
 }
 
@@ -101,9 +101,9 @@ export async function fetchBenchById(id: string): Promise<Bench | null> {
 }
 
 /**
- * Replaces a bench with a new one at the same place (same address): new description, and a new photo
- * or the old one (`keepExistingPhoto`). The new row is created FIRST and only then is the old one deleted,
- * so if creating fails, the old bench stays as it was.
+ * Replaces a bench with a new one at the same place and address: a new description, and a new photo or the old one
+ * (`keepExistingPhoto`). The database does it in ONE transaction (the `replace_bench` function), so there is never a
+ * moment with both benches, or neither: if it fails, the old bench stays as it was.
  */
 export async function replaceBench(oldBench: Bench, update: BenchDraft & { keepExistingPhoto: boolean }): Promise<Bench> {
   const uploaded = update.photo ? await uploadPhoto(update.photo) : null;
@@ -111,42 +111,37 @@ export async function replaceBench(oldBench: Bench, update: BenchDraft & { keepE
   const photo_url = uploaded?.url ?? (reuseOldPhoto ? oldBench.photo_url : null);
   const photo_path = uploaded?.path ?? (reuseOldPhoto ? oldBench.photo_path : null);
 
-  const { data, error } = await supabase
-    .from("items")
-    .insert({
-      lat: oldBench.lat,
-      lng: oldBench.lng,
-      description: update.description || null,
-      address: oldBench.address,
-      photo_url,
-      photo_path,
-    })
-    .select()
-    .single();
-  if (error) {
-    if (uploaded) deletePhotoFile(uploaded.path);
-    throw error;
-  }
-  const newBench = data as Bench;
-
-  // The new bench is already on the map. Remove the old one (and its photo, unless it is reused).
-  const deletion = await supabase.from("items").delete().eq("id", oldBench.id);
-  if (deletion.error) {
-    // An old version stays, but the new one is published: do not fail the action
-    console.error(deletion.error);
-    return newBench;
-  }
-  if (oldBench.photo_path && oldBench.photo_path !== photo_path) deletePhotoFile(oldBench.photo_path);
-  return newBench;
+  await ensureUser();
+  const { data, error } = await supabase.rpc("replace_bench", {
+    p_old_id: oldBench.id,
+    p_description: update.description || null,
+    p_photo_url: photo_url,
+    p_photo_path: photo_path,
+  });
+  if (error) throw error;
+  return data as Bench;
 }
 
-/** Deletes the bench. Returns false if it was already gone (someone else took it first). */
-export async function deleteBench(bench: Bench): Promise<boolean> {
-  const { data, error } = await supabase.from("items").delete().eq("id", bench.id).select("id");
+/** "I took it": removes the bench. Returns false if it was already gone (someone else took it first). */
+export async function takeBench(bench: Bench): Promise<boolean> {
+  await ensureUser();
+  const { data, error } = await supabase.rpc("take_bench", { p_id: bench.id });
   if (error) throw error;
-  if (!data || data.length === 0) return false;
-  if (bench.photo_path) deletePhotoFile(bench.photo_path);
-  return true;
+  return data as boolean;
+}
+
+/**
+ * What happened to a report that a bench is not where it was said to be:
+ * `removed` (its poster said so, or a second person did), `recorded` (one report is only a note), `gone` (already removed).
+ */
+export type ReportResult = "removed" | "recorded" | "gone";
+
+/** "It is not here": a report. The bench stays until its poster, or a second person, says so too. */
+export async function reportMissing(bench: Bench): Promise<ReportResult> {
+  await ensureUser();
+  const { data, error } = await supabase.rpc("report_missing", { p_id: bench.id });
+  if (error) throw error;
+  return data as ReportResult;
 }
 
 /** Listens in real time to benches added or removed by anyone. Returns an unsubscribe function. */

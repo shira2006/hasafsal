@@ -9,6 +9,7 @@ import "./theme/mantineStyles";
 import "leaflet/dist/leaflet.css";
 import "./theme/global.css";
 import { MODAL_Z_INDEX, cssVariablesResolver, theme } from "./theme/theme";
+import { ensureUser } from "./api/auth";
 import { router } from "./router";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import { queryClient } from "./lib/queryClient";
@@ -32,6 +33,10 @@ createRoot(document.getElementById("root")!).render(
     </DirectionProvider>
   </React.StrictMode>
 );
+
+// Sign in anonymously in the background, so a session is ready by the first time the user writes something.
+// (If it fails, every write tries again and shows its own friendly error.)
+ensureUser().catch(() => {});
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});

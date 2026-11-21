@@ -5,13 +5,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bench, Bounds } from "../../types";
 
 const mocks = vi.hoisted(() => ({
-  deleteImpl: (async () => true) as (bench: unknown) => Promise<boolean>,
+  takeImpl: (async () => true) as (bench: unknown) => Promise<boolean>,
+  reportImpl: (async () => "removed") as (bench: unknown) => Promise<string>,
   replaceImpl: (async (bench: unknown) => bench) as (bench: unknown, draft: unknown) => Promise<unknown>,
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 vi.mock("../../api/benches", () => ({
   createBench: async () => ({}),
-  deleteBench: (bench: unknown) => mocks.deleteImpl(bench),
+  takeBench: (bench: unknown) => mocks.takeImpl(bench),
+  reportMissing: (bench: unknown) => mocks.reportImpl(bench),
   replaceBench: (bench: unknown, draft: unknown) => mocks.replaceImpl(bench, draft),
 }));
 vi.mock("../../lib/toast", () => ({ toast: mocks.toast }));
@@ -35,16 +37,16 @@ function setup() {
 describe("useRemoveBench", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.deleteImpl = async () => true;
+    mocks.takeImpl = async () => true;
   });
 
   it("takes the bench off the screen at once, marked as our own removal", async () => {
     let finish: (value: boolean) => void = () => {};
-    mocks.deleteImpl = () => new Promise((resolve) => (finish = resolve));
+    mocks.takeImpl = () => new Promise((resolve) => (finish = resolve));
     const { client, wrapper } = setup();
     const { result } = renderHook(() => useRemoveBench(), { wrapper });
 
-    act(() => result.current.mutate({ bench, successMessage: "done", tone: "success" }));
+    act(() => result.current.mutate({ bench, kind: "took", successMessage: "done", tone: "success" }));
     await waitFor(() => expect(client.getQueryData(benchKeys.detail("a"))).toBeNull()); // before the server answered
     expect(client.getQueryData<Bench[]>(benchKeys.list(AREA))).toEqual([]);
     expect(isOwnRemoval(client, "a")).toBe(true);
@@ -54,13 +56,13 @@ describe("useRemoveBench", () => {
   });
 
   it("puts the bench back, and tells the user, if the server refuses", async () => {
-    mocks.deleteImpl = async () => {
+    mocks.takeImpl = async () => {
       throw new Error("no");
     };
     const { client, wrapper } = setup();
     const { result } = renderHook(() => useRemoveBench(), { wrapper });
 
-    act(() => result.current.mutate({ bench, successMessage: "done", tone: "success" }));
+    act(() => result.current.mutate({ bench, kind: "took", successMessage: "done", tone: "success" }));
     await waitFor(() => expect(mocks.toast.error).toHaveBeenCalled());
 
     expect(client.getQueryData(benchKeys.detail("a"))).toEqual(bench);
@@ -69,13 +71,53 @@ describe("useRemoveBench", () => {
   });
 
   it("says so when someone else removed it first", async () => {
-    mocks.deleteImpl = async () => false;
+    mocks.takeImpl = async () => false;
     const { wrapper } = setup();
     const { result } = renderHook(() => useRemoveBench(), { wrapper });
 
-    act(() => result.current.mutate({ bench, successMessage: "done", tone: "success" }));
+    act(() => result.current.mutate({ bench, kind: "took", successMessage: "done", tone: "success" }));
     await waitFor(() => expect(mocks.toast.info).toHaveBeenCalled());
     expect(mocks.toast.success).not.toHaveBeenCalled();
+  });
+});
+
+describe("useRemoveBench: 'not here' is a report", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.reportImpl = async () => "removed";
+  });
+
+  it("when the report removes the bench (the poster, or a second person), it stays off the screen", async () => {
+    const { client, wrapper } = setup();
+    const { result } = renderHook(() => useRemoveBench(), { wrapper });
+
+    act(() => result.current.mutate({ bench, kind: "missing", successMessage: "removed it", tone: "info" }));
+    await waitFor(() => expect(mocks.toast.info).toHaveBeenCalledWith("removed it"));
+    expect(client.getQueryData(benchKeys.detail("a"))).toBeNull();
+  });
+
+  it("after a single report the bench is still there for everyone: it comes back, with a thank-you", async () => {
+    mocks.reportImpl = async () => "recorded";
+    const { client, wrapper } = setup();
+    const { result } = renderHook(() => useRemoveBench(), { wrapper });
+
+    act(() => result.current.mutate({ bench, kind: "missing", successMessage: "removed it", tone: "info" }));
+    await waitFor(() => expect(mocks.toast.info).toHaveBeenCalledTimes(1));
+
+    expect(mocks.toast.info).not.toHaveBeenCalledWith("removed it");
+    expect(client.getQueryData(benchKeys.detail("a"))).toEqual(bench);
+    expect(client.getQueryData<Bench[]>(benchKeys.list(AREA))).toEqual([bench]);
+    expect(isOwnRemoval(client, "a")).toBe(false);
+  });
+
+  it("a bench that was already removed is reported as gone", async () => {
+    mocks.reportImpl = async () => "gone";
+    const { wrapper } = setup();
+    const { result } = renderHook(() => useRemoveBench(), { wrapper });
+
+    act(() => result.current.mutate({ bench, kind: "missing", successMessage: "removed it", tone: "info" }));
+    await waitFor(() => expect(mocks.toast.info).toHaveBeenCalledTimes(1));
+    expect(mocks.toast.info).not.toHaveBeenCalledWith("removed it");
   });
 });
 

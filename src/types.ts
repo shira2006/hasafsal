@@ -14,6 +14,8 @@ export interface Bench {
   /** Street address saved when the bench was posted (older items may not have it). */
   address: string | null;
   created_at: string;
+  /** The anonymous user who posted it (older benches have none). The browser never needs it: the database uses it. */
+  created_by: string | null;
   /** When the bench leaves the map (set by the database: 5 hours, with Saturday not counted). */
   expires_at: string;
 }
