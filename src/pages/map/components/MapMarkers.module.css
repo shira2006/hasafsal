@@ -49,3 +49,20 @@
   border-radius: 50%;
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--mantine-color-userDot-6) 30%, transparent);
 }
+
+/* The bar at the bottom while the user places the pin */
+.placingBar {
+  position: absolute;
+  z-index: 700;
+  inset-inline: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  max-width: 460px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--mantine-color-paper-6);
+  box-shadow: var(--app-float-shadow);
+}

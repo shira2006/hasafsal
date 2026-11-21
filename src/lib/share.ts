@@ -1,4 +1,4 @@
-import type { Item } from "../types";
+import type { Bench } from "../types";
 import { MESSAGES } from "./messages";
 import { ROUTES } from "./routes";
 import { toast } from "./toast";
@@ -10,7 +10,7 @@ export const benchLink = (benchId: string) => `${location.origin}/#${ROUTES.benc
  * The message to post in a neighbourhood group about a bench: what it is and where it is, in words, so the message
  * is useful even before anyone opens the link (the link then shows the photo and the exact spot).
  */
-export function buildBenchShareText({ description, address }: Pick<Item, "description" | "address">): string {
+export function buildBenchShareText({ description, address }: Pick<Bench, "description" | "address">): string {
   const lines = ["יש משהו למסירה ברחוב, בחינם:"];
   if (description?.trim()) lines.push(description.trim());
   if (address) lines.push(`כתובת: ${address}`);

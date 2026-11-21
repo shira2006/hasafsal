@@ -14,22 +14,6 @@
   box-shadow: var(--app-float-shadow);
 }
 
-.placingBar {
-  position: absolute;
-  z-index: 700;
-  inset-inline: 12px;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  max-width: 460px;
-  margin-inline: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  background: var(--mantine-color-paper-6);
-  box-shadow: var(--app-float-shadow);
-}
-
 .menu {
   position: absolute;
   z-index: 600;

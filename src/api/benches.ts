@@ -1,6 +1,6 @@
 import { PHOTO_BUCKET, supabase } from "./supabase";
-import type { BenchDraft, Bounds, Item } from "../types";
-import { distanceMeters } from "./geo";
+import type { BenchDraft, Bounds, Bench } from "../types";
+import { distanceMeters } from "../lib/geo";
 
 const MAX_BENCHES_PER_LOAD = 200;
 /** Search radiuses for the nearest bench, growing until something is found. */
@@ -8,7 +8,7 @@ const NEAREST_SEARCH_RADIUSES_KM = [1, 5, 20, 100, 500];
 const KM_PER_DEGREE_LAT = 111;
 
 /** Loads only the benches inside the visible map area (newest first). */
-export async function fetchItemsInBounds(bounds: Bounds): Promise<Item[]> {
+export async function fetchBenchesInBounds(bounds: Bounds): Promise<Bench[]> {
   const { data, error } = await supabase
     .from("items")
     .select("*")
@@ -17,7 +17,7 @@ export async function fetchItemsInBounds(bounds: Bounds): Promise<Item[]> {
     .order("created_at", { ascending: false })
     .limit(MAX_BENCHES_PER_LOAD);
   if (error) throw error;
-  return data as Item[];
+  return data as Bench[];
 }
 
 interface UploadedPhoto {
@@ -44,7 +44,7 @@ interface NewBench extends BenchDraft {
 }
 
 /** Posts a new bench. The photo is optional, but a photo or a description is required (also enforced in the DB). */
-export async function createItem(bench: NewBench): Promise<Item> {
+export async function createBench(bench: NewBench): Promise<Bench> {
   const photo = bench.photo ? await uploadPhoto(bench.photo) : null;
   const { data, error } = await supabase
     .from("items")
@@ -62,18 +62,18 @@ export async function createItem(bench: NewBench): Promise<Item> {
     if (photo) deletePhotoFile(photo.path);
     throw error;
   }
-  return data as Item;
+  return data as Bench;
 }
 
 /**
  * The nearest bench to a point, even if it is far outside the visible map.
  * Searches growing boxes (1, 5, 20, 100, 500 km) and returns the closest one found. null if there are none.
  */
-export async function fetchNearestItem(lat: number, lng: number): Promise<{ item: Item; meters: number } | null> {
+export async function fetchNearestBench(lat: number, lng: number): Promise<{ bench: Bench; meters: number } | null> {
   for (const radiusKm of NEAREST_SEARCH_RADIUSES_KM) {
     const deltaLat = radiusKm / KM_PER_DEGREE_LAT;
     const deltaLng = radiusKm / (KM_PER_DEGREE_LAT * Math.max(Math.cos((lat * Math.PI) / 180), 0.2));
-    const benches = await fetchItemsInBounds({ south: lat - deltaLat, north: lat + deltaLat, west: lng - deltaLng, east: lng + deltaLng });
+    const benches = await fetchBenchesInBounds({ south: lat - deltaLat, north: lat + deltaLat, west: lng - deltaLng, east: lng + deltaLng });
     if (benches.length === 0) continue;
 
     let closest = benches[0];
@@ -88,16 +88,16 @@ export async function fetchNearestItem(lat: number, lng: number): Promise<{ item
     // The box is a square: a bench in its corner may be outside the radius, so accept only benches
     // inside the radius (or the closest one in the last round)
     const isLastRound = radiusKm === NEAREST_SEARCH_RADIUSES_KM[NEAREST_SEARCH_RADIUSES_KM.length - 1];
-    if (closestMeters <= radiusKm * 1000 || isLastRound) return { item: closest, meters: closestMeters };
+    if (closestMeters <= radiusKm * 1000 || isLastRound) return { bench: closest, meters: closestMeters };
   }
   return null;
 }
 
 /** Loads one bench by id (for a shared link). null if it no longer exists. */
-export async function fetchItemById(id: string): Promise<Item | null> {
+export async function fetchBenchById(id: string): Promise<Bench | null> {
   const { data, error } = await supabase.from("items").select("*").eq("id", id).maybeSingle();
   if (error) throw error;
-  return (data as Item | null) ?? null;
+  return (data as Bench | null) ?? null;
 }
 
 /**
@@ -105,7 +105,7 @@ export async function fetchItemById(id: string): Promise<Item | null> {
  * or the old one (`keepExistingPhoto`). The new row is created FIRST and only then is the old one deleted,
  * so if creating fails, the old bench stays as it was.
  */
-export async function replaceItem(oldBench: Item, update: BenchDraft & { keepExistingPhoto: boolean }): Promise<Item> {
+export async function replaceBench(oldBench: Bench, update: BenchDraft & { keepExistingPhoto: boolean }): Promise<Bench> {
   const uploaded = update.photo ? await uploadPhoto(update.photo) : null;
   const reuseOldPhoto = !uploaded && update.keepExistingPhoto && !!oldBench.photo_url;
   const photo_url = uploaded?.url ?? (reuseOldPhoto ? oldBench.photo_url : null);
@@ -127,7 +127,7 @@ export async function replaceItem(oldBench: Item, update: BenchDraft & { keepExi
     if (uploaded) deletePhotoFile(uploaded.path);
     throw error;
   }
-  const newBench = data as Item;
+  const newBench = data as Bench;
 
   // The new bench is already on the map. Remove the old one (and its photo, unless it is reused).
   const deletion = await supabase.from("items").delete().eq("id", oldBench.id);
@@ -141,7 +141,7 @@ export async function replaceItem(oldBench: Item, update: BenchDraft & { keepExi
 }
 
 /** Deletes the bench. Returns false if it was already gone (someone else took it first). */
-export async function removeItem(bench: Item): Promise<boolean> {
+export async function deleteBench(bench: Bench): Promise<boolean> {
   const { data, error } = await supabase.from("items").delete().eq("id", bench.id).select("id");
   if (error) throw error;
   if (!data || data.length === 0) return false;
@@ -150,10 +150,10 @@ export async function removeItem(bench: Item): Promise<boolean> {
 }
 
 /** Listens in real time to benches added or removed by anyone. Returns an unsubscribe function. */
-export function subscribeItems(onInsert: (bench: Item) => void, onDelete: (benchId: string) => void) {
+export function subscribeBenches(onInsert: (bench: Bench) => void, onDelete: (benchId: string) => void) {
   const channel = supabase
     .channel("items")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "items" }, (payload) => onInsert(payload.new as Item))
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "items" }, (payload) => onInsert(payload.new as Bench))
     .on("postgres_changes", { event: "DELETE", schema: "public", table: "items" }, (payload) => onDelete((payload.old as { id: string }).id))
     .subscribe();
   return () => {

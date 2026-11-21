@@ -13,12 +13,12 @@ import { distanceMeters, formatDistance } from "../../../../lib/geo";
 import { benchLink, buildBenchShareText, shareWithToasts } from "../../../../lib/share";
 import { useUserPosition } from "../../../../stores/userLocationStore";
 import { MEDIA_QUERIES } from "../../../../theme/breakpoints";
-import type { BenchAction, Item } from "../../../../types";
+import type { BenchAction, Bench } from "../../../../types";
 import { useBenchAddress } from "../hooks/useBenchAddress";
 import classes from "./BenchSheet.module.css";
 
 interface Props {
-  bench: Item;
+  bench: Bench;
   /** "לקחתי": asks whether anything is left */
   onTook: BenchAction;
   /** "הוספתי לספסל": the bench stays and gets updated */
@@ -87,7 +87,7 @@ export default function BenchSheet({ bench, onTook, onAdded, onMissing, onClose 
  * No photo (or it fails to load): our bench drawing and a note, right away, without a loader.
  * The loader shows only while a real photo is loading.
  */
-function BenchPhoto({ bench }: { bench: Item }) {
+function BenchPhoto({ bench }: { bench: Bench }) {
   const [isBroken, setIsBroken] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -149,11 +149,11 @@ function BenchDescription({ text }: { text: string }) {
 }
 
 /** Google Maps walking directions to the bench. */
-const navigationUrl = (bench: Item) =>
+const navigationUrl = (bench: Bench) =>
   `https://www.google.com/maps/dir/?api=1&destination=${bench.lat},${bench.lng}&travelmode=walking`;
 
 /** The content of the bench's location card: its address and a "navigate there" button, in one row. */
-function BenchLocation({ bench }: { bench: Item }) {
+function BenchLocation({ bench }: { bench: Bench }) {
   const { address, isLoading } = useBenchAddress(bench);
 
   return (

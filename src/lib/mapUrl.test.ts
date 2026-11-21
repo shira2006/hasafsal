@@ -33,16 +33,16 @@ describe("searchWithMapView", () => {
   });
 
   it("keeps the other parameters and replaces an old view", () => {
-    expect(searchWithMapView("?mode=took&at=1,2,3", "32.08530,34.78180,17")).toBe("mode=took&at=32.08530,34.78180,17");
+    expect(searchWithMapView("?x=1&at=1,2,3", "32.08530,34.78180,17")).toBe("x=1&at=32.08530,34.78180,17");
   });
 
   it("without a view, keeps only the other parameters", () => {
-    expect(searchWithMapView("?mode=took", null)).toBe("mode=took");
+    expect(searchWithMapView("?x=1", null)).toBe("x=1");
     expect(searchWithMapView("?at=1,2,3", null)).toBe("");
   });
 
   it("reads the view back from a search string", () => {
-    expect(mapViewInSearch("?mode=took&at=32.08530,34.78180,17")).toBe("32.08530,34.78180,17");
+    expect(mapViewInSearch("?x=1&at=32.08530,34.78180,17")).toBe("32.08530,34.78180,17");
     expect(mapViewInSearch("")).toBeNull();
     expect(mapViewInSearch("?at=junk&x=1")).toBeNull(); // broken: ignored, never copied into other URLs
   });

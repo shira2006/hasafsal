@@ -4,12 +4,12 @@ import { DirectionProvider, MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { HashRouter } from "react-router";
+import { RouterProvider } from "react-router";
 import "./theme/mantineStyles";
 import "leaflet/dist/leaflet.css";
 import "./theme/global.css";
 import { MODAL_Z_INDEX, cssVariablesResolver, theme } from "./theme/theme";
-import App from "./App";
+import { router } from "./router";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import { queryClient } from "./lib/queryClient";
 
@@ -24,10 +24,7 @@ createRoot(document.getElementById("root")!).render(
           <QueryClientProvider client={queryClient}>
             <ErrorBoundary>
               <Notifications />
-              {/* Hash routing (#/about): the site is on GitHub Pages, which only serves files. See lib/routes.ts */}
-              <HashRouter>
-                <App />
-              </HashRouter>
+              <RouterProvider router={router} />
             </ErrorBoundary>
           </QueryClientProvider>
         </ModalsProvider>

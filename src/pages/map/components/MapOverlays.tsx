@@ -1,76 +1,38 @@
-import L from "leaflet";
-import { useEffect, useRef } from "react";
-import { Button, ActionIcon, Paper, Stack, Text } from "@mantine/core";
+import { ActionIcon, Paper, Stack } from "@mantine/core";
 import { useMap } from "react-leaflet";
-import { useMatch } from "react-router";
 import BenchLoader from "../../../components/common/BenchLoader";
 import { HeartIcon, LocateIcon, PlusIcon } from "../../../components/common/icons";
-import { useMinimumVisibleTime } from "../../../hooks/common/useMinimumVisibleTime";
+import { usePanel } from "../../../hooks/routing/usePanel";
 import { usePanelNavigation } from "../../../hooks/routing/usePanelNavigation";
-import { centerOnPoint, fitToPoints } from "../../../lib/mapCommands";
+import { centerOnPoint } from "../../../lib/mapCommands";
 import { MESSAGES } from "../../../lib/messages";
-import { ROUTES } from "../../../lib/routes";
 import { toast } from "../../../lib/toast";
-import { useNewBenchStore } from "../../../stores/newBenchStore";
 import { useUserPosition } from "../../../stores/userLocationStore";
-import { useNearestBench } from "../hooks/useNearestBench";
+import { useGoToNearestBench } from "../hooks/useGoToNearestBench";
 import classes from "./MapOverlays.module.css";
-
-/** Once shown, the loading pill stays until its drawing animation has finished. */
-const PILL_MIN_VISIBLE_MS = 2000;
+import OverlayLayer from "./OverlayLayer";
 
 interface Props {
   /** A new area of benches is slowly loading (the pill) */
   isLoadingBenches: boolean;
-  /** The map already shows where the user wants it: the startup "zoom out to the nearest bench" is skipped */
-  mapHasItsPlace: boolean;
 }
 
 /**
- * Everything drawn OVER the map: the "loading benches" pill, the bar for placing the new pin, and the floating buttons
- * (add a bench, the nearest bench, my location).
- * One wrapper stops taps on all of them from also reaching the map under them (dragging it, or placing the new pin);
- * `display: contents` means it adds no box, so the children position themselves against the map.
+ * The always-there things drawn OVER the map: the "loading benches" pill and the floating buttons (add a bench, the
+ * nearest bench, my location). (The bar for placing the new pin belongs to the pin: see MapMarkers.)
  */
-export default function MapOverlays({ isLoadingBenches, mapHasItsPlace }: Props) {
+export default function MapOverlays({ isLoadingBenches }: Props) {
   const map = useMap();
   const nav = usePanelNavigation();
-  const isAddOpen = useMatch(ROUTES.add) !== null;
+  const isAddOpen = usePanel().kind === "add";
   const userPosition = useUserPosition();
-  const isPlacing = useNewBenchStore((state) => state.isPlacing);
-  const setPlacing = useNewBenchStore((state) => state.setPlacing);
-
-  const { goToNearestBench } = useNearestBench({
-    userPosition,
-    skipStartupFit: mapHasItsPlace,
-    onShowBench: (bench) => nav.openBench(bench.id),
-    fitToPoints: (points) => fitToPoints(map, points),
-  });
-
-  // The pill keeps itself on screen long enough for the bench drawing to finish
-  const isPillVisible = useMinimumVisibleTime(isLoadingBenches, PILL_MIN_VISIBLE_MS);
-
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!wrapperRef.current) return;
-    L.DomEvent.disableClickPropagation(wrapperRef.current);
-    L.DomEvent.disableScrollPropagation(wrapperRef.current);
-  }, []);
+  const goToNearestBench = useGoToNearestBench();
 
   return (
-    <div ref={wrapperRef} style={{ display: "contents" }}>
-      {isPillVisible && (
+    <OverlayLayer>
+      {isLoadingBenches && (
         <Paper withBorder className={classes.loadingPill}>
           <BenchLoader size={26} once label="טוענים ספסלים..." showLabel />
-        </Paper>
-      )}
-
-      {isPlacing && (
-        <Paper withBorder className={classes.placingBar} role="status">
-          <Text fz="sm">גוררים את הלב, או מקישים על המפה, למקום המדויק</Text>
-          <Button size="sm" onClick={() => setPlacing(false)}>
-            אישור מיקום
-          </Button>
         </Paper>
       )}
 
@@ -102,6 +64,6 @@ export default function MapOverlays({ isLoadingBenches, mapHasItsPlace }: Props)
           <LocateIcon />
         </ActionIcon>
       </Stack>
-    </div>
+    </OverlayLayer>
   );
 }

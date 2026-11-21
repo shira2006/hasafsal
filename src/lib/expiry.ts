@@ -15,3 +15,8 @@ export function formatExpiry(expiresAt: string, now: Date = new Date()): string 
   if (days === 1) return `מחר ב-${time}`;
   return `ב${expiry.toLocaleDateString("he-IL", { weekday: "long" })} ב-${time}`;
 }
+
+/** Has the bench already left the map? (A bench without an expiry time never expires.) */
+export function isExpired(bench: { expires_at: string | null }, now: number = Date.now()): boolean {
+  return bench.expires_at ? Date.parse(bench.expires_at) <= now : false;
+}

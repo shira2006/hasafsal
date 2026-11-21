@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { reverseGeocode } from "../../lib/geocode";
+import { reverseGeocode } from "../../api/geocode";
 import type { LatLng } from "../../types";
 
 /** About 1 meter: positions closer than this share one cached address. */

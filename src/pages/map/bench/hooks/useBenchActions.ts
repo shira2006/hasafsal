@@ -1,50 +1,28 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { friendlyError } from "../../../../lib/errors";
-import { removeItem } from "../../../../lib/items";
+import { openLeftoverDialog } from "../../../../components/dialogs/dialogs";
+import { useRemoveBench } from "../../../../hooks/api/benchMutations";
+import { usePanelNavigation } from "../../../../hooks/routing/usePanelNavigation";
 import { MESSAGES } from "../../../../lib/messages";
-import { markOwnDeletion, unmarkOwnDeletion } from "../../../../lib/ownDeletions";
-import { toast } from "../../../../lib/toast";
-import { removeBenchFromCache } from "../../../../hooks/api/benchCache";
-import type { Item, UpdateMode } from "../../../../types";
-
-interface Options {
-  /** Open the update sheet for this bench. */
-  onStartUpdate: (bench: Item, mode: UpdateMode) => void;
-  /** Ask "is anything left on the bench?" and call `onAnswer` with the answer (the page supplies the dialog). */
-  askWhatIsLeft: (onAnswer: (somethingIsLeft: boolean) => void) => void;
-}
+import type { Bench } from "../../../../types";
 
 /**
  * The three actions in the bench sheet:
  * - "לקחתי" (took): ask "is anything left on the bench?". No = remove the bench; yes = update sheet.
  * - "הוספתי לספסל" (added): open the update sheet right away; the bench stays.
  * - "זה לא כאן" (missing): remove the bench for everyone.
- * Removing a bench takes it out of the cache; the open panel notices the bench is gone and leaves by itself.
- * (Saving an update is useBenchUpdate.)
+ * Removing a bench takes it out of the cache; the bench route notices and closes the panel by itself.
+ * (Saving an update is useUpdateBench.)
  */
-export function useBenchActions({ onStartUpdate, askWhatIsLeft }: Options) {
-  const queryClient = useQueryClient();
+export function useBenchActions() {
+  const nav = usePanelNavigation();
+  const remove = useRemoveBench();
 
-  async function removeBench(bench: Item, successMessage: string, kind: "success" | "info") {
-    markOwnDeletion(bench.id);
-    try {
-      const wasRemoved = await removeItem(bench);
-      removeBenchFromCache(queryClient, bench.id);
-      if (wasRemoved) toast[kind](successMessage);
-      else toast.info(MESSAGES.benchGone); // someone else removed it first
-    } catch (error) {
-      unmarkOwnDeletion(bench.id);
-      toast.error(friendlyError(error, MESSAGES.removeBenchFailed));
-    }
-  }
-
-  const tookFromBench = (bench: Item) =>
-    askWhatIsLeft((somethingIsLeft) => {
-      if (somethingIsLeft) onStartUpdate(bench, "took");
-      else removeBench(bench, MESSAGES.benchTaken, "success");
+  const tookFromBench = (bench: Bench) =>
+    openLeftoverDialog((somethingIsLeft) => {
+      if (somethingIsLeft) nav.openUpdate(bench.id);
+      else remove.mutate({ bench, successMessage: MESSAGES.benchTaken, tone: "success" });
     });
-  const addedToBench = (bench: Item) => onStartUpdate(bench, "added");
-  const reportMissing = (bench: Item) => removeBench(bench, MESSAGES.benchMissingRemoved, "info");
+  const addedToBench = (bench: Bench) => nav.openUpdate(bench.id);
+  const reportMissing = (bench: Bench) => remove.mutate({ bench, successMessage: MESSAGES.benchMissingRemoved, tone: "info" });
 
   return { tookFromBench, addedToBench, reportMissing };
 }

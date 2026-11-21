@@ -2,7 +2,7 @@
 export type LatLng = [number, number];
 
 /** One bench post ("item" in the database): a photo and/or description at a location. */
-export interface Item {
+export interface Bench {
   id: string;
   lat: number;
   lng: number;
@@ -29,8 +29,6 @@ export interface Bounds {
 /** How the location in the add-bench flow was chosen. */
 export type LocationSource = "current" | "map" | "search";
 
-/** What happened before updating a bench: the user took something, or added something. */
-export type UpdateMode = "took" | "added";
 
 /** Photo + description the user entered in the add or update sheet. */
 export interface BenchDraft {
@@ -42,7 +40,7 @@ export interface BenchDraft {
 export type BenchUpdateDraft = BenchDraft & { keepExistingPhoto: boolean };
 
 /** A button action in the bench sheet (took / added / missing). */
-export type BenchAction = (bench: Item) => void | Promise<void>;
+export type BenchAction = (bench: Bench) => void | Promise<void>;
 
 /** Where the map is looking: its center and zoom level. */
 export interface MapLook {

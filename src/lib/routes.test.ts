@@ -1,6 +1,6 @@
 import { createMemoryRouter, matchRoutes } from "react-router";
 import { describe, expect, it } from "vitest";
-import { OPEN_BENCH_PATTERN, ROUTES, ROUTE_PATTERNS, isBenchId, parseUpdateMode } from "./routes";
+import { PANEL_PATTERNS, ROUTES, ROUTE_PATTERNS, isBenchId } from "./routes";
 
 const ID = "123e4567-e89b-12d3-a456-426614174000";
 
@@ -9,8 +9,7 @@ describe("ROUTES and ROUTE_PATTERNS", () => {
     {
       path: "/",
       children: [
-        { path: ROUTE_PATTERNS.bench },
-        { path: ROUTE_PATTERNS.update },
+        { path: ROUTE_PATTERNS.bench, children: [{ index: true }, { path: ROUTE_PATTERNS.update }] },
         { path: ROUTE_PATTERNS.add },
       ],
     },
@@ -23,12 +22,13 @@ describe("ROUTES and ROUTE_PATTERNS", () => {
     }
   });
 
-  it("the open-bench pattern covers the bench panel and the update sheet, not the others", () => {
-    const matches = (url: string) => matchRoutes([{ path: OPEN_BENCH_PATTERN }], url) !== null;
-    expect(matches(ROUTES.bench(ID))).toBe(true);
-    expect(matches(ROUTES.update(ID))).toBe(true);
-    expect(matches(ROUTES.add)).toBe(false);
-    expect(matches(ROUTES.map)).toBe(false);
+  it("each full panel pattern matches only its own URL", () => {
+    const matches = (pattern: string, url: string) => matchRoutes([{ path: pattern }], url) !== null;
+    expect(matches(PANEL_PATTERNS.bench, ROUTES.bench(ID))).toBe(true);
+    expect(matches(PANEL_PATTERNS.bench, ROUTES.update(ID))).toBe(false);
+    expect(matches(PANEL_PATTERNS.update, ROUTES.update(ID))).toBe(true);
+    expect(matches(PANEL_PATTERNS.add, ROUTES.add)).toBe(true);
+    expect(matches(PANEL_PATTERNS.add, ROUTES.map)).toBe(false);
   });
 
   it("builds a router without complaints (the patterns are valid)", () => {
@@ -45,11 +45,3 @@ describe("isBenchId", () => {
   });
 });
 
-describe("parseUpdateMode", () => {
-  it("only 'took' means took; anything else is the safe default 'added'", () => {
-    expect(parseUpdateMode("took")).toBe("took");
-    expect(parseUpdateMode("added")).toBe("added");
-    expect(parseUpdateMode(null)).toBe("added");
-    expect(parseUpdateMode("nonsense")).toBe("added");
-  });
-});

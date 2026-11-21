@@ -37,8 +37,8 @@ describe("usePanelNavigation", () => {
     act(() => result.current.nav.openBench(ID));
     expect(result.current.url).toBe(`/b/${ID}?at=${AT}`);
 
-    act(() => result.current.nav.openUpdate(ID, "took"));
-    expect(result.current.url).toBe(`/b/${ID}/update?mode=took&at=${AT}`);
+    act(() => result.current.nav.openUpdate(ID));
+    expect(result.current.url).toBe(`/b/${ID}/update?at=${AT}`);
 
     act(() => result.current.nav.openAdd());
     expect(result.current.url).toBe(`/add?at=${AT}`);
@@ -55,12 +55,12 @@ describe("usePanelNavigation", () => {
     expect(result.current.url).toBe("/"); // one Back is enough: the first bench was replaced
   });
 
-  it("opens the update sheet with its mode, and Cancel goes back to the bench", () => {
+  it("opens the update sheet, and Cancel goes back to the bench", () => {
     const { result } = setup(["/"]);
 
     act(() => result.current.nav.openBench(ID));
-    act(() => result.current.nav.openUpdate(ID, "took"));
-    expect(result.current.url).toBe(`/b/${ID}/update?mode=took`);
+    act(() => result.current.nav.openUpdate(ID));
+    expect(result.current.url).toBe(`/b/${ID}/update`);
 
     act(() => result.current.nav.openBench(ID));
     expect(result.current.url).toBe(`/b/${ID}`);

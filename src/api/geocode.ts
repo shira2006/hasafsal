@@ -1,5 +1,5 @@
 import type { Bounds } from "../types";
-import { distanceMeters } from "./geo";
+import { distanceMeters } from "../lib/geo";
 
 /**
  * OpenStreetMap's public Nominatim (free). Usage policy: https://operations.osmfoundation.org/policies/nominatim/

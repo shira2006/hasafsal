@@ -5,7 +5,7 @@ import { useAsyncAction } from "../../hooks/common/useAsyncAction";
 import { formatExpiry } from "../../lib/expiry";
 import { benchLink, buildBenchShareText, shareWithToasts } from "../../lib/share";
 import { palette } from "../../theme/theme";
-import type { Item } from "../../types";
+import type { Bench } from "../../types";
 import { ShareIcon } from "../common/icons";
 import classes from "./dialogs.module.css";
 
@@ -70,7 +70,7 @@ function openActionDialog({ title, ...content }: ActionDialogOptions) {
  * a bench only helps if the right people hear about it before the street is cleared. `thankYou` is the title.
  * If the share sheet is closed without sharing, the dialog stays, so the user can try again.
  */
-export function openShareDialog(bench: Item, thankYou: string) {
+export function openShareDialog(bench: Bench, thankYou: string) {
   openActionDialog({
     title: thankYou,
     description: (

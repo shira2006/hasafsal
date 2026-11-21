@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useDocumentVisibility } from "@mantine/hooks";
 import { useQueryClient } from "@tanstack/react-query";
-import { subscribeItems } from "../../lib/items";
+import { subscribeBenches } from "../../api/benches";
 import { addBenchToCache, removeBenchFromCache } from "./benchCache";
 
 /**
@@ -15,7 +15,7 @@ export function useBenchesRealtime() {
 
   useEffect(() => {
     if (visibility !== "visible") return;
-    return subscribeItems(
+    return subscribeBenches(
       (bench) => addBenchToCache(queryClient, bench),
       (benchId) => removeBenchFromCache(queryClient, benchId)
     );

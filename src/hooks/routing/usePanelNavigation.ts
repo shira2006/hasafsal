@@ -1,9 +1,10 @@
-import { useCallback } from "react";
-import { type To, useLocation, useMatch, useNavigate } from "react-router";
+import { useCallback, useMemo } from "react";
+import { type To, useLocation, useNavigate } from "react-router";
 import { useLatestRef } from "../common/useLatestRef";
-import { mapViewInSearch, searchWithMapView } from "../../lib/mapUrl";
-import { OPEN_BENCH_PATTERN, ROUTES, UPDATE_MODE_PARAM } from "../../lib/routes";
-import type { UpdateMode } from "../../types";
+import { searchWithMapView } from "../../lib/mapUrl";
+import { ROUTES } from "../../lib/routes";
+import { usePanel } from "./usePanel";
+import { useUrlMapView } from "./useUrlMapView";
 
 /** Remembered in the history entry: the panel was opened from the map inside the app, so "Back" closes it. */
 interface PanelState {
@@ -23,37 +24,32 @@ export function usePanelNavigation() {
   const navigate = useNavigate();
   const location = useLocation();
   const locationRef = useLatestRef(location); // read when something is tapped; the map moving must not change these callbacks
-  const isBenchOpen = useMatch(OPEN_BENCH_PATTERN) !== null;
-  const isAddOpen = useMatch(ROUTES.add) !== null;
-  const isOnPanel = isBenchOpen || isAddOpen;
-  const isOnPanelRef = useLatestRef(isOnPanel);
+  const viewRef = useLatestRef(useUrlMapView().text);
+  const isOnPanelRef = useLatestRef(usePanel().kind !== "none");
 
   const go = useCallback(
-    (pathname: string, extra?: Record<string, string>) => {
+    (pathname: string) => {
       const current = locationRef.current;
-      const search = searchWithMapView(new URLSearchParams(extra).toString(), mapViewInSearch(current.search));
+      const search = searchWithMapView("", viewRef.current);
       const to: To = { pathname, search };
       if (isOnPanelRef.current) navigate(to, { replace: true, state: current.state }); // keeps "opened from the map"
       else navigate(to, { state: { fromMap: true } satisfies PanelState });
     },
-    [navigate, locationRef, isOnPanelRef]
+    [navigate, locationRef, viewRef, isOnPanelRef]
   );
 
   const openBench = useCallback((benchId: string) => go(ROUTES.bench(benchId)), [go]);
-  const openUpdate = useCallback(
-    (benchId: string, mode: UpdateMode) => go(ROUTES.update(benchId), { [UPDATE_MODE_PARAM]: mode }),
-    [go]
-  );
+  const openUpdate = useCallback((benchId: string) => go(ROUTES.update(benchId)), [go]);
   const openAdd = useCallback(() => go(ROUTES.add), [go]);
 
   const closePanel = useCallback(() => {
-    const current = locationRef.current;
-    if ((current.state as PanelState | null)?.fromMap) {
+    if ((locationRef.current.state as PanelState | null)?.fromMap) {
       navigate(-1);
       return;
     }
-    navigate({ pathname: ROUTES.map, search: searchWithMapView("", mapViewInSearch(current.search)) }, { replace: true });
-  }, [navigate, locationRef]);
+    navigate({ pathname: ROUTES.map, search: searchWithMapView("", viewRef.current) }, { replace: true });
+  }, [navigate, locationRef, viewRef]);
 
-  return { openBench, openUpdate, openAdd, closePanel };
+  // One stable object: it is safe to list it in an effect's dependencies
+  return useMemo(() => ({ openBench, openUpdate, openAdd, closePanel }), [openBench, openUpdate, openAdd, closePanel]);
 }

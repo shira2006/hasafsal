@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useUserLocationStore, useUserPosition, useWatchUserLocation } from "./userLocationStore";
+import { useUserAnchor, useUserLocationStore, useUserPosition, useWatchUserLocation } from "./userLocationStore";
 
 vi.mock("../lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
@@ -29,7 +29,7 @@ function installFakeGps() {
 }
 
 describe("userLocationStore", () => {
-  beforeEach(() => useUserLocationStore.setState({ position: null, accuracyMeters: null }));
+  beforeEach(() => useUserLocationStore.setState({ position: null, anchor: null, accuracyMeters: null }));
   afterEach(() => Reflect.deleteProperty(navigator, "geolocation"));
 
   it("has no position until the GPS reports one", () => {
@@ -61,6 +61,29 @@ describe("userLocationStore", () => {
 
     unmount();
     expect(gps.clearWatch).toHaveBeenCalledWith(7);
-    expect(useUserLocationStore.getState()).toEqual({ position: [32.0853, 34.7818], accuracyMeters: 12 });
+    expect(useUserLocationStore.getState()).toEqual({ position: [32.0853, 34.7818], anchor: [32.0853, 34.7818], accuracyMeters: 12 });
+  });
+});
+
+describe("the steady anchor", () => {
+  beforeEach(() => useUserLocationStore.setState({ position: null, anchor: null, accuracyMeters: null }));
+  afterEach(() => Reflect.deleteProperty(navigator, "geolocation"));
+
+  it("ignores GPS jitter, and follows the user once they really moved", () => {
+    const gps = installFakeGps();
+    const { result } = renderHook(() => {
+      useWatchUserLocation();
+      return { position: useUserPosition(), anchor: useUserAnchor() };
+    });
+
+    act(() => gps.fix(32.0853, 34.7818));
+    expect(result.current.anchor).toEqual([32.0853, 34.7818]);
+
+    act(() => gps.fix(32.08532, 34.78182)); // about 3 meters: standing still
+    expect(result.current.position).toEqual([32.08532, 34.78182]); // the dot is exact...
+    expect(result.current.anchor).toEqual([32.0853, 34.7818]); // ...the anchor stays put
+
+    act(() => gps.fix(32.0863, 34.7818)); // about 110 meters: really moved
+    expect(result.current.anchor).toEqual([32.0863, 34.7818]);
   });
 });

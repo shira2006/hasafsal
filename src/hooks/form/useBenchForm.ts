@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { BenchUpdateDraft } from "../../types";
-import { useAsyncAction } from "../common/useAsyncAction";
 import { usePhotoDraft } from "./usePhotoDraft";
 
 interface Options {
@@ -11,25 +10,21 @@ interface Options {
 }
 
 /**
- * The form shared by the add and update sheets: a photo, a description, and a submit that tracks "is saving".
- * A photo OR a description is required.
+ * The form shared by the add and update sheets: a photo and a description. A photo OR a description is required.
+ * Submitting is not here: the sheet that uses it hands `draft` to a mutation, which knows when it is saving.
  */
 export function useBenchForm({ initialDescription = "", existingPhotoUrl = null }: Options = {}) {
   const photoDraft = usePhotoDraft(existingPhotoUrl);
   const [description, setDescription] = useState(initialDescription);
 
-  /** Collect the entered values and hand them to `onSubmit`. */
-  const { run: submit, isRunning: isSubmitting } = useAsyncAction((onSubmit: (values: BenchUpdateDraft) => Promise<void>) =>
-    onSubmit({
-      photo: photoDraft.newPhoto,
-      keepExistingPhoto: photoDraft.keepExistingPhoto,
-      description: description.trim(),
-    })
-  );
+  const draft: BenchUpdateDraft = {
+    photo: photoDraft.newPhoto,
+    keepExistingPhoto: photoDraft.keepExistingPhoto,
+    description: description.trim(),
+  };
+  const hasContent = photoDraft.hasPhoto || draft.description.length > 0;
 
-  const hasContent = photoDraft.hasPhoto || description.trim().length > 0;
-
-  return { photoDraft, description, setDescription, canSubmit: hasContent && !isSubmitting, isSubmitting, submit };
+  return { photoDraft, description, setDescription, draft, hasContent };
 }
 
 export type BenchForm = ReturnType<typeof useBenchForm>;

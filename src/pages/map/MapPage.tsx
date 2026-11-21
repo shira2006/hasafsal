@@ -1,5 +1,5 @@
 import { useOutlet } from "react-router";
-import { useNewBenchStore } from "../../stores/newBenchStore";
+import { useIsPlacing } from "./add/hooks/useNewBenchPick";
 import MapView from "./components/MapView";
 import classes from "./MapPage.module.css";
 
@@ -12,7 +12,7 @@ import classes from "./MapPage.module.css";
 export default function MapPage() {
   // react-router gives us the open panel, or null at "/": that is all "is a panel open?" needs
   const panel = useOutlet();
-  const isPlacing = useNewBenchStore((state) => state.isPlacing);
+  const isPlacing = useIsPlacing();
 
   return (
     <div className={classes.stage} data-has-sheet={panel !== null || undefined} data-placing={isPlacing || undefined}>

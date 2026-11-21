@@ -1,4 +1,5 @@
 import type { MapLook } from "../types";
+import { mergeSearch } from "./searchParams";
 
 /**
  * The map's view lives in the URL, like on Zillow or Google Maps, so copying the address bar shares exactly what you see:
@@ -20,7 +21,7 @@ export function formatMapView({ center, zoom }: MapLook): string {
 }
 
 /** The view written in a URL, or null if it is missing or not a real place (garbage in the URL is ignored). */
-export function parseMapView(value: string | null): MapLook | null {
+export function parseMapView(value: string | null | undefined): MapLook | null {
   if (!value) return null;
   const parts = value.split(",");
   if (parts.length !== 3) return null;
@@ -31,16 +32,12 @@ export function parseMapView(value: string | null): MapLook | null {
 }
 
 /**
- * A search string (like "?mode=took") with the map view set, written with plain commas so the URL stays readable
+ * A search string (like "?x=1") with the map view set, written with plain commas so the URL stays readable
  * (URLSearchParams would write them as %2C). The view must come from formatMapView or from a URL that has it.
  * The result has no leading "?" (react-router adds it).
  */
 export function searchWithMapView(search: string, view: string | null): string {
-  const others = new URLSearchParams(search);
-  others.delete(MAP_VIEW_PARAM);
-  const parts = others.toString() ? [others.toString()] : [];
-  if (view) parts.push(`${MAP_VIEW_PARAM}=${view}`);
-  return parts.join("&");
+  return mergeSearch(search, { [MAP_VIEW_PARAM]: view });
 }
 
 /** The map view written in a search string, as text, or null if there is none or it is not a real place. */

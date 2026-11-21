@@ -11,7 +11,7 @@ export function useMapResize() {
 
   useEffect(() => {
     const observer = new ResizeObserver(() => {
-      markAppMove();
+      markAppMove(map);
       map.invalidateSize();
     });
     observer.observe(map.getContainer());
