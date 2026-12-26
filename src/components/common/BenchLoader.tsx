@@ -2,9 +2,9 @@ import type { CSSProperties } from "react";
 import benchDrawing from "../../assets/bench-loader-paths.json";
 import classes from "./BenchLoader.module.css";
 
-// The logo bench, line by line (the same order you would draw a bench with a pencil: backrest, seat, legs, supports).
+// The bench, line by line: backrest, posts, seat, legs. Then the cat shows up on it.
 // The path data is shared with the first-paint loader in index.html (see bootLoaderPlugin in vite.config.ts).
-const { viewBox, strokes: BENCH_STROKES, heart: HEART_PATH } = benchDrawing;
+const { viewBox, strokes: BENCH_STROKES, cat: CAT_PATH } = benchDrawing;
 const VIEWBOX_WIDTH = viewBox.width;
 const VIEWBOX_HEIGHT = viewBox.height;
 
@@ -37,7 +37,7 @@ export default function BenchLoader({ size = 40, label = "טוענים", showLab
         {BENCH_STROKES.map((path, index) => (
           <path key={index} className={classes.stroke} d={path} pathLength={1} style={{ "--stroke-index": index } as CSSProperties} />
         ))}
-        <path className={classes.heart} d={HEART_PATH} />
+        <path className={classes.cat} d={CAT_PATH} />
       </svg>
       {showLabel && <span className={classes.label}>{label}</span>}
     </span>

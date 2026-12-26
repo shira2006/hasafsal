@@ -1,19 +1,20 @@
-import type L from "leaflet";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect } from "react";
-import { useMap } from "react-leaflet";
 import { useLocation, useNavigate } from "react-router";
 import { useLatestRef } from "../../../hooks/common/useLatestRef";
 import { useUrlMapView } from "../../../hooks/routing/useUrlMapView";
-import { markAppMove } from "../../../lib/mapCommands";
+import { markAppMove, toLngLat } from "../../../lib/mapCommands";
 import { formatMapView, searchWithMapView } from "../../../lib/mapUrl";
+import { useMap } from "../../../stores/mapStore";
 
-const viewOf = (map: L.Map) => formatMapView({ center: [map.getCenter().lat, map.getCenter().lng], zoom: map.getZoom() });
+export const viewOf = (map: MapLibreMap) => formatMapView({ center: [map.getCenter().lat, map.getCenter().lng], zoom: map.getZoom() });
 
 /**
- * Keeps the map and the address bar the same place, both ways (see lib/mapUrl.ts). Use it inside <MapContainer>.
+ * Keeps the map and the address bar the same place, both ways (see lib/mapUrl.ts). Use it under MapView.
  * - the map moved: write its view into the URL (replacing the history entry, so panning does not fill the history)
  * - the URL changed (a pasted link, Back, Forward): move the map there
  * Both directions compare the text of the view, so one never triggers the other again.
+ * While the board is open the URL has no view and the map, waiting behind it, writes nothing.
  */
 export function useMapUrlSync() {
   const map = useMap();
@@ -25,25 +26,22 @@ export function useMapUrlSync() {
 
   function writeMapView() {
     const view = viewOf(map);
-    if (view === urlViewRef.current) return;
+    if (!urlViewRef.current || view === urlViewRef.current) return;
     const { pathname, search, state } = locationRef.current;
-    // replace: panning does not fill the history. The state is kept: it is what the panel remembers ("opened from the map")
+    // The state is kept: it is what the panel remembers ("opened from inside the app")
     navigate({ pathname, search: searchWithMapView(search, view) }, { replace: true, state });
   }
 
-  // One listener for the life of the map. (react-leaflet's `useMapEvents` removes and re-adds its listeners on every
-  // render, and a move made by another hook in that same moment, like opening a panel, would be missed.)
   const writeMapViewRef = useLatestRef(writeMapView);
   useEffect(() => {
-    // Written a moment later, not inside the event: a move can end in the middle of React's own update (a panel opens
-    // and moves the map), when the location we read is still the old one and we would write it back
+    // Written a moment later, not inside the event: a move can end in the middle of React's own update, when the
+    // location we read is still the old one and we would write it back
     let timer: ReturnType<typeof setTimeout> | undefined;
     const onMoveEnd = () => {
       clearTimeout(timer);
       timer = setTimeout(() => writeMapViewRef.current(), 0);
     };
     map.on("moveend", onMoveEnd);
-    writeMapViewRef.current(); // a map that was just built shows its place in the URL right away
     return () => {
       clearTimeout(timer);
       map.off("moveend", onMoveEnd);
@@ -53,6 +51,6 @@ export function useMapUrlSync() {
   useEffect(() => {
     if (!urlLook || formatMapView(urlLook) === viewOf(map)) return;
     markAppMove(map);
-    map.setView(urlLook.center, urlLook.zoom);
+    map.jumpTo({ center: toLngLat(urlLook.center), zoom: urlLook.zoom });
   }, [map, urlLook]);
 }

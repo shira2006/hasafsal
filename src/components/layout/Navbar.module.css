@@ -1,52 +1,32 @@
 .navbar {
-  flex-shrink: 0;
+  position: relative;
   z-index: 800;
-  gap: 12px;
-  min-height: var(--nav-height);
-  padding: 6px 14px;
-  padding-top: calc(6px + var(--safe-top));
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--nav-height) + var(--safe-top));
+  padding: var(--safe-top) 14px 0;
   background: var(--mantine-color-cream-6);
-  border-bottom: 1px solid color-mix(in srgb, var(--mantine-color-ink-6) 25%, transparent);
 }
-
+@media (min-width: $desktop) {
+  .navbar {
+    padding-inline: 34px;
+  }
+}
 .logoLink {
   display: block;
-  height: calc(var(--nav-height) - 12px);
+  height: 44px;
 }
-.logo {
-  display: block;
-  height: 100%;
-  width: auto;
-}
-
-/* Tabs never wrap to two lines */
-.tab {
-  height: auto;
-  padding: 6px 14px;
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 16px;
-  white-space: nowrap;
+  font-weight: 600;
+  color: var(--mantine-color-ink-6);
+  text-decoration: none;
 }
-.tab[data-variant="outline"]:hover {
-  background: color-mix(in srgb, var(--mantine-color-ink-6) 7%, transparent);
-}
-
-/* Phones: the labels are long, so shrink the size and spacing a little */
-@media (max-width: 400px) {
-  .navbar {
-    gap: 8px;
-    padding-inline: 10px;
-  }
-  .tab {
-    padding: 6px 9px;
-    font-size: 14.5px;
-  }
-}
-@media (max-width: 340px) {
-  .logoLink {
-    height: calc((var(--nav-height) - 12px) * 0.78);
-  }
-  .tab {
-    padding: 5px 6px;
-    font-size: 13px;
-  }
+.link:hover {
+  text-decoration: underline;
 }

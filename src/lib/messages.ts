@@ -4,29 +4,30 @@
  */
 export const MESSAGES = {
   // Location
-  noLocationAccess: "אין גישה למיקום. אשרו מיקום בדפדפן",
   lookingForLocation: "מחפשים מיקום...",
+  noLocationChosen: "איפה זה? הקלידו כתובת, או בחרו על המפה",
   currentLocationLabel: "המיקום הנוכחי",
   mapLocationLabel: "מיקום שנבחר במפה",
+  addressNotFound: "לא מצאנו את הכתובת. אפשר לנסח אחרת",
   addressSearchFailed: "החיפוש לא הצליח. נסו שוב",
 
   // Loading and finding benches
-  loadBenchesFailed: "לא הצלחנו לטעון את הספסלים",
-  noBenchesYet: "עוד לא פורסמו ספסלים באזור. אפשר להיות הראשונים!",
-  findNearestFailed: "לא הצלחנו למצוא את הספסל הקרוב",
-  nearestBenchAt: (distance: string) => `הספסל הקרוב ביותר נמצא במרחק ${distance}`,
-  sharedBenchGone: "הספסל הזה כבר לא כאן, כנראה שמישהו כבר לקח אותו",
-  openSharedBenchFailed: "לא הצלחנו לפתוח את הספסל",
+  noBenchesYet: "כרגע אין אף מודעה, בשום מקום. אפשר להיות הראשונים!",
+  findNearestFailed: "לא הצלחנו למצוא את המודעה הקרובה",
+  nearestBenchAt: (distance: string) => `המודעה הקרובה ביותר נמצאת במרחק ${distance}`,
+  sharedBenchGone: "המודעה הזו כבר ירדה, כנראה שמישהו לקח",
+  openSharedBenchFailed: "לא הצלחנו לפתוח את המודעה",
 
   // Bench actions
-  benchGone: "ממש מצטערים, כנראה שזה נפל לנו בין הכסאות",
-  benchMissingRemoved: "ממש מצטערים שלא מצאתם. הסרנו אותו מהמפה",
-  benchTaken: "תתחדש/י!",
+  benchGone: "הקדימו אתכם: מישהו אחר כבר לקח",
+  benchMissingRemoved: "מצטערים שלא מצאתם. הורדנו את המודעה",
+  benchTaken: "איזה כיף, תתחדשו!",
+  onWayFailed: "לא הצלחנו לרשום שאתם בדרך. נסו שוב",
   removeBenchFailed: "לא הצלחנו להסיר את הפריט. נסו שוב",
-  reportRecorded: "תודה, הדיווח נרשם. נסיר את הספסל כשעוד מישהו ידווח שהוא לא שם",
-  updateThanks: "תודה! הספסל עודכן",
-  updateFailed: "לא הצלחנו לעדכן את הספסל. נסו שוב",
-  publishThanks: "מלכ/ה כבר נדאג למצוא לפריט בית חדש",
+  reportRecorded: "תודה, הדיווח נרשם. נוריד את המודעה אם עוד מישהו ידווח",
+  updateThanks: "תודה, המודעה עודכנה",
+  updateFailed: "לא הצלחנו לעדכן את המודעה. נסו שוב",
+  publishThanks: "המודעה על הלוח!",
   publishFailed: "לא הצלחנו לפרסם את הפריט. נסו שוב",
   photoLoadFailed: "לא הצלחנו לטעון את התמונה. נסו תמונה אחרת",
 

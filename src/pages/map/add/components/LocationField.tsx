@@ -37,7 +37,7 @@ interface Draft {
 
 /**
  * One field that shows the chosen location, and where the user can type an address (Enter = search).
- * Inside it: "current location" and "choose on the map" icons; the active one is pink.
+ * Inside it: "current location" and "choose on the map" icons; the active one is green.
  */
 export default function LocationField({
   locationLabel,
@@ -76,7 +76,7 @@ export default function LocationField({
       {(isResolvingAddress || isSearching) && <BenchLoader size={20} label="מחפשים כתובת" />}
       <ActionIcon
         variant="subtle"
-        color={isCurrentLocation ? "pink" : "ink"}
+        color={isCurrentLocation ? "leaf" : "ink"}
         size={36}
         className={classes.iconButton}
         data-active={isCurrentLocation || undefined}
@@ -89,7 +89,7 @@ export default function LocationField({
       </ActionIcon>
       <ActionIcon
         variant="subtle"
-        color={isChosenOnMap ? "pink" : "ink"}
+        color={isChosenOnMap ? "leaf" : "ink"}
         size={36}
         className={classes.iconButton}
         data-active={isChosenOnMap || undefined}

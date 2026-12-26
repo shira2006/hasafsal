@@ -3,6 +3,7 @@ import { Button, Container, Group, Paper, Text, Textarea, Title } from "@mantine
 import { useSendSuggestion } from "../../hooks/api/useSendSuggestion";
 import { MESSAGES } from "../../lib/messages";
 import { shareWithToasts } from "../../lib/share";
+import Cat from "../../components/common/Cat";
 import SubmitButton from "../../components/common/SubmitButton";
 import { ShareIcon } from "../../components/common/icons";
 import classes from "./AboutPage.module.css";
@@ -24,7 +25,7 @@ function SuggestionForm() {
   }
 
   return (
-    <Paper component="form" withBorder radius="xl" className={classes.card} bg="butter" onSubmit={submit}>
+    <Paper component="form" className={classes.card} onSubmit={submit}>
       <Title order={2} className={classes.cardTitle}>יש לכם רעיון?</Title>
       <Text c="dimmed" fz="sm">ספרו לנו מה היה עוזר לכם, מה חסר, או מה לשפר. אנחנו קוראים הכול.</Text>
       <Textarea
@@ -50,7 +51,10 @@ export default function AboutPage() {
   return (
     <article className={classes.page}>
       <Container size={640} px={20} className={classes.inner}>
-        <Title order={1} className={classes.title}>עוד על הספסל</Title>
+        <header className={classes.header}>
+          <Title order={1} className={classes.title}>עוד על הספסל</Title>
+          <Cat size={120} />
+        </header>
 
         <Text className={classes.paragraph}>
           הכול התחיל מספסל אחד, ממש מתחת לבית שלי. אני תמיד מניחה עליו דברים והוא תמיד מחזיר בחזרה.
@@ -63,7 +67,7 @@ export default function AboutPage() {
           יש אצלכם משהו שעדיין שימושי? פרסמו אותו בספסל, ותנו למי שצריך למצוא אותו.
         </Text>
 
-        <Paper component="section" withBorder radius="xl" className={classes.card} bg="sky">
+        <Paper component="section" className={classes.card}>
           <Title order={2} className={classes.cardTitle}>ספרו לשכנים</Title>
           <Text>
             ככל שיותר אנשים מכירים את הספסל, יותר דברים טובים מוצאים בית. שלחו את הקישור לחברים, לקבוצה של הבניין או של
@@ -71,7 +75,7 @@ export default function AboutPage() {
           </Text>
           <Group>
             <Button
-              color="paper"
+              variant="default"
               leftSection={<ShareIcon />}
               onClick={() => shareWithToasts(`${location.origin}/`, MESSAGES.shareTextSite)}
             >
@@ -81,8 +85,6 @@ export default function AboutPage() {
         </Paper>
 
         <SuggestionForm />
-
-        <Text className={classes.credit}>הלוגו כתוב באותיות "דנה יד", עיצוב: אאא בית לטיפוגרפיה עברית.</Text>
       </Container>
     </article>
   );

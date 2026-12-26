@@ -17,7 +17,7 @@ interface PanelState {
  *
  * History rules, so the Back button feels right:
  * - opening a panel from the plain map adds a history entry: Back closes the panel
- * - switching from one panel to another replaces the entry (tapping hearts one after another does not pile up history)
+ * - switching from one panel to another replaces the entry (tapping pins one after another does not pile up history)
  * - closing goes Back if the panel was opened from the map inside the app, otherwise (a link) to the map
  */
 export function usePanelNavigation() {

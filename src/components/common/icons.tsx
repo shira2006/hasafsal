@@ -15,18 +15,6 @@ const lineProps = {
   "aria-hidden": true,
 } as const;
 
-/** The heart used for pins and the "nearest bench" button. Same path as the map pins. */
-export const HEART_PATH =
-  "M16 28.5C6 20.5 2 14.5 2 9.2 2 4.8 5.4 2 9.4 2c3 0 5.5 1.7 6.6 4.5C17.1 3.7 19.6 2 22.6 2 26.6 2 30 4.8 30 9.2c0 5.3-4 11.3-14 19.3Z";
-
-export function HeartIcon({ size = 24 }: IconProps) {
-  return (
-    <svg viewBox="0 0 32 30" width={size} height={(size * 30) / 32} fill="currentColor" aria-hidden="true">
-      <path d={HEART_PATH} />
-    </svg>
-  );
-}
-
 export function ShareIcon({ size = 20 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" {...lineProps}>
@@ -67,22 +55,28 @@ export function PlusIcon({ size = 26 }: IconProps) {
   );
 }
 
+export function FilterIcon({ size = 18 }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} {...lineProps}>
+      <path d="M4 7h16M7 12h10M10 17h4" />
+    </svg>
+  );
+}
+
+export function SearchIcon({ size = 20 }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} {...lineProps}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.500 4.500" />
+    </svg>
+  );
+}
+
 export function CameraIcon({ size = 18 }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} {...lineProps}>
       <path d="M4 8h3l1.5-2h7L17 8h3v11H4z" />
       <circle cx="12" cy="13" r="3.5" />
-    </svg>
-  );
-}
-
-/** A drawn sad face, for "זה לא כאן" (instead of an emoji). */
-export function SadFaceIcon({ size = 22 }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} {...lineProps}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9 9.6v.4M15 9.6v.4" strokeWidth="2.6" />
-      <path d="M8.6 16.2c1-1.5 2.1-2.2 3.4-2.2s2.4.7 3.4 2.2" />
     </svg>
   );
 }

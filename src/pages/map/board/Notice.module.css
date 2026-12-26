@@ -1,0 +1,99 @@
+.notice {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  transform: rotate(var(--tilt));
+  transform-origin: 50% 0;
+  transition: transform 0.25s;
+  animation: hang 0.4s cubic-bezier(0.3, 0.8, 0.3, 1.2) backwards;
+}
+.notice:hover {
+  transform: rotate(0deg) translateY(-2px);
+}
+@keyframes hang {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotate(calc(var(--tilt) * -5)) scale(1.05);
+  }
+}
+
+.paper {
+  padding: 15px 11px 9px;
+}
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--photo-ratio);
+  object-fit: cover;
+  background: var(--app-soft);
+}
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  margin-top: 9px;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* No photo: the words are the notice */
+.notice:not([data-has-photo]) .title {
+  margin-top: 6px;
+  font-size: clamp(25px, 7vw, 32px);
+  line-height: 1.04;
+}
+.notice[data-long-title]:not([data-has-photo]) .title {
+  font-size: 20px;
+  line-height: 1.12;
+}
+.details {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-top: 4px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  margin-top: 9px;
+  padding-top: 6px;
+  border-top: 1px solid rgb(0 0 0 / 0.18);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.age {
+  color: var(--mantine-color-inkSoft-6);
+  font-weight: 500;
+}
+
+@media (min-width: $desktop) {
+  .paper {
+    padding: 17px 14px 11px;
+  }
+  .title {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+    transition: none;
+  }
+}

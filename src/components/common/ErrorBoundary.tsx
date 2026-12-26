@@ -1,12 +1,12 @@
 import { Component, type ReactNode } from "react";
-import { Button, Image, Stack, Text, Title } from "@mantine/core";
-import benchDrawing from "../../assets/bench-generic.svg";
+import { Button, Stack, Text, Title } from "@mantine/core";
+import Cat from "./Cat";
 
 /** The friendly "something went wrong" screen, with a reload button. */
 export function CrashScreen() {
   return (
     <Stack component="main" role="alert" mih="100%" align="center" justify="center" gap={10} p={24} ta="center">
-      <Image src={benchDrawing} alt="" h={96} w="auto" />
+      <Cat size={110} />
       <Title order={1} fz={28}>אופס, משהו השתבש</Title>
       <Text fz="lg" c="dimmed" maw={360}>
         קרתה לנו תקלה. אפשר לנסות לרענן את הדף, ואם זה חוזר, ספרו לנו דרך "עוד על הספסל".

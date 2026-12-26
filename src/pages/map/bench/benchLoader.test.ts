@@ -56,7 +56,7 @@ describe("benchLoader", () => {
     expect(mocks.toast.info).not.toHaveBeenCalled();
   });
 
-  it("takes a bench the map already loaded from the cache, without asking the server (tapping a heart)", async () => {
+  it("takes a bench the map already loaded from the cache, without asking the server (tapping a notice)", async () => {
     queryClient.setQueryData(benchKeys.detail(ID), bench());
     expect(await load(ID)).toMatchObject({ id: ID });
     expect(mocks.fetchedIds).toEqual([]);

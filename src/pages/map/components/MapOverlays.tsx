@@ -1,69 +1,53 @@
-import { ActionIcon, Paper, Stack } from "@mantine/core";
-import { useMap } from "react-leaflet";
+import { ActionIcon } from "@mantine/core";
 import BenchLoader from "../../../components/common/BenchLoader";
-import { HeartIcon, LocateIcon, PlusIcon } from "../../../components/common/icons";
-import { usePanel } from "../../../hooks/routing/usePanel";
-import { usePanelNavigation } from "../../../hooks/routing/usePanelNavigation";
+import { LocateIcon } from "../../../components/common/icons";
+import AddressSearch from "../../../components/form/AddressSearch";
 import { centerOnPoint } from "../../../lib/mapCommands";
 import { MESSAGES } from "../../../lib/messages";
 import { toast } from "../../../lib/toast";
-import { useUserPosition } from "../../../stores/userLocationStore";
-import { useGoToNearestBench } from "../hooks/useGoToNearestBench";
+import { useMap } from "../../../stores/mapStore";
+import { setChosenPlace, useOrigin, useUserPosition } from "../../../stores/userLocationStore";
 import classes from "./MapOverlays.module.css";
-import OverlayLayer from "./OverlayLayer";
 
 interface Props {
   /** A new area of benches is slowly loading (the pill) */
   isLoadingBenches: boolean;
 }
 
-/**
- * The always-there things drawn OVER the map: the "loading benches" pill and the floating buttons (add a bench, the
- * nearest bench, my location). (The bar for placing the new pin belongs to the pin: see MapMarkers.)
- */
+/** Drawn OVER the map: the address search, "my location", and the "loading" pill. */
 export default function MapOverlays({ isLoadingBenches }: Props) {
   const map = useMap();
-  const nav = usePanelNavigation();
-  const isAddOpen = usePanel().kind === "add";
-  const userPosition = useUserPosition();
-  const goToNearestBench = useGoToNearestBench();
+  const origin = useOrigin();
+  const hasGps = useUserPosition() !== null;
 
   return (
-    <OverlayLayer>
-      {isLoadingBenches && (
-        <Paper withBorder className={classes.loadingPill}>
-          <BenchLoader size={26} once label="טוענים ספסלים..." showLabel />
-        </Paper>
-      )}
-
-      <Stack className={classes.menu} gap={12} align="flex-end">
-        {!isAddOpen && (
-          <ActionIcon
-            variant="filled"
-            color="peach"
-            size={50}
-            radius="50%"
-            c="ink"
-            onClick={nav.openAdd}
-            aria-label="הוספת ספסל במיקום שלי"
-            title="הוספת ספסל כאן"
-          >
-            <PlusIcon />
-          </ActionIcon>
-        )}
-        <ActionIcon color="pink" size={50} radius="50%" onClick={goToNearestBench} aria-label="הספסל הקרוב אליי" title="הספסל הקרוב אליי">
-          <HeartIcon size={24} />
-        </ActionIcon>
+    <div className={classes.overlays}>
+      <div className={classes.top}>
+        <AddressSearch
+          className={classes.search}
+          placeholder="חיפוש רחוב או שכונה"
+          near={() => [map.getCenter().lat, map.getCenter().lng]}
+          onFound={({ lat, lng, label }) => {
+            // Without GPS, the place they look for is also what "near me" means on the board
+            if (!hasGps) setChosenPlace({ point: [lat, lng], label });
+            centerOnPoint(map, [lat, lng]);
+          }}
+        />
         <ActionIcon
-          size={50}
-          radius="50%"
-          onClick={() => (userPosition ? centerOnPoint(map, userPosition) : toast.info(MESSAGES.lookingForLocation))}
+          className={classes.locate}
+          size={46}
+          onClick={() => (origin ? centerOnPoint(map, origin) : toast.info(MESSAGES.lookingForLocation))}
           aria-label="המיקום שלי"
           title="המיקום שלי"
         >
           <LocateIcon />
         </ActionIcon>
-      </Stack>
-    </OverlayLayer>
+      </div>
+      {isLoadingBenches && (
+        <div className={classes.loadingPill}>
+          <BenchLoader size={24} once label="טוענים מודעות..." showLabel />
+        </div>
+      )}
+    </div>
   );
 }

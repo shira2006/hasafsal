@@ -6,7 +6,7 @@ import { Notifications } from "@mantine/notifications";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router";
 import "./theme/mantineStyles";
-import "leaflet/dist/leaflet.css";
+import "@fontsource-variable/heebo/wght.css";
 import "./theme/global.css";
 import { MODAL_Z_INDEX, cssVariablesResolver, theme } from "./theme/theme";
 import { ensureUser } from "./api/auth";

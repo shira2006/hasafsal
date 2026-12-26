@@ -24,7 +24,7 @@ describe("formatDistance", () => {
   });
 
   it("shows kilometers with one decimal from 1000 meters", () => {
-    expect(formatDistance(1000)).toBe('1.0 ק"מ');
+    expect(formatDistance(1000)).toBe('1 ק"מ');
     expect(formatDistance(1234)).toBe('1.2 ק"מ');
   });
 });

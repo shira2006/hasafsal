@@ -1,0 +1,21 @@
+.logo {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.word {
+  direction: rtl;
+  text-anchor: start;
+  font-size: 44px;
+  font-weight: 900;
+  fill: var(--mantine-color-ink-6);
+}
+.cat {
+  fill: var(--mantine-color-ink-6);
+}
+.eyes {
+  fill: var(--mantine-color-sun-6);
+}
+.bench {
+  fill: var(--mantine-color-leaf-6);
+}

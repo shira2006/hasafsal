@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import { Anchor, Button, Stack, Text } from "@mantine/core";
+import { Anchor, Button, Center, Stack, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { useAsyncAction } from "../../hooks/common/useAsyncAction";
 import { formatExpiry } from "../../lib/expiry";
 import { benchLink, buildBenchShareText, shareWithToasts } from "../../lib/share";
 import { palette } from "../../theme/theme";
 import type { Bench } from "../../types";
+import Cat from "../common/Cat";
 import { ShareIcon } from "../common/icons";
 import classes from "./dialogs.module.css";
 
@@ -16,7 +17,7 @@ import classes from "./dialogs.module.css";
 
 interface DialogAction {
   label: string;
-  color: string;
+  variant?: "filled" | "default";
   icon?: ReactNode;
   /** Runs when the button is pressed. The dialog closes afterwards, unless this returns `false` (stay open). */
   onPress: () => unknown;
@@ -38,11 +39,14 @@ function ActionDialogContent({ modalId, description, actions, cancelLabel }: Omi
   });
 
   return (
-    <Stack gap={14}>
+    <Stack gap={14} align="stretch">
+      <Center>
+        <Cat size={84} />
+      </Center>
       {description}
       <Stack gap={10}>
         {actions.map((action) => (
-          <Button key={action.label} size="lg" color={action.color} leftSection={action.icon} disabled={isRunning} onClick={() => run(action)}>
+          <Button key={action.label} size="lg" variant={action.variant ?? "filled"} leftSection={action.icon} disabled={isRunning} onClick={() => run(action)}>
             {action.label}
           </Button>
         ))}
@@ -76,18 +80,16 @@ export function openShareDialog(bench: Bench, thankYou: string) {
     description: (
       <>
         <Text fz="md">
-          הצעד הכי חשוב עכשיו: לשתף! שלחו את הקישור לקבוצות הוואטסאפ והפייסבוק של השכונה והבניין, כדי שהפריט יגיע למי שצריך
-          אותו לפני שיפנו אותו.
+          עכשיו כדאי לשתף: שלחו את הקישור לקבוצות של השכונה והבניין, כדי שזה יגיע למי שצריך לפני שמפנים.
         </Text>
         <Text fz="sm" c="dimmed">
-          הספסל יופיע במפה עד {formatExpiry(bench.expires_at)}.
+          המודעה תישאר על הלוח עד {formatExpiry(bench.expires_at)}.
         </Text>
       </>
     ),
     actions: [
       {
         label: "שיתוף עכשיו",
-        color: "sky",
         icon: <ShareIcon />,
         onPress: async () => {
           const result = await shareWithToasts(benchLink(bench.id), buildBenchShareText(bench));
@@ -102,10 +104,10 @@ export function openShareDialog(bench: Bench, thankYou: string) {
 /** After "לקחתי": asks whether anything is left on the bench. */
 export function openLeftoverDialog(onAnswer: (somethingIsLeft: boolean) => void) {
   openActionDialog({
-    title: "תתחדש/י! נשאר משהו על הספסל?",
+    title: "תתחדשו! נשאר שם עוד משהו?",
     actions: [
-      { label: "לא, הספסל ריק", color: "sage", onPress: () => onAnswer(false) },
-      { label: "כן, נשאר משהו", color: "butter", onPress: () => onAnswer(true) },
+      { label: "לא, לקחתי הכול", onPress: () => onAnswer(false) },
+      { label: "כן, נשאר משהו", variant: "default", onPress: () => onAnswer(true) },
     ],
     cancelLabel: "ביטול",
   });

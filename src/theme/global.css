@@ -1,25 +1,19 @@
 /*
- * The only global CSS: font, page size, and Leaflet tweaks.
+ * The only global CSS: page size tokens, the two textures, scrollbars and a few map library tweaks.
  * Component styles live next to each component in *.module.css; colors come from the theme (--mantine-color-*).
+ * The font is Heebo (OFL), bundled through @fontsource-variable/heebo (see main.tsx).
  */
-
-/* Main font: Varela Round (OFL licence, see src/assets/fonts/OFL.txt). One weight only. */
-@font-face {
-  font-family: "Varela Round";
-  src: url("../assets/fonts/VarelaRound-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
 
 :root {
   --nav-height: 60px;
   /* Top safe area only in the installed app: in-app browsers (Facebook etc.) report it by mistake */
   --safe-top: 0px;
-}
-@media (min-width: $desktop) {
-  :root {
-    --nav-height: 68px;
-  }
+
+  /* Textures: drawn by the browser from a few lines of SVG, so there is no image to download */
+  --tex-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .26 0 0 0 0 .18 0 0 0 .17 -.04'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+  --tex-cork:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.16' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .32 0 0 0 0 .14 0 0 0 5 -2.95'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23f)' opacity='.5'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .78 0 0 0 4 -2.2'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)' opacity='.5'/%3E%3C/svg%3E");
 }
 @media (display-mode: standalone) {
   :root {
@@ -29,24 +23,29 @@
 
 /* (Page size and the first-paint background are in boot.css, which loads before this file) */
 body {
-  font-synthesis: none;
+  overflow: hidden;
   line-height: 1.5;
 }
 h1,
 h2,
 h3 {
-  font-weight: 400;
   margin: 0;
 }
 :focus-visible {
-  outline: 3px solid var(--mantine-color-ink-6);
+  outline: 3px solid var(--mantine-color-leaf-6);
   outline-offset: 2px;
 }
 
-/* Leaflet: soften the map tiles to match the pastel palette */
-.leaflet-tile-pane {
-  filter: saturate(0.7) sepia(0.14) brightness(1.04) contrast(0.96);
+/* A thin scrollbar in the color of the board, instead of the browser's white one */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(110 78 38 / 0.3) transparent;
 }
-.leaflet-container {
-  font-family: inherit;
+
+/* The map library */
+.maplibregl-map {
+  font: inherit;
+}
+.maplibregl-ctrl-attrib {
+  font-size: 11px;
 }

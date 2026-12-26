@@ -24,7 +24,7 @@ import { useRemoveBench, useUpdateBench } from "./benchMutations";
 
 const AREA: Bounds = { south: 32, north: 33, west: 34, east: 35 };
 const bench = { id: "a", lat: 32.5, lng: 34.5 } as Bench;
-const draft = { photo: null, keepExistingPhoto: false, description: "x" };
+const draft = { photo: null, keepExistingPhoto: false, description: "x", categories: [] };
 
 function setup() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });

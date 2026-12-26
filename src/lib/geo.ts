@@ -13,14 +13,9 @@ export function distanceMeters(from: LatLng, to: LatLng): number {
   return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(haversine));
 }
 
-/** "350 מ'" under a kilometer, otherwise "1.2 ק"מ". */
+/** "350 מ'" under a kilometer, otherwise "1.2 ק"מ" (and "2 ק"מ", not "2.0"). */
 export function formatDistance(meters: number): string {
-  return meters < 1000 ? `${Math.round(meters)} מ'` : `${(meters / 1000).toFixed(1)} ק"מ`;
-}
-
-/** The middle of a rectangle on the map. */
-export function boundsCenter(bounds: Bounds): LatLng {
-  return [(bounds.south + bounds.north) / 2, (bounds.west + bounds.east) / 2];
+  return meters < 1000 ? `${Math.round(meters)} מ'` : `${Number((meters / 1000).toFixed(1))} ק"מ`;
 }
 
 /** Is the point inside the rectangle? */
@@ -41,3 +36,13 @@ export function boundsAround(center: LatLng, degrees: number): Bounds {
 
 /** Tel Aviv: where the map starts until we know where the user is. */
 export const DEFAULT_MAP_CENTER: LatLng = [32.0853, 34.7818];
+
+/** A circle on the ground as a closed ring of [longitude, latitude] points (the order map data uses). */
+export function circleAround([lat, lng]: LatLng, radiusMeters: number, steps = 72): [number, number][] {
+  const latRadius = radiusMeters / EARTH_RADIUS_M / DEGREES_TO_RADIANS;
+  const lngRadius = latRadius / Math.cos(lat * DEGREES_TO_RADIANS);
+  return Array.from({ length: steps + 1 }, (_, step) => {
+    const angle = ((step % steps) / steps) * 2 * Math.PI;
+    return [lng + Math.cos(angle) * lngRadius, lat + Math.sin(angle) * latRadius];
+  });
+}

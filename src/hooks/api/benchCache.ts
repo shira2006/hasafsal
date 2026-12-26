@@ -1,5 +1,6 @@
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { isInsideBounds } from "../../lib/geo";
+import { rememberOnWay } from "../../lib/onWay";
 import type { Bench, Bounds } from "../../types";
 
 /**
@@ -7,6 +8,7 @@ import type { Bench, Bounds } from "../../types";
  *   ["benches","list",bounds]       the benches of one map area
  *   ["benches","detail",id]         one bench: its Bench, or null once it is gone
  *   ["benches","nearest",pos]       the nearest bench to a position
+ *   ["benches","on-way",id]         `true` if THIS browser said "I'm on my way" to the bench
  *   ["benches","own-removal",id]    `true` if THIS browser removed the bench (taking it, "not here", replacing it)
  */
 export const benchKeys = {
@@ -16,6 +18,7 @@ export const benchKeys = {
   list: (bounds: Bounds) => ["benches", "list", bounds] as const,
   detail: (benchId: string) => ["benches", "detail", benchId] as const,
   nearest: (position: readonly [number, number]) => ["benches", "nearest", position] as const,
+  onWay: (benchId: string) => ["benches", "on-way", benchId] as const,
   ownRemoval: (benchId: string) => ["benches", "own-removal", benchId] as const,
 };
 
@@ -33,6 +36,15 @@ export function addBenchToCache(queryClient: QueryClient, bench: Bench) {
 export function removeBenchFromCache(queryClient: QueryClient, benchId: string) {
   queryClient.setQueryData(benchKeys.detail(benchId), null);
   queryClient.setQueriesData<Bench[]>({ queryKey: benchKeys.lists() }, (list) => list?.filter((item) => item.id !== benchId));
+}
+
+/** We said we are on our way: show the new count wherever the bench is shown. (Nothing else about a bench ever changes.) */
+export function setOnWayCount(queryClient: QueryClient, benchId: string, count: number) {
+  const withCount = (bench: Bench) => (bench.id === benchId ? { ...bench, on_way_count: count } : bench);
+  rememberOnWay(benchId);
+  queryClient.setQueryData(benchKeys.onWay(benchId), true);
+  queryClient.setQueryData<Bench | null>(benchKeys.detail(benchId), (bench) => bench && withCount(bench));
+  queryClient.setQueriesData<Bench[]>({ queryKey: benchKeys.lists() }, (list) => list?.map(withCount));
 }
 
 /**

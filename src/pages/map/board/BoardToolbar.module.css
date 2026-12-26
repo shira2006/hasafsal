@@ -1,0 +1,100 @@
+.toolbar {
+  position: relative;
+  z-index: 700;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding: 0 14px 10px;
+  background: var(--mantine-color-cream-6);
+  box-shadow: 0 2px 8px rgb(60 40 15 / 0.22);
+}
+@media (min-width: $desktop) {
+  .toolbar {
+    padding-inline: 34px;
+  }
+}
+.filterButton {
+  flex-shrink: 0;
+  height: 40px;
+}
+.filterButton[data-on] {
+  border-color: var(--mantine-color-leaf-6);
+  color: var(--mantine-color-leaf-6);
+}
+.active {
+  order: 1; /* a row of its own on a phone */
+  flex: 1 0 100%;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.active:empty {
+  display: none;
+}
+@media (min-width: $desktop) {
+  .active {
+    order: 0;
+    flex: 1;
+  }
+}
+.activeChip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 20px;
+  color: var(--mantine-color-white);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.choice {
+  flex-shrink: 0;
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 2px;
+  border-radius: var(--mantine-radius-sm);
+  background: color-mix(in srgb, var(--mantine-color-ink-6) 9%, transparent);
+}
+.option {
+  flex: 1;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 4px;
+  font-size: 14.5px;
+  text-align: center;
+  white-space: nowrap;
+}
+.option[aria-pressed="true"] {
+  background: var(--mantine-color-white);
+  box-shadow: 0 1px 2px rgb(40 30 15 / 0.25);
+  font-weight: 700;
+}
+
+.dropdown {
+  max-width: calc(100vw - 28px);
+  padding: 14px;
+  background: var(--mantine-color-paper-6);
+  border: 0;
+  box-shadow: var(--app-float-shadow);
+}
+.heading {
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+.dropdown .choice {
+  margin-bottom: 14px;
+}
+.dropdownActions {
+  display: flex;
+  gap: 8px;
+}

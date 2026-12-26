@@ -1,68 +1,182 @@
 /*
- * Bench pin: pink heart, a thin white edge and a soft shadow. The bottom tip points at the location.
- * Its size follows the zoom: --pin-scale is set on the map container by usePinScale.
+ * Round pins in the color of their category (`color` is set on the pin). Their size is in --size, and it changes with
+ * the zoom level that usePinLevel writes on the map: far = small icon, middle = icon, near = photo and name.
  */
 .pin {
-  width: 34px;
-  height: 32px;
-  transform-origin: 50% 100%;
-  transform: scale(var(--pin-scale, 1));
-  transition: transform 0.15s;
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--mantine-color-ink-6) 35%, transparent));
+  --size: 40px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 7px;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
-.pin svg {
-  display: block;
+.head {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: currentColor;
+  border: 2.5px solid var(--mantine-color-white);
+  box-shadow: 0 1px 2px rgb(40 30 15 / 0.35), 0 4px 9px -1px rgb(40 30 15 / 0.42);
+  transition: width 0.2s, height 0.2s;
 }
-.pin path {
-  fill: var(--mantine-color-pinkSoft-6);
-  stroke: var(--mantine-color-white);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
+/* The tip that points at the place */
+.head::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  translate: -50% 0;
+  border: 6px solid transparent;
+  border-top: 8px solid var(--mantine-color-white);
+  border-bottom: 0;
+}
+.head svg {
+  color: var(--mantine-color-white);
+  width: 56%;
+  height: 56%;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+/* The name, under the pin (out of the flow, so the tip stays on the place) */
+.name {
+  position: absolute;
+  top: calc(100% + 2px);
+  max-width: 124px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--mantine-color-paper-6);
+  box-shadow: 0 1px 3px rgb(40 30 15 / 0.35);
+  color: var(--mantine-color-ink-6);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  visibility: hidden;
+}
+.pin:hover,
+.pin:focus-visible {
+  z-index: 3;
+}
+.pin:hover .name,
+.pin:focus-visible .name {
+  opacity: 1;
+  visibility: visible;
+}
+.pin[data-outside] {
+  opacity: 0.6;
 }
 
-.selected {
-  transform: scale(calc(var(--pin-scale, 1) * 1.3));
+:global([data-level="far"]) .pin {
+  --size: 28px;
 }
-.selected path {
-  fill: var(--mantine-color-pink-6);
+:global([data-level="near"]) .pin {
+  --size: 60px;
+}
+:global([data-level="near"]) .photo,
+:global([data-level="near"]) .name {
+  opacity: 1;
+  visibility: visible;
+}
+/* With a photo, the pin's edge keeps the color of the category */
+:global([data-level="near"]) .head:has(.photo) {
+  border-color: currentColor;
+}
+:global([data-level="near"]) .head:has(.photo)::after {
+  border-top-color: currentColor;
 }
 
-.newBench {
-  animation: bob 1.2s ease-in-out infinite;
+.pin[data-open] {
+  --size: 64px;
+  opacity: 1;
+}
+.pin[data-open] .photo {
+  opacity: 1;
+}
+
+/* While the notices are flying between the board and the map, the real pins wait */
+:global([data-flying]) .pin,
+:global([data-flying]) .group {
+  opacity: 0;
+}
+
+.group {
+  width: 52px;
+  height: 52px;
+  padding: 6px;
+  border: 2.5px solid var(--mantine-color-white);
+  border-radius: 50%;
+  color: var(--mantine-color-ink-6);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(40 30 15 / 0.35), 0 4px 9px -1px rgb(40 30 15 / 0.42);
+}
+.group span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--mantine-color-paper-6);
+}
+
+.newPin {
+  --size: 54px;
+  color: var(--mantine-color-leaf-6);
+  animation: bob 1.3s ease-in-out infinite;
 }
 @keyframes bob {
   50% {
-    transform: scale(calc(var(--pin-scale, 1) * 1.3)) translateY(-3px);
+    transform: translateY(-5px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .newBench {
+  .newPin {
     animation: none;
   }
 }
 
 .userDot {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   background: var(--mantine-color-userDot-6);
   border: 3px solid var(--mantine-color-white);
   border-radius: 50%;
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--mantine-color-userDot-6) 30%, transparent);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--mantine-color-userDot-6) 22%, transparent), 0 2px 5px rgb(0 0 0 / 0.35);
 }
 
 /* The bar at the bottom while the user places the pin */
 .placingBar {
   position: absolute;
-  z-index: 700;
+  z-index: 7;
   inset-inline: 12px;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  max-width: 460px;
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  max-width: 440px;
   margin-inline: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 10px 14px;
+  border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-paper-6);
   box-shadow: var(--app-float-shadow);
 }
