@@ -64,7 +64,9 @@ New DB change: `npx supabase migration new <name>`, write idempotent SQL. NOTE: 
 
 ## Workflow rules
 - Branches: `dev` and `main`. `main` is production. Do NOT push to `main` unless explicitly asked.
-- Work on branches from `dev`, open PRs into `dev`. Small, reviewable commits. Ask before big decisions.
+- Work on branches from `dev`, open PRs into `dev`. Ask before big decisions.
+- One branch per feature/fix, named `feat/<issue#>-slug`, `fix/<issue#>-slug` or `chore/slug`. Work is tracked as GitHub Issues (labels: feature, bug, security, db, ui, idea); the repo settings stay as they are (default branch `main`), so an issue is closed by hand when its PR is merged. Run lint, test and build before every push (CI runs only on PRs to `main`).
+- Commits: small, one logical change each, and the subject line alone explains it (ONE line, no body), e.g. `feat: show the saved address under the bench photo`. Prefixes: feat, fix, refactor, chore, docs, test, db. Each commit builds and passes tests. Add `(#12)` at the end when it belongs to an issue.
 - Never edit existing migrations; add new files.
 - CI on PRs to `main`: build + a job that starts a temporary Supabase and applies every migration from scratch. No workflows for `dev`.
 - Deploy on push to `main` (`deploy.yml`): job `migrate` runs `supabase db push --remote` against production FIRST, then `build`, then `deploy`. If migrating fails, nothing deploys. Needs GitHub secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID` (set by the owner in GitHub; never ask for or print their values). Migrations therefore reach production automatically on merge: keep them additive and review them in PRs.
@@ -72,8 +74,8 @@ New DB change: `npx supabase migration new <name>`, write idempotent SQL. NOTE: 
 - The user is new to GitHub and this stack (comes from GitLab; PR = merge request): explain briefly.
 
 ## Git notes for this machine (Windows)
-- `gh` is not installed: PRs are opened by the user in the browser (e.g. `https://github.com/shira2006/hasafsal/compare/dev...<branch>?expand=1`).
-- The global git config has an empty `credential.helper` (disables Git Credential Manager) and TLS verification is disabled (git warns about it). Pushing from a Bash/PowerShell tool fails with "could not read Username". Push from the app's Terminal panel instead: `$env:GCM_GITHUB_AUTHMODES = 'browser'; git -c credential.helper=manager push -u origin <branch>`; the user completes the browser sign-in (on the organization page choose "Continue", do not authorize the org; the repo is personal).
+- `gh` (GitHub CLI) is installed at `C:\Program Files\GitHub CLI\gh.exe` and logged in as `shira2006`; it may be missing from PATH in older sessions, so call it by full path. Use it for issues, PRs (`gh pr create --base dev`) and CI status. `gh auth setup-git` made it the git credential helper for github.com, so `git push` works from the tools. If a push still fails with "could not read Username", push from the app's Terminal panel.
+- The global git config still has `http.sslVerify = false` and an empty generic `credential.helper` (git warns about it); the github.com-specific helper is `gh`.
 
 ## Free-tier limits
 About 200 concurrent Realtime connections, 1 GB storage. Public OpenStreetMap tiles and the public Nominatim service are not meant for heavy traffic.
