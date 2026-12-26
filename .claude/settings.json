@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(npm run db:push)",
+      "PowerShell(npm run db:push)",
+      "Bash(npm run db:push *)",
+      "PowerShell(npm run db:push *)",
+      "Bash(*supabase db push*--remote*)",
+      "PowerShell(*supabase db push*--remote*)",
+      "Bash(*supabase db reset*--remote*)",
+      "PowerShell(*supabase db reset*--remote*)",
+      "Bash(npm run db:reset*--remote*)",
+      "PowerShell(npm run db:reset*--remote*)",
+      "Bash(git push*main*)",
+      "PowerShell(git push*main*)",
+      "Bash(*gh*workflow run*)",
+      "PowerShell(*gh*workflow run*)"
+    ]
+  }
+}
