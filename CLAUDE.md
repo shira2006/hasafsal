@@ -43,7 +43,7 @@ Hebrew, right-to-left, map-based mobile + desktop web app (PWA, installable) for
 - dev = local only (Supabase CLI + Docker). Production = GitHub Pages (GitHub Actions) + one cloud Supabase project.
 - Env values go in `.env.local` (gitignored). `.env.example` is only a template: never put real values in it. `.env.production` holds the public publishable key. Never put secret/service_role keys in the repo.
 - Local analytics (Logflare) is disabled in `config.toml` (fails its health check on Windows).
-- Production URL: https://www.hasafsal.net (GitHub Pages custom domain, base "/"). Dev server: http://localhost:5173/ .
+- Production URL: https://www.hasafsal.net (GitHub Pages custom domain, base "/"; apex hasafsal.net and the old github.io address redirect there, see README "דומיין"). Dev server: http://localhost:5173/ .
 - Dev-only helpers (not in production builds): `?mockLoc=lat,lng[,accuracyMeters]` fakes the GPS position; a small `dev:` line under the location field shows pin/GPS coordinates.
 
 ## Commands
@@ -62,10 +62,29 @@ npm run db:push      # PRODUCTION (supabase db push --remote). Never run without
 ```
 New DB change: `npx supabase migration new <name>`, write idempotent SQL. NOTE: in Supabase CLI v3, `db push` without `--remote` targets the LOCAL database.
 
+## Team (who does what)
+The main session is the LEAD: it picks the issue, writes the brief, commits, opens and merges PRs, and answers to the user. The user has asked for this: use the project's agents (`.claude/agents/`) without asking each time, but only where they earn their cost.
+
+| Role | Model | Does | Never |
+|---|---|---|---|
+| lead (main session) | the session's | issues, branches, small changes, commits, PRs, merge into `dev` | release to `main` without the user's OK |
+| `builder` | sonnet | one frontend issue with tests | database, commits |
+| `db-engineer` | opus | migrations, RLS, functions, auth | anything `--remote`, commits |
+| `reviewer` | opus | independent review of the diff | fixing |
+| `qa` | sonnet | tries the change in the local app, phone and desktop | fixing, production |
+| `Explore` (built in) | haiku | wide searches in the code | |
+
+Size decides the path:
+- Small (text, style, one obvious file): the lead does it alone and runs the checks.
+- Normal: `builder` → `reviewer`, plus `qa` if it is visible.
+- Database, auth or permissions, any size: `db-engineer` → `reviewer`, plus `qa` if it is visible. The review is never skipped here.
+
+Rules: one writer at a time in this checkout. The author never approves their own work. Findings go back to the same agent (`SendMessage`); after two failed rounds the lead takes over. The lead reads the diff and reruns lint, test and build before committing: a report is not proof. Merge into `dev` when the checks and the review pass, then close the issue. Release `dev` → `main` only when the user says so, after CI passes, then check the live site.
+
 ## Workflow rules
 - Branches: `dev` and `main`. `main` is production. Do NOT push to `main` unless explicitly asked.
 - Work on branches from `dev`, open PRs into `dev`. Ask before big decisions.
-- One branch per feature/fix, named `feat/<issue#>-slug`, `fix/<issue#>-slug` or `chore/slug`. Work is tracked as GitHub Issues (labels: feature, bug, security, db, ui, idea); the repo settings stay as they are (default branch `main`), so an issue is closed by hand when its PR is merged. Run lint, test and build before every push (CI runs only on PRs to `main`).
+- One branch per feature/fix, named `feat/<issue#>-slug`, `fix/<issue#>-slug` or `chore/slug`. Work is tracked as GitHub Issues (labels: `enhancement`, `bug`, `security`, `db`, `ui`, and `next` for what comes next; an issue is a clear title and one or two lines, no templates); the repo settings stay as they are (default branch `main`), so an issue is closed by hand when its PR is merged. Run lint, test and build before every push (CI runs only on PRs to `main`).
 - Commits: small, one logical change each, and the subject line alone explains it (ONE line, no body), e.g. `feat: show the saved address under the bench photo`. Prefixes: feat, fix, refactor, chore, docs, test, db. Each commit builds and passes tests. Add `(#12)` at the end when it belongs to an issue.
 - Never edit existing migrations; add new files.
 - CI on PRs to `main`: build + a job that starts a temporary Supabase and applies every migration from scratch. No workflows for `dev`.
@@ -81,9 +100,4 @@ New DB change: `npx supabase migration new <name>`, write idempotent SQL. NOTE: 
 About 200 concurrent Realtime connections, 1 GB storage. Public OpenStreetMap tiles and the public Nominatim service are not meant for heavy traffic.
 
 ## Next steps
-1. Google login via Supabase Auth, linked to the same anonymous user. Posting limits (a trigger or a function for posting, like the rate limit of the remove functions). The photo cleanup job.
-2. Spam/abuse protection and a way to report an item.
-3. Error monitoring (Sentry) and privacy-friendly analytics.
-4. Before public launch: a proper map-tile provider and geocoder (MapTiler/Mapbox) with live address suggestions in Hebrew.
-5. Custom domain: change `base` in `vite.config.ts` and `start_url`/`scope` in `public/manifest.webmanifest` (done: the site is served from the root of https://www.hasafsal.net; apex hasafsal.net and the old github.io address redirect there; see README "דומיין").
-6. Generate DB types with `supabase gen types typescript` instead of hand-written `src/types.ts`.
+Tracked as GitHub Issues (`gh issue list`), not here.
