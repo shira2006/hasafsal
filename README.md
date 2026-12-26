@@ -1,9 +1,9 @@
 # הספסל
 
-אפליקציית מפה (PWA) בעברית לשיתוף תמונה, מיקום ותיאור של חפצים שהושארו ברחוב או על ספסל, כדי שלא יזרקו אותם אלא יגיעו לידיים הנכונות. אחרי הפרסום מבקשים מהמשתמש לשתף מיד בקבוצות השכונה. ספסל נעלם מהמפה 5 שעות אחרי הפרסום (העירייה מפנה בערך אז), והשעון לא רץ בשבת.
+לוח מודעות שכונתי ומפה (PWA) בעברית לשיתוף תמונה, מיקום ותיאור של חפצים שהושארו ברחוב או על ספסל, כדי שלא יזרקו אותם אלא יגיעו לידיים הנכונות. אחרי הפרסום מבקשים מהמשתמש לשתף מיד בקבוצות השכונה. ספסל נעלם מהמפה 5 שעות אחרי הפרסום (העירייה מפנה בערך אז), והשעון לא רץ בשבת.
 
 ## מבנה
-- **Frontend:** React 18 + TypeScript + Vite, TanStack Query (נתוני שרת), Zustand (מצב קטן משותף), מפה עם Leaflet / react-leaflet (OpenStreetMap)
+- **Frontend:** React 18 + TypeScript + Vite, TanStack Query (נתוני שרת), Zustand (מצב קטן משותף), מפה עם MapLibre GL (OpenFreeMap)
 - **Backend:** Supabase (Postgres, Storage לתמונות, Realtime)
 - **CI/CD:** פריסה (CD) רק מ-`main`. בדיקת בנייה (CI) רצה רק על PR ל-`main`. ל-`dev` אין פריסה ואין workflow
 - **סכמה:** `supabase/migrations/` (הסכמה כקוד), נתוני דמו ב-`supabase/seed.sql`
@@ -14,11 +14,11 @@ src/
   App.tsx            מעטפת: סרגל עליון ומקום למסך הנוכחי
   router.tsx         טבלת הנתיבים (React Router במצב data, עם loader לספסל)
   pages/             תיקייה לכל מסך, עם components/ ו-hooks/ משלו:
-    map/             המפה (MapPage) ושכבותיה; בתוכה הפאנלים bench/ (ובתוכו update/) ו-add/
+    map/             המסך הראשי (MapPage): הלוח (board/) והמפה שמאחוריו; בתוכו הפאנלים bench/ (ובתוכו update/) ו-add/
     about/           דף "עוד על הספסל" (דף נפרד)
-  components/        רכיבים משותפים לכמה מסכים: common/, form/, dialogs/, layout/
+  components/        רכיבים משותפים לכמה מסכים: common/, form/, dialogs/, layout/, notice/ (הנייר והפתקים)
   hooks/             hooks משותפים: api/ (נתוני שרת ו-Realtime, TanStack Query), common/, form/, routing/
-  stores/            Zustand: המיקום של המשתמש (GPS). בחירת המקום של הספסל החדש יושבת ב-URL
+  stores/            Zustand: המיקום של המשתמש, הסינון והמיון של הלוח, והמפה. בחירת המקום של הספסל החדש יושבת ב-URL
   theme/             ערכת העיצוב של Mantine (צבעים, גופן, מסגרות) וה-CSS הגלובלי היחיד
   api/               הדיבור עם העולם החיצוני: benches.ts (Supabase), geocode.ts (Nominatim)
   lib/               פונקציות רגילות בלי רשת: geo.ts, mapUrl.ts, routes.ts ועוד
