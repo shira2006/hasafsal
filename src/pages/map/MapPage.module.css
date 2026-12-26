@@ -1,0 +1,12 @@
+/* Everything under the navbar: the map, and the panel (over it on mobile, next to it on desktop) */
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.mapArea {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}

@@ -1,0 +1,45 @@
+/**
+ * Hebrew messages shown to the user (toasts and errors) in one place, so the copy is easy to review and keep consistent.
+ * Labels that are part of a screen's layout (button texts, field titles) stay in their components.
+ */
+export const MESSAGES = {
+  // Location
+  noLocationAccess: "אין גישה למיקום. אשרו מיקום בדפדפן",
+  lookingForLocation: "מחפשים מיקום...",
+  currentLocationLabel: "המיקום הנוכחי",
+  mapLocationLabel: "מיקום שנבחר במפה",
+  addressSearchFailed: "החיפוש לא הצליח. נסו שוב",
+
+  // Loading and finding benches
+  loadBenchesFailed: "לא הצלחנו לטעון את הספסלים",
+  noBenchesYet: "עוד לא פורסמו ספסלים באזור. אפשר להיות הראשונים!",
+  findNearestFailed: "לא הצלחנו למצוא את הספסל הקרוב",
+  nearestBenchAt: (distance: string) => `הספסל הקרוב ביותר נמצא במרחק ${distance}`,
+  sharedBenchGone: "הספסל הזה כבר לא כאן, כנראה שמישהו כבר לקח אותו",
+  openSharedBenchFailed: "לא הצלחנו לפתוח את הספסל",
+
+  // Bench actions
+  benchGone: "ממש מצטערים, כנראה שזה נפל לנו בין הכסאות",
+  benchMissingRemoved: "ממש מצטערים שלא מצאתם. הסרנו אותו מהמפה",
+  benchTaken: "תתחדש/י!",
+  removeBenchFailed: "לא הצלחנו להסיר את הפריט. נסו שוב",
+  reportRecorded: "תודה, הדיווח נרשם. נסיר את הספסל כשעוד מישהו ידווח שהוא לא שם",
+  updateThanks: "תודה! הספסל עודכן",
+  updateFailed: "לא הצלחנו לעדכן את הספסל. נסו שוב",
+  publishThanks: "מלכ/ה כבר נדאג למצוא לפריט בית חדש",
+  publishFailed: "לא הצלחנו לפרסם את הפריט. נסו שוב",
+  photoLoadFailed: "לא הצלחנו לטעון את התמונה. נסו תמונה אחרת",
+
+  // Connection
+  offline: "אין חיבור לאינטרנט",
+  backOnline: "החיבור חזר",
+
+  // Sharing
+  linkCopied: "הועתק: אפשר להדביק בקבוצה",
+  shareFailed: "לא הצלחנו לשתף. נסו שוב",
+  shareTextSite: "הספסל: מצאו או השאירו דברים לאחרים, ממש ליד הבית",
+
+  // Suggestions form
+  suggestionThanks: "תודה! ההצעה שלכם התקבלה",
+  suggestionFailed: "לא הצלחנו לשלוח. נסו שוב בעוד רגע",
+} as const;

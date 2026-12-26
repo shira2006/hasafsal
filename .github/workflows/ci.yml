@@ -12,6 +12,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npm test
       - run: npm run build
   # בודק שכל קובצי המיגרציות עולים נקי, מאפס, על מסד נתונים זמני (בלי לגעת בענן).
   # supabase start מריץ את כל המיגרציות לפי הסדר ואת seed.sql, ונכשל אם אחת מהן שבורה.

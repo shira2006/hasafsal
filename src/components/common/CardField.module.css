@@ -1,0 +1,11 @@
+.card {
+  padding: 12px 14px;
+  background: var(--mantine-color-white);
+}
+
+.address {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}

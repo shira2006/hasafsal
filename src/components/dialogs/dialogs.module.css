@@ -1,0 +1,31 @@
+/* No card around the photo: just the photo on the dark backdrop */
+.photoContent {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.photoBody {
+  padding: 0;
+}
+
+/* The close button floats over the photo's top corner (it must stay reachable on a phone) */
+.photoHeader {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 1;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.photo {
+  display: block;
+  /* The modal is as wide as the photo, so the photo itself must fit the screen */
+  max-width: 90vw;
+  max-height: 88vh;
+  object-fit: contain;
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-white);
+}

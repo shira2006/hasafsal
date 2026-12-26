@@ -1,0 +1,118 @@
+/*
+ * Shared look applied through the Mantine theme (see theme.ts `components`).
+ * Colors are the theme colors (`var(--mantine-color-ink-6)`); `--app-*` variables are the non-color tokens from theme.ts.
+ */
+
+.button {
+  font-weight: 400;
+}
+.button:active:not(:disabled) {
+  filter: brightness(0.95);
+}
+/* Disabled: same color, just faded (Mantine's default is a gray fill) */
+.button:disabled,
+.button[data-disabled] {
+  background: var(--button-bg);
+  color: var(--mantine-color-ink-6);
+  border: var(--app-outline);
+  opacity: 0.45;
+  cursor: default;
+}
+.buttonLabel {
+  gap: 6px;
+  overflow: visible;
+}
+
+.actionIcon {
+  box-shadow: var(--app-float-shadow);
+}
+.actionIcon[data-variant="subtle"],
+.actionIcon[data-variant="transparent"] {
+  box-shadow: none;
+}
+.actionIcon:active:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.closeButton {
+  flex-shrink: 0;
+  border: var(--app-outline);
+  border-radius: 10px;
+  background: var(--mantine-color-white);
+  color: var(--mantine-color-ink-6);
+}
+
+/* Text fields: white, dark outline. Focus = a thicker inner line instead of an outer ring. */
+.input {
+  border: var(--app-outline);
+  background: var(--mantine-color-white);
+  color: var(--mantine-color-ink-6);
+  font-size: 16px; /* 16px stops iOS from zooming into the field */
+}
+.input:focus,
+.input:focus-within {
+  border-color: var(--mantine-color-ink-6);
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--mantine-color-ink-6);
+}
+
+/* Field titles ("תמונה", "תיאור", "מיקום"). The font has one weight, so a thin stroke makes them a bit bolder. */
+.fieldLabel {
+  font-size: 17px;
+  font-weight: 400;
+  margin-bottom: 6px;
+  color: var(--mantine-color-ink-6);
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
+/* Cards: white with the dark outline (photos never get an outline) */
+.paper[data-with-border] {
+  border: var(--app-outline);
+}
+
+.modalContent {
+  background: var(--mantine-color-paper-6);
+  border: var(--app-outline);
+  text-align: center;
+}
+.modalTitle {
+  flex: 1;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* ---------- Toasts (Mantine notifications, see lib/toast.tsx) ---------- */
+
+/* The stack sits just under the navbar */
+.notificationsRoot[data-position="top-center"] {
+  top: calc(var(--nav-height) + 10px + var(--safe-top));
+}
+
+/* A white card with the dark outline, like the other cards */
+.notification {
+  padding-block: 9px;
+  padding-inline: 12px 14px;
+  border: var(--app-outline);
+  box-shadow: var(--app-float-shadow);
+  cursor: pointer;
+}
+/* The round icon: pastel color from the toast kind, dark glyph */
+.notificationIcon {
+  width: 26px;
+  height: 26px;
+  margin-inline-end: 10px;
+  color: var(--mantine-color-ink-6);
+}
+.notificationText {
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.35;
+  color: var(--mantine-color-ink-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification {
+    transition: none;
+  }
+}

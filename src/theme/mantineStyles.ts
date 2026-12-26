@@ -1,0 +1,26 @@
+/**
+ * Mantine's CSS, only for the components this app uses (instead of "@mantine/core/styles.css", which has all of them).
+ * If you start using a new Mantine component and it looks unstyled, add its stylesheet here.
+ * (Some components build on others: Modal on ModalBase + Overlay + Paper + CloseButton, Input.Wrapper on Input,
+ * Anchor on Text, buttons on UnstyledButton.)
+ */
+import "@mantine/core/styles/global.css";
+import "@mantine/core/styles/UnstyledButton.css";
+import "@mantine/core/styles/Button.css";
+import "@mantine/core/styles/ActionIcon.css";
+import "@mantine/core/styles/CloseButton.css";
+import "@mantine/core/styles/Anchor.css";
+import "@mantine/core/styles/Text.css";
+import "@mantine/core/styles/Title.css";
+import "@mantine/core/styles/Group.css";
+import "@mantine/core/styles/Stack.css";
+import "@mantine/core/styles/Container.css";
+import "@mantine/core/styles/Paper.css";
+import "@mantine/core/styles/Input.css";
+import "@mantine/core/styles/Modal.css";
+import "@mantine/core/styles/ModalBase.css";
+import "@mantine/core/styles/Overlay.css";
+import "@mantine/core/styles/Image.css";
+import "@mantine/core/styles/Spoiler.css";
+import "@mantine/core/styles/Notification.css";
+import "@mantine/notifications/styles.css";
