@@ -1,16 +1,24 @@
-/** מקטין תמונה ל-1280px ו-JPEG כדי לחסוך נתונים ואחסון. */
-export function shrinkImage(file: File, max = 1280): Promise<Blob> {
+const MAX_SIDE_PX = 1280;
+const JPEG_QUALITY = 0.82;
+
+/** Shrinks a photo to at most 1280px and converts it to JPEG, to save data and storage. */
+export function shrinkImage(file: File, maxSidePx = MAX_SIDE_PX): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const s = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * s);
-      c.height = Math.round(img.height * s);
-      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob((b) => (b ? resolve(b) : reject(new Error("תמונה לא תקינה"))), "image/jpeg", 0.82);
+    const image = new Image();
+    const sourceUrl = URL.createObjectURL(file);
+    image.onload = () => {
+      URL.revokeObjectURL(sourceUrl);
+      const scale = Math.min(1, maxSidePx / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("תמונה לא תקינה"))), "image/jpeg", JPEG_QUALITY);
     };
-    img.onerror = () => reject(new Error("לא ניתן לקרוא את התמונה"));
-    img.src = URL.createObjectURL(file);
+    image.onerror = () => {
+      URL.revokeObjectURL(sourceUrl);
+      reject(new Error("לא ניתן לקרוא את התמונה"));
+    };
+    image.src = sourceUrl;
   });
 }

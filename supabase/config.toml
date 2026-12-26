@@ -20,6 +20,12 @@ enabled = true
 enabled = true
 file_size_limit = "10MiB"
 
+# Every visitor gets an anonymous user (no account, but a stable id): see migrations bench_owner and bench_rpc.
+# In the cloud project this is a dashboard setting: Authentication > Sign In / Providers > Allow anonymous sign-ins.
+[auth]
+enabled = true
+enable_anonymous_sign_ins = true
+
 [studio]
 enabled = true
 port = 54323

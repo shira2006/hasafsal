@@ -1,0 +1,71 @@
+.loader {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  line-height: 1;
+}
+.loader svg {
+  display: block;
+  overflow: visible;
+}
+.label {
+  font-size: 15px;
+}
+
+/* Looping: each stroke is drawn in turn, then the heart pops, then everything fades and starts again */
+.stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-width, 5);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-loop 2.6s ease-in-out infinite both;
+  animation-delay: calc(var(--stroke-index, 0) * 0.2s);
+}
+.heart {
+  fill: var(--mantine-color-pink-6);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: heart-loop 2.6s ease-in-out infinite both;
+  animation-delay: 1.7s;
+}
+
+/* "once": the bench is drawn to the end, the heart pops, and it all stays */
+.loader[data-once] .stroke {
+  animation: draw-once 0.55s ease-out both;
+  animation-delay: calc(var(--stroke-index, 0) * 0.12s);
+}
+.loader[data-once] .heart {
+  animation: heart-once 0.45s ease-out both;
+  animation-delay: 1.3s;
+}
+
+@keyframes draw-loop {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  42%, 80% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes heart-loop {
+  0%, 5% { opacity: 0; transform: scale(0.3); }
+  20% { opacity: 1; transform: scale(1.15); }
+  30%, 55% { opacity: 1; transform: scale(1); }
+  75%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes draw-once {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes heart-once {
+  0% { opacity: 0; transform: scale(0.3); }
+  60% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stroke { animation: none; stroke-dashoffset: 0; }
+  .heart { animation: none; opacity: 1; }
+}

@@ -1,0 +1,52 @@
+/*
+ * The only global CSS: font, page size, and Leaflet tweaks.
+ * Component styles live next to each component in *.module.css; colors come from the theme (--mantine-color-*).
+ */
+
+/* Main font: Varela Round (OFL licence, see src/assets/fonts/OFL.txt). One weight only. */
+@font-face {
+  font-family: "Varela Round";
+  src: url("../assets/fonts/VarelaRound-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --nav-height: 60px;
+  /* Top safe area only in the installed app: in-app browsers (Facebook etc.) report it by mistake */
+  --safe-top: 0px;
+}
+@media (min-width: $desktop) {
+  :root {
+    --nav-height: 68px;
+  }
+}
+@media (display-mode: standalone) {
+  :root {
+    --safe-top: env(safe-area-inset-top);
+  }
+}
+
+/* (Page size and the first-paint background are in boot.css, which loads before this file) */
+body {
+  font-synthesis: none;
+  line-height: 1.5;
+}
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--mantine-color-ink-6);
+  outline-offset: 2px;
+}
+
+/* Leaflet: soften the map tiles to match the pastel palette */
+.leaflet-tile-pane {
+  filter: saturate(0.7) sepia(0.14) brightness(1.04) contrast(0.96);
+}
+.leaflet-container {
+  font-family: inherit;
+}
