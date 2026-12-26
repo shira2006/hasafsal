@@ -28,8 +28,9 @@ export function useMapUrlSync() {
     const view = viewOf(map);
     if (!urlViewRef.current || view === urlViewRef.current) return;
     const { pathname, search, state } = locationRef.current;
-    // The state is kept: it is what the panel remembers ("opened from inside the app")
-    navigate({ pathname, search: searchWithMapView(search, view) }, { replace: true, state });
+    // The state is kept: it is what the panel remembers ("opened from inside the app"). Only a guessed view (see
+    // useSwitchView) is not a guess any more once the map has moved
+    navigate({ pathname, search: searchWithMapView(search, view) }, { replace: true, state: state?.isGuess ? { ...state, isGuess: false } : state });
   }
 
   const writeMapViewRef = useLatestRef(writeMapView);

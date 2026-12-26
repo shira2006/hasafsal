@@ -97,9 +97,9 @@ export default function MapView() {
 
 /** Everything on the ready map. The behaviours are hooks, one job each; what is drawn is two components. */
 function MapContents({ hasPlace, urlHasView }: { hasPlace: boolean; urlHasView: boolean }) {
-  useStartAtUser(hasPlace);
-  useFocusPanel(urlHasView);
   useMapUrlSync();
+  useStartAtUser(hasPlace); // after the URL sync, which would take the map back to the place in the URL
+  useFocusPanel(urlHasView);
   usePinLevel();
   useRadiusRing();
   const { pins, isLoadingBenches } = useMapPins();

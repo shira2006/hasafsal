@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useBenchesInBounds } from "../../../hooks/api/benchQueries";
 import { useUnexpiredBenches } from "../../../hooks/api/useBenchExpiry";
 import { BOARD_RADIUS_M, benchesWithin, countByCategory, filterAndSort } from "../../../lib/boardList";
-import { boundsAround } from "../../../lib/geo";
+import { boundsAround, isInsideBounds } from "../../../lib/geo";
 import { useBoardFilter } from "../../../stores/boardFilterStore";
 import { useOrigin } from "../../../stores/userLocationStore";
 
@@ -17,14 +17,18 @@ export function useBoardBenches() {
   const origin = useOrigin();
   const { categories, maxMeters, sort } = useBoardFilter();
   const bounds = useMemo(() => (origin ? boundsAround(origin, RADIUS_DEGREES) : null), [origin]);
-  const { benches: loaded, isKnown, isError, reload } = useBenchesInBounds(bounds);
+  const { benches: loaded, loadedArea, hasFailed, reload } = useBenchesInBounds(bounds);
   const benches = useUnexpiredBenches(loaded);
+
+  // Benches of an area that does not include the user say nothing about what is near them (they typed another address)
+  const isKnown = origin !== null && loadedArea !== null && isInsideBounds(loadedArea, origin[0], origin[1]);
 
   const nearby = origin ? benchesWithin(benches, origin, maxMeters) : [];
   return {
     origin,
-    isLoading: !isKnown && !isError,
-    isError,
+    /** We do not know yet what is near, which is not the same as "nothing is near" */
+    isLoading: !isKnown && !hasFailed,
+    isError: !isKnown && hasFailed,
     reload,
     /** Everything close enough, whatever its category */
     nearbyCount: nearby.length,

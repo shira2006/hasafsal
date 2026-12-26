@@ -47,11 +47,11 @@ export function useBenchesInBounds(bounds: Bounds | null) {
 
   return {
     benches: benches ?? NO_BENCHES,
-    /** false = we do not know yet what is there, which is not the same as "nothing is there" */
-    isKnown: benches !== undefined,
+    /** The area `benches` is about: while a new area loads (or when it fails) this is still the last one. null = nothing loaded */
+    loadedArea: hasLoaded ? area : lastLoaded,
     isLoadingArea: query.isFetching && (query.isPlaceholderData || query.isPending),
-    /** Nothing could be loaded, and there is nothing older to show */
-    isError: hasFailed && benches === undefined,
+    /** The newest area could not be loaded */
+    hasFailed,
     reload: () => void query.refetch(),
   };
 }
