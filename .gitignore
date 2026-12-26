@@ -1,3 +1,11 @@
 node_modules
 dist
 .env.local
+
+# Supabase CLI local state
+supabase/.branches
+supabase/.temp
+
+# Personal Claude Code settings
+.claude/settings.local.json
+.claude/worktrees
