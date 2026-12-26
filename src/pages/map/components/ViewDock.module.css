@@ -1,0 +1,74 @@
+.dock {
+  position: absolute;
+  z-index: 600;
+  inset-inline: 14px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.dock > * {
+  pointer-events: auto;
+}
+@media (min-width: $desktop) {
+  .dock {
+    inset-inline: 34px;
+    bottom: 26px;
+  }
+}
+/* On the map the credit line stays visible under the dock */
+.dock:has(.board) {
+  bottom: calc(34px + env(safe-area-inset-bottom));
+}
+
+.thumbnail {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border: 3px solid var(--mantine-color-white);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--app-float-shadow);
+  transition: transform 0.2s;
+}
+.thumbnail:hover {
+  transform: scale(1.05);
+}
+.label {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  background: rgb(255 255 255 / 0.92);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+/* Until the real picture is ready: a few streets */
+.map {
+  position: absolute;
+  inset: 0;
+  background: center / cover
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 84'%3E%3Cpath fill='%23f0ebdf' d='M0 0h84v84H0z'/%3E%3Cpath fill='%23c5dbae' d='M50 8h26v20H50z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='5' d='M-5 40 90 26M30-5l14 95M66-5l10 95M-5 66l95-10M-5 14l45-8'/%3E%3C/svg%3E");
+}
+.board {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px 10px 26px;
+  background: var(--tex-cork), var(--mantine-color-cork-6);
+}
+.board i {
+  background: var(--mantine-color-paper-6);
+  box-shadow: 0 1px 2px rgb(60 40 15 / 0.5);
+}
+.board i:nth-child(odd) {
+  rotate: -3deg;
+}
+
+.post {
+  box-shadow: var(--app-float-shadow);
+}

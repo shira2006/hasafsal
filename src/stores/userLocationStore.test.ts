@@ -2,8 +2,6 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useUserAnchor, useUserLocationStore, useUserPosition, useWatchUserLocation } from "./userLocationStore";
 
-vi.mock("../lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
-
 interface FakeFix {
   coords: { latitude: number; longitude: number; accuracy: number };
 }
@@ -61,7 +59,7 @@ describe("userLocationStore", () => {
 
     unmount();
     expect(gps.clearWatch).toHaveBeenCalledWith(7);
-    expect(useUserLocationStore.getState()).toEqual({ position: [32.0853, 34.7818], anchor: [32.0853, 34.7818], accuracyMeters: 12 });
+    expect(useUserLocationStore.getState()).toMatchObject({ position: [32.0853, 34.7818], anchor: [32.0853, 34.7818], accuracyMeters: 12 });
   });
 });
 

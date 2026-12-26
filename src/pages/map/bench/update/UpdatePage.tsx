@@ -6,10 +6,9 @@ import { usePanelNavigation } from "../../../../hooks/routing/usePanelNavigation
 import { useRouteBench } from "../hooks/useRouteBench";
 
 const COPY: BenchFormCopy = {
-  title: "מה יש עכשיו על הספסל?",
+  title: "מה יש שם עכשיו?",
   submitLabel: "עדכון",
   busyLabel: "מעדכנים...",
-  descriptionPlaceholder: "תארו מה יש עכשיו על הספסל",
 };
 
 /**
@@ -26,7 +25,6 @@ export default function UpdatePage() {
   return (
     <BenchFormSheet
       key={bench.id} // a form that starts fresh for each bench
-      variant="tall"
       copy={COPY}
       initial={bench}
       isSubmitting={update.isPending}
@@ -35,7 +33,7 @@ export default function UpdatePage() {
     >
       {/* The location is fixed: the new bench replaces the old one at the same place */}
       <CardField label="מיקום">
-        <AddressText>{bench.address ?? "אותו מקום של הספסל"}</AddressText>
+        <AddressText>{bench.address ?? "אותו מקום"}</AddressText>
       </CardField>
     </BenchFormSheet>
   );

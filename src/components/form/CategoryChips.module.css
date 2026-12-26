@@ -1,0 +1,36 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--chip-color) 45%, transparent);
+  border-radius: 20px;
+  background: var(--mantine-color-white);
+  color: var(--mantine-color-ink-6);
+  font-size: 15px;
+}
+.chip svg {
+  color: var(--chip-color);
+}
+.chip[aria-pressed="true"] {
+  background: var(--chip-color);
+  border-color: var(--chip-color);
+  color: var(--mantine-color-white);
+}
+.chip[aria-pressed="true"] svg {
+  color: inherit;
+}
+.chip:disabled {
+  opacity: 0.45;
+}
+.count {
+  font-size: 13px;
+  opacity: 0.75;
+}

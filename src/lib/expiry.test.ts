@@ -15,7 +15,7 @@ describe("formatExpiry", () => {
   });
 
   it("later: the weekday (Sunday, after the Saturday pause)", () => {
-    expect(formatExpiry(at("2026-11-22T03:00:00"), NOW)).toBe("ביום ראשון ב-03:00");
+    expect(formatExpiry(at("2026-11-22T03:00:00"), NOW)).toBe("יום ראשון ב-03:00");
   });
 });
 

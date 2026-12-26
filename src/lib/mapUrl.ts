@@ -4,20 +4,27 @@ import { mergeSearch } from "./searchParams";
 /**
  * The map's view lives in the URL, like on Zillow or Google Maps, so copying the address bar shares exactly what you see:
  *
+ *   #/                                    no view: the board
  *   #/?at=32.08530,34.78180,17            the map, looking at this point at zoom 17
  *   #/b/<id>?at=32.08530,34.78180,17      the same view with a bench open
  *
  * `at` is "latitude,longitude,zoom". Coordinates have 5 decimals (about a meter), so the URL changes only when the map
- * really moved. The share link of a bench (lib/share.ts) has no `at`: it opens centered on the bench.
+ * really moved. The share link of a bench (lib/share.ts) has no `at`: it opens over the board.
+ * So `at` also says WHICH of the two views is open (see hooks/routing/useView.ts).
  */
 export const MAP_VIEW_PARAM = "at";
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 19;
+/**
+ * The zoom in the URL counts like the usual web maps (256 pixel tiles); the map library's own number is one less for the
+ * same view. Links made before the map was replaced keep showing the same area.
+ */
+const URL_ZOOM_OFFSET = 1;
 
 /** The view as it is written in the URL. Also used to compare two views: equal text = the same place. */
 export function formatMapView({ center, zoom }: MapLook): string {
-  return `${center[0].toFixed(5)},${center[1].toFixed(5)},${Number(zoom.toFixed(2))}`;
+  return `${center[0].toFixed(5)},${center[1].toFixed(5)},${Number((zoom + URL_ZOOM_OFFSET).toFixed(2))}`;
 }
 
 /** The view written in a URL, or null if it is missing or not a real place (garbage in the URL is ignored). */
@@ -28,7 +35,7 @@ export function parseMapView(value: string | null | undefined): MapLook | null {
   const [lat, lng, zoom] = parts.map(Number);
   if (![lat, lng, zoom].every(Number.isFinite)) return null;
   if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-  return { center: [lat, lng], zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)) };
+  return { center: [lat, lng], zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)) - URL_ZOOM_OFFSET };
 }
 
 /**

@@ -30,6 +30,9 @@ describe("panelFocusKey", () => {
   });
 
   it("never moves the map while the user places the pin on it", () => {
-    expect(panelFocusKey({ kind: "add", benchId: null }, { kind: "map", point: [32.1, 34.8] })).toBeNull();
+    const add = { kind: "add", benchId: null } as const;
+    const pick = { kind: "map", point: [32.1, 34.8] } as const;
+    expect(panelFocusKey(add, { ...pick, point: [32.1, 34.8] }, true)).toBeNull();
+    expect(panelFocusKey(add, { ...pick, point: [32.1, 34.8] })).toBe("add:32.10000,34.80000"); // confirmed
   });
 });

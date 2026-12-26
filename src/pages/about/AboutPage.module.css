@@ -3,7 +3,15 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  background: var(--mantine-color-paper-6);
+  background: var(--tex-paper), var(--mantine-color-paper-6);
+  border-top: 1px solid rgb(60 40 15 / 0.15);
+}
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  border-bottom: 5px solid var(--mantine-color-leaf-6);
 }
 .inner {
   padding-top: 28px;
@@ -22,23 +30,20 @@
 .closing {
   margin-top: 22px;
   font-size: 21px;
-  -webkit-text-stroke: 0.3px currentColor;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 /* Share card and suggestions form */
 .card {
   margin-top: 28px;
-  padding: 18px;
+  padding: 20px;
+  background: var(--mantine-color-white);
+  box-shadow: var(--app-paper-shadow);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 .cardTitle {
   font-size: 24px;
-}
-
-.credit {
-  margin-top: 28px;
-  font-size: 13px;
-  color: var(--mantine-color-dimmed);
 }

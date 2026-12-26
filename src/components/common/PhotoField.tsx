@@ -18,11 +18,11 @@ interface Props {
 export default function PhotoField({ photoUrl, onFileChosen, onRemove }: Props) {
   return (
     <Input.Wrapper label="תמונה">
-      {photoUrl && <Image className={classes.preview} src={photoUrl} alt="תצוגה מקדימה" radius="lg" />}
+      {photoUrl && <Image className={classes.preview} src={photoUrl} alt="תצוגה מקדימה" radius={0} />}
       <Group gap={10} mt={photoUrl ? 6 : 0}>
         <PhotoPicker isReplacing={photoUrl !== null} onFileChosen={onFileChosen} />
         {photoUrl && (
-          <Button size="sm" onClick={onRemove}>
+          <Button size="sm" variant="subtle" color="ink" onClick={onRemove}>
             הסרה
           </Button>
         )}
@@ -51,7 +51,7 @@ function PhotoPicker({ isReplacing, onFileChosen }: { isReplacing: boolean; onFi
     <Group gap={12}>
       <FileButton accept="image/*" capture="environment" onChange={handleFile} resetRef={resetCameraInputRef}>
         {(props) => (
-          <Button {...props} size="sm" color="butter" leftSection={<CameraIcon />}>
+          <Button {...props} variant="default" leftSection={<CameraIcon />}>
             {buttonLabel}
           </Button>
         )}

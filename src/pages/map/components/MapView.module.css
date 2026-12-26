@@ -1,4 +1,22 @@
 .map {
-  position: absolute;
+  position: absolute !important;
   inset: 0;
+  background: #f3efe4;
+}
+.failed {
+  position: absolute;
+  inset: 30% 20px auto;
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+}
+/* The credit of the map data must stay readable */
+@media (max-width: $mobile-max) {
+  .map :global(.maplibregl-ctrl-bottom-left) {
+    right: 0;
+    text-align: center;
+  }
+  .map :global(.maplibregl-ctrl-attrib) {
+    float: none;
+  }
 }

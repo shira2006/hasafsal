@@ -5,8 +5,9 @@ import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { useUrlMapView } from "../../../../hooks/routing/useUrlMapView";
 import { boundsAround, DEFAULT_MAP_CENTER } from "../../../../lib/geo";
 import { geocode } from "../../../../api/geocode";
+import { formatMapView } from "../../../../lib/mapUrl";
 import { MESSAGES } from "../../../../lib/messages";
-import { useUserAccuracy, useUserAnchor, useUserPosition } from "../../../../stores/userLocationStore";
+import { useChosenPlace, useUserAccuracy, useUserAnchor, useUserPosition } from "../../../../stores/userLocationStore";
 import type { LatLng, LocationSource } from "../../../../types";
 import { useNewBenchPick } from "./useNewBenchPick";
 
@@ -16,6 +17,8 @@ const ADDRESS_LOOKUP_DELAY_MS = 500;
 const APPROXIMATE_ADDRESS_ACCURACY_M = 30;
 /** Search results near where the map looks are preferred, within about this many degrees (≈ 5 km). */
 const SEARCH_NEARBY_DEGREES = 0.05;
+/** Close enough to tell one building from the next */
+const PLACING_ZOOM = 16.5;
 
 /**
  * Where the new bench goes, and how that was decided. Cheap: no address lookup. The map's pin uses this.
@@ -27,22 +30,23 @@ export function useNewBenchPoint() {
   const anchor = useUserAnchor();
 
   const point: LatLng | null = pick?.point ?? anchor;
-  const source: LocationSource = pick?.kind ?? (anchor ? "current" : "map");
+  const source: LocationSource = pick?.kind ?? (anchor ? "current" : "none");
   return { point, source, pick };
 }
 
 /**
  * Opening the add screen without a GPS position: start from where the map looks now, and stay there.
  * (The pin goes into the URL once; from then on it is the user's pick like any other.)
+ * On the board there is no such place the user can see, so nothing is guessed: they type an address or open the map.
  */
 export function useStartPinWithoutGps() {
   const { pick, pickOnMap } = useNewBenchPick();
   const anchor = useUserAnchor();
   const { look } = useUrlMapView();
-  const startRef = useLatestRef({ needsPin: pick === null && anchor === null, center: look?.center ?? DEFAULT_MAP_CENTER });
+  const startRef = useLatestRef(pick === null && anchor === null ? (look?.center ?? null) : null);
 
   useEffect(() => {
-    if (startRef.current.needsPin) pickOnMap(startRef.current.center);
+    if (startRef.current) pickOnMap(startRef.current);
   }, [startRef, pickOnMap]);
 }
 
@@ -52,8 +56,10 @@ export function useStartPinWithoutGps() {
  */
 export function useNewBenchSpot() {
   const { point, source, pick } = useNewBenchPoint();
-  const { isPlacing, pickSearchResult, clearPick, setPlacing } = useNewBenchPick();
-  const viewCenterRef = useLatestRef(useUrlMapView().look?.center ?? null);
+  const { isPlacing, pickSearchResult, clearPick, startPlacing } = useNewBenchPick();
+  const { look, text: mapView } = useUrlMapView();
+  const chosenPlace = useChosenPlace();
+  const viewCenterRef = useLatestRef(look?.center ?? point ?? chosenPlace?.point ?? null);
   const userPosition = useUserPosition();
   const accuracyMeters = useUserAccuracy();
 
@@ -93,7 +99,7 @@ export function useNewBenchSpot() {
     /** The street address, or null while unknown */
     address,
     /** What the location field shows */
-    label: address ?? (source === "current" ? MESSAGES.currentLocationLabel : MESSAGES.mapLocationLabel),
+    label: address ?? (source === "none" ? "" : source === "current" ? MESSAGES.currentLocationLabel : MESSAGES.mapLocationLabel),
     isResolvingAddress,
     /** The user is placing the pin on the map (drag, or tap) */
     isPlacing,
@@ -101,7 +107,8 @@ export function useNewBenchSpot() {
     debugInfo,
     searchAddress,
     useCurrentLocation: clearPick,
-    startPlacing: () => setPlacing(true),
+    startPlacing: () =>
+      startPlacing(mapView ?? formatMapView({ center: point ?? chosenPlace?.point ?? DEFAULT_MAP_CENTER, zoom: PLACING_ZOOM })),
   };
 }
 

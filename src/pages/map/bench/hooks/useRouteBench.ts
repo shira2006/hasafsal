@@ -9,8 +9,8 @@ export const BENCH_ROUTE_ID = "bench";
 
 /**
  * The bench of the open `#/b/<id>` route, already loaded by the route's loader (see benchLoader.ts): use it in the
- * bench panel and the update sheet. A bench never changes (an update replaces it with a new one), so what the loader
- * returned is what to show.
+ * bench panel and the update sheet. The cache's copy is shown when there is one: a bench never changes (an update
+ * replaces it with a new one), except how many people are on their way to it.
  *
  * It also watches for the bench going away while its panel is open (someone else took it, or it expired): then the
  * loader is run again, finds the bench gone, and sends the user back to the map.
@@ -26,5 +26,5 @@ export function useRouteBench(): Bench {
     if (isGone) revalidate();
   }, [isGone, revalidate]);
 
-  return bench;
+  return current ?? bench;
 }

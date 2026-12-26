@@ -18,7 +18,7 @@ function leaveToMap(request: Request) {
 
 /**
  * The loader of `b/:benchId`: runs BEFORE the bench panel (or the update sheet) is drawn, so they only ever see a bench
- * that exists. It asks the query cache, so a heart the map already loaded opens at once, and a shared link is fetched.
+ * that exists. It asks the query cache, so a bench the board or the map already loaded opens at once, and a shared link is fetched.
  * When the bench cannot be shown (no such bench, it has expired, it failed to load) it says why and sends the user back
  * to the map, instead of drawing a panel that has nothing to show.
  */

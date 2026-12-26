@@ -1,0 +1,53 @@
+.strips {
+  display: flex;
+  width: 100%;
+  margin-top: -1px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+.strip {
+  flex: 1;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  font-size: 12.5px;
+  line-height: 1;
+  border-top: 1px dashed rgb(0 0 0 / 0.22);
+  background: var(--tex-paper), var(--mantine-color-paper-6);
+  box-shadow: 0 5px 7px -2px rgb(60 40 15 / 0.4), inset 1px 0 0 rgb(0 0 0 / 0.14);
+  transform-origin: 50% 0;
+}
+.strip:nth-child(3n) {
+  transform: rotate(1.6deg);
+}
+.strip:nth-child(4n + 1) {
+  transform: rotate(-1.4deg);
+}
+/* Torn: a ragged edge is all that is left */
+.strip[data-torn] {
+  height: 8px;
+  color: transparent;
+  overflow: hidden;
+  transform: none;
+  box-shadow: none;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 80% 100%, 60% 45%, 38% 95%, 18% 50%, 0 80%);
+}
+
+.big {
+  cursor: pointer;
+}
+.big:disabled {
+  cursor: default;
+}
+.big .strip:not([data-torn]) {
+  height: 92px;
+  font-size: 16px;
+}
+.big:not(:disabled) .strip:not([data-torn]):hover {
+  background: var(--mantine-color-white);
+}

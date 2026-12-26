@@ -76,19 +76,19 @@ describe("api/benches: removing and replacing goes through the database function
 
   it("replaceBench uploads a new photo into the user's own folder, then replaces in ONE call", async () => {
     mocks.state.rpcResult = { data: { id: "new" }, error: null };
-    await replaceBench(old, { photo, description: " new text ".trim(), keepExistingPhoto: false });
+    await replaceBench(old, { photo, description: " new text ".trim(), categories: ["books"], keepExistingPhoto: false });
 
     expect(mocks.calls.uploads).toHaveLength(1);
     expect(mocks.calls.uploads[0]).toMatch(/^user-1\/.+\.jpg$/);
     const [name, args] = mocks.calls.rpc[0] as [string, Record<string, unknown>];
     expect(name).toBe("replace_bench");
-    expect(args).toMatchObject({ p_old_id: "old", p_description: "new text", p_photo_path: mocks.calls.uploads[0] });
+    expect(args).toMatchObject({ p_old_id: "old", p_description: "new text", p_categories: ["books"], p_photo_path: mocks.calls.uploads[0] });
     expect(args.p_photo_url).toContain(mocks.calls.uploads[0]);
   });
 
   it("replaceBench keeps the old photo when asked to, without uploading anything", async () => {
     mocks.state.rpcResult = { data: { id: "new" }, error: null };
-    await replaceBench(old, { photo: null, description: "text", keepExistingPhoto: true });
+    await replaceBench(old, { photo: null, description: "text", categories: [], keepExistingPhoto: true });
 
     expect(mocks.calls.uploads).toHaveLength(0);
     expect(mocks.calls.rpc[0][1]).toMatchObject({ p_photo_url: old.photo_url, p_photo_path: old.photo_path });
@@ -96,22 +96,23 @@ describe("api/benches: removing and replacing goes through the database function
 
   it("replaceBench without a photo sends none, and an empty description as null", async () => {
     mocks.state.rpcResult = { data: { id: "new" }, error: null };
-    await replaceBench(old, { photo: null, description: "", keepExistingPhoto: false });
+    await replaceBench(old, { photo: null, description: "", categories: [], keepExistingPhoto: false });
 
     expect(mocks.calls.rpc[0][1]).toMatchObject({ p_description: null, p_photo_url: null, p_photo_path: null });
   });
 
   it("createBench uploads into the user's folder and inserts without choosing who posted it", async () => {
-    await createBench({ photo, description: "d", address: "a", lat: 1, lng: 2 });
+    await createBench({ photo, description: "d", categories: ["home"], address: "a", lat: 1, lng: 2 });
 
     expect(mocks.calls.uploads[0]).toMatch(/^user-1\//);
+    expect(mocks.calls.inserts[0]).toMatchObject({ categories: ["home"] });
     expect(mocks.calls.inserts[0]).not.toHaveProperty("created_by"); // the database fills it from the session
   });
 
   it("the browser never deletes a row or a photo file by itself", async () => {
     mocks.state.rpcResult = { data: { id: "new" }, error: null };
-    await replaceBench(old, { photo, description: "d", keepExistingPhoto: false });
-    await createBench({ photo, description: "d", address: null, lat: 1, lng: 2 });
+    await replaceBench(old, { photo, description: "d", categories: [], keepExistingPhoto: false });
+    await createBench({ photo, description: "d", categories: [], address: null, lat: 1, lng: 2 });
 
     expect(mocks.calls.deletes).toBe(0);
     expect(mocks.calls.removes).toBe(0);

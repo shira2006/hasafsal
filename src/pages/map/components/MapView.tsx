@@ -1,63 +1,112 @@
-import { useState } from "react";
-import { MapContainer, TileLayer } from "react-leaflet";
+import rtlTextPluginUrl from "@mapbox/mapbox-gl-rtl-text/mapbox-gl-rtl-text.min.js?url";
+import { AttributionControl, Map as MapLibreMap, getRTLTextPluginStatus, setRTLTextPlugin } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
+import { fetchMapStyle } from "../../../api/mapStyle";
 import { usePanel } from "../../../hooks/routing/usePanel";
 import { useUrlMapView } from "../../../hooks/routing/useUrlMapView";
 import { DEFAULT_MAP_CENTER } from "../../../lib/geo";
-import { useWatchUserLocation } from "../../../stores/userLocationStore";
+import { CENTER_ZOOM, markAppMove, toLngLat } from "../../../lib/mapCommands";
+import { useMapStore } from "../../../stores/mapStore";
+import { useUserLocationStore } from "../../../stores/userLocationStore";
 import { useFocusPanel } from "../hooks/useFocusPanel";
-import { useMapBenches } from "../hooks/useMapBenches";
-import { useMapResize } from "../hooks/useMapResize";
+import { useMapPins } from "../hooks/useMapPins";
 import { useMapUrlSync } from "../hooks/useMapUrlSync";
-import { usePinScale } from "../hooks/usePinScale";
-import { useStartupView } from "../hooks/useStartupView";
+import { usePinLevel } from "../hooks/usePinLevel";
+import { useRadiusRing } from "../hooks/useRadiusRing";
+import type { MapState } from "../hooks/useSwitchView";
+import { useStartAtUser } from "../hooks/useStartAtUser";
 import MapMarkers from "./MapMarkers";
 import MapOverlays from "./MapOverlays";
 import classes from "./MapView.module.css";
 
-/** Where the map starts when nothing says otherwise (the user's position then moves it, see useStartupView) */
-const STARTUP_ZOOM = 16;
+/** A slight tilt, so the streets have depth */
+const PITCH = 38;
+
+// Hebrew street names need this small add-on to be written right to left (loaded only when a label needs it)
+if (getRTLTextPluginStatus() === "unavailable") setRTLTextPlugin(rtlTextPluginUrl, true);
 
 /**
- * The Leaflet map. Where it starts comes from the URL (`?at=`, see lib/mapUrl.ts): a copied link, or the view carried
- * along when we come back from the About page. Otherwise the default place.
+ * The map (MapLibre, vector tiles). Loaded as its own chunk, after the board: see MapPage. It stays behind the board
+ * while the board is open, so switching is immediate and the notices can fly to their places.
+ * Where it starts comes from the URL (`?at=`, see lib/mapUrl.ts), otherwise from where the user is.
  */
 export default function MapView() {
-  // What the URL asked for when the map was built. Read once: after that the map is the one that moves, and
-  // useMapUrlSync keeps the URL in step with it
+  const containerRef = useRef<HTMLDivElement>(null);
   const { look } = useUrlMapView();
   const { benchId } = usePanel();
-  const [start] = useState(() => ({ look, onBench: benchId !== null }));
+  const isGuess = (useLocation().state as MapState | null)?.isGuess === true;
+  // Read once: after that the map is the one that moves, and useMapUrlSync keeps the URL in step with it
+  const [start] = useState(() => ({ look, hasPlace: (look !== null && !isGuess) || benchId !== null }));
+  const isReady = useMapStore((state) => state.map !== null);
+  const hasFailed = useMapStore((state) => state.hasFailed);
 
-  return (
-    <MapContainer
-      center={start.look?.center ?? DEFAULT_MAP_CENTER}
-      zoom={start.look?.zoom ?? STARTUP_ZOOM}
-      zoomControl={false}
-      className={classes.map}
-    >
-      <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} attribution="© OpenStreetMap" />
-      <MapContents urlHasView={start.look !== null} openedOnBench={start.onBench} />
-    </MapContainer>
-  );
-}
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const abort = new AbortController();
+    let map: MapLibreMap | null = null;
 
-/**
- * Everything inside the map. It is a separate component because only what is INSIDE <MapContainer> can use `useMap()`.
- * The behaviours are hooks, one job each; what is drawn is two components: the markers on the map, and the controls over it.
- */
-function MapContents({ urlHasView, openedOnBench }: { urlHasView: boolean; openedOnBench: boolean }) {
-  useWatchUserLocation();
-  // The map already shows where the user wants it (a view in the URL, or a shared link to one bench): the GPS does not move it
-  useStartupView(urlHasView || openedOnBench);
-  useFocusPanel(urlHasView);
-  useMapUrlSync();
-  useMapResize();
-  usePinScale();
-  const { benches, isLoadingBenches } = useMapBenches();
+    fetchMapStyle(abort.signal)
+      .then((style) => {
+        const { anchor, chosenPlace } = useUserLocationStore.getState();
+        const created = new MapLibreMap({
+          container,
+          style,
+          center: toLngLat(start.look?.center ?? anchor ?? chosenPlace?.point ?? DEFAULT_MAP_CENTER),
+          zoom: start.look?.zoom ?? CENTER_ZOOM,
+          minZoom: 7,
+          maxZoom: 18.5,
+          pitch: PITCH,
+          maxPitch: PITCH,
+          dragRotate: false,
+          pitchWithRotate: false,
+          attributionControl: false,
+        });
+        map = created;
+        created.touchZoomRotate.disableRotation();
+        created.addControl(new AttributionControl({ compact: false }), "bottom-left");
+        created.on("resize", () => markAppMove(created));
+        created.on("error", ({ error }) => console.error("map", error));
+        created.once("style.load", () => {
+          if (!abort.signal.aborted) useMapStore.setState({ map: created });
+        });
+      })
+      .catch((error) => {
+        if (abort.signal.aborted) return;
+        console.error(error); // no network for the style, or no WebGL in this browser
+        useMapStore.setState({ hasFailed: true });
+      });
+
+    return () => {
+      abort.abort();
+      useMapStore.setState({ map: null, hasFailed: false });
+      map?.remove();
+    };
+  }, [start]);
 
   return (
     <>
-      <MapMarkers benches={benches} />
+      <div ref={containerRef} className={classes.map} />
+      {hasFailed && <p className={classes.failed}>המפה לא נטענה. אפשר לרענן, או להמשיך מהלוח.</p>}
+      {isReady && <MapContents hasPlace={start.hasPlace} urlHasView={start.look !== null} />}
+    </>
+  );
+}
+
+/** Everything on the ready map. The behaviours are hooks, one job each; what is drawn is two components. */
+function MapContents({ hasPlace, urlHasView }: { hasPlace: boolean; urlHasView: boolean }) {
+  useMapUrlSync();
+  useStartAtUser(hasPlace); // after the URL sync, which would take the map back to the place in the URL
+  useFocusPanel(urlHasView);
+  usePinLevel();
+  useRadiusRing();
+  const { pins, isLoadingBenches } = useMapPins();
+
+  return (
+    <>
+      <MapMarkers pins={pins} />
       <MapOverlays isLoadingBenches={isLoadingBenches} />
     </>
   );

@@ -1,77 +1,103 @@
-/* ---------- Mobile: bottom sheet over the map ---------- */
-.sheet {
+.backdrop {
   position: absolute;
   z-index: 1000;
-  inset-inline: 0;
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 62%;
-  overflow: auto;
-  padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+  inset: 0;
+}
+.sheet {
+  position: relative;
+  outline: none;
+}
+.close {
+  position: absolute;
+  z-index: 5;
+  top: 8px;
+  inset-inline-end: 8px;
+  border-radius: 50%;
   background: var(--mantine-color-paper-6);
-  border-top: var(--app-outline);
-  border-radius: 22px 22px 0 0;
-}
-.sheet[data-variant="tall"] {
-  max-height: 90%;
-}
-/* Bench view: the action buttons stick to the bottom, so no bottom padding here */
-.sheet[data-variant="bench"] {
-  max-height: 90%;
-  gap: 8px;
-  padding-top: 14px;
-  padding-bottom: 0;
+  box-shadow: 0 1px 4px rgb(40 30 15 / 0.35);
 }
 
+/* ---------- Over the board: in the middle, the board is dimmed ---------- */
+.backdrop[data-over="board"] {
+  overflow: auto;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding: 26px 14px calc(26px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--mantine-color-overlay-6) 55%, transparent);
+  animation: dim 0.2s;
+}
+.backdrop[data-over="board"] .sheet {
+  width: min(440px, 100%);
+  margin-block: auto;
+  animation: take-off 0.35s cubic-bezier(0.25, 0.8, 0.3, 1.1);
+}
+@keyframes dim {
+  from {
+    background: transparent;
+  }
+}
+@keyframes take-off {
+  from {
+    opacity: 0;
+    transform: translateY(30px) rotate(-2.5deg) scale(0.9);
+  }
+}
+
+/* ---------- Over the map: the map stays usable ---------- */
+.backdrop[data-over="map"] {
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+}
+.backdrop[data-over="map"] .sheet {
+  pointer-events: auto;
+  width: 100%;
+  max-height: 66%;
+  overflow: hidden auto;
+  padding: 10px 10px env(safe-area-inset-bottom);
+  animation: rise 0.3s cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+.backdrop[data-over="map"] .close {
+  top: 18px;
+  inset-inline-end: 18px;
+}
+@keyframes rise {
+  from {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}
 @media (max-width: $mobile-max) {
-  .sheet[data-hidden-on-mobile] {
+  .backdrop[data-hidden-on-mobile] {
     display: none;
   }
 }
-
-/* ---------- Desktop: side panel next to the map ---------- */
 @media (min-width: $desktop) {
-  .sheet {
-    position: relative;
-    inset: auto;
-    order: -1;
-    flex: 0 0 var(--app-panel-width);
-    width: var(--app-panel-width);
-    max-height: none;
-    gap: 14px;
-    padding: 22px 20px;
-    border-top: 0;
-    border-radius: 0;
-    border-inline-end: var(--app-outline);
+  .backdrop[data-over="map"] {
+    align-items: flex-start;
   }
-  .sheet[data-variant="bench"] {
-    gap: 8px;
-    padding: 14px 20px 0;
+  .backdrop[data-over="map"] .sheet {
+    width: calc(var(--app-panel-width) + 40px);
+    max-height: 100%;
+    padding: 20px 20px 24px;
+  }
+  .backdrop[data-over="map"] .close {
+    top: 28px;
+    inset-inline-end: 28px;
   }
 }
-
-.title {
-  font-size: 22px;
-  line-height: 1.2;
-}
-@media (min-width: $desktop) {
-  .title {
-    font-size: 26px;
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .backdrop .sheet {
+    animation: none !important;
   }
 }
 
-/* Photo preview in the add / update sheet (no outline on photos) */
+/* Photo preview in the form (PhotoField) */
 .preview {
-  flex-shrink: 0;
   width: 100%;
-  max-height: 20vh;
+  max-height: 220px;
   object-fit: cover;
-  background: var(--mantine-color-butter-6);
-}
-@media (max-height: $short-height) {
-  .preview {
-    max-height: 14vh;
-  }
+  background: var(--app-soft);
 }

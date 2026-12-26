@@ -22,9 +22,9 @@ interface ToastStyle {
 }
 
 const TOAST_STYLES: Record<ToastKind, ToastStyle> = {
-  success: { color: "sage", glyph: <path d="M5 12.5l4.5 4.5L19 7.5" />, durationMs: 3500 },
-  error: { color: "pink", glyph: <path d="M12 6v7M12 17.5v.5" />, durationMs: 6000 },
-  info: { color: "sky", glyph: <path d="M12 11v6M12 7v.5" />, durationMs: 3500 },
+  success: { color: "leaf", glyph: <path d="M5 12.5l4.5 4.5L19 7.5" />, durationMs: 3500 },
+  error: { color: "danger", glyph: <path d="M12 6v7M12 17.5v.5" />, durationMs: 6000 },
+  info: { color: "userDot", glyph: <path d="M12 11v6M12 7v.5" />, durationMs: 3500 },
 };
 
 function showToast(kind: ToastKind, text: string) {

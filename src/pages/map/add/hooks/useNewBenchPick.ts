@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useLatestRef } from "../../../../hooks/common/useLatestRef";
 import { ADDRESS_PARAM, PIN_PARAM, PLACING_PARAM, type Pick, parsePick, pickChanges } from "../../../../lib/newBenchUrl";
+import { MAP_VIEW_PARAM } from "../../../../lib/mapUrl";
 import { mergeSearch } from "../../../../lib/searchParams";
 import type { LatLng } from "../../../../types";
 
@@ -44,7 +45,8 @@ export function useNewBenchPick() {
       pickSearchResult: (point: LatLng, address: string) => write(pickChanges({ kind: "search", point, address })),
       /** Back to "current location" */
       clearPick: () => write(pickChanges(null)),
-      setPlacing: (isPlacing: boolean) => write({ [PLACING_PARAM]: isPlacing ? "1" : null }),
+      /** Placing happens on the map, so this also opens it (`mapView`: where it should look) */
+      startPlacing: (mapView: string) => write({ [PLACING_PARAM]: "1", [MAP_VIEW_PARAM]: mapView }),
     }),
     [write]
   );

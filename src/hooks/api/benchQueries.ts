@@ -1,5 +1,6 @@
 import { type QueryClient, keepPreviousData, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDebouncedValue } from "@mantine/hooks";
+import { useEffect, useState } from "react";
 import { roundBounds } from "../../lib/geo";
 import { fetchBenchById, fetchBenchesInBounds, fetchNearestBench } from "../../api/benches";
 import { isBenchId } from "../../lib/routes";
@@ -8,11 +9,13 @@ import { benchKeys } from "./benchCache";
 
 /** Wait this long after the map stops moving before loading, so a fast pan sends one request. */
 const AREA_DEBOUNCE_MS = 300;
+const NO_BENCHES: Bench[] = [];
 
 /**
  * The benches inside the visible part of the map.
  * - One cache entry per area; while the next area loads, the previous benches stay on the map (no flicker).
- * - Every bench that arrives is also stored as its own entry, so tapping a heart opens its panel at once.
+ * - Every bench that arrives is also stored as its own entry, so tapping a notice or a pin opens it at once.
+ * - If a new area fails to load, the last one that did load stays.
  * `isLoadingArea` is true while a NEW area is loading (not for background refreshes of the same area).
  */
 export function useBenchesInBounds(bounds: Bounds | null) {
@@ -31,9 +34,25 @@ export function useBenchesInBounds(bounds: Bounds | null) {
     placeholderData: keepPreviousData,
   });
 
+  // The last area that really loaded. It is read from the cache, so benches taken since then are not in it.
+  const [lastLoaded, setLastLoaded] = useState<typeof area>(null);
+  const areaKey = area ? JSON.stringify(area) : null;
+  const hasLoaded = query.isSuccess && !query.isPlaceholderData;
+  useEffect(() => {
+    if (hasLoaded && areaKey) setLastLoaded(JSON.parse(areaKey));
+  }, [hasLoaded, areaKey]);
+  const benches = query.data ?? (lastLoaded ? queryClient.getQueryData<Bench[]>(benchKeys.list(lastLoaded)) : undefined);
+  // Offline, the request waits instead of failing: for the user it is the same
+  const hasFailed = query.isError || query.isPaused;
+
   return {
-    benches: (query.data ?? []) as Bench[],
+    benches: benches ?? NO_BENCHES,
+    /** The area `benches` is about: while a new area loads (or when it fails) this is still the last one. null = nothing loaded */
+    loadedArea: hasLoaded ? area : lastLoaded,
     isLoadingArea: query.isFetching && (query.isPlaceholderData || query.isPending),
+    /** The newest area could not be loaded */
+    hasFailed,
+    reload: () => void query.refetch(),
   };
 }
 
@@ -49,7 +68,7 @@ export function useBenchQuery(benchId: string | undefined) {
   return useQuery({ ...benchQueryOptions(benchId ?? ""), enabled: isBenchId(benchId) });
 }
 
-/** The nearest bench is looked up again only after this long (the heart button and the startup check share it). */
+/** The nearest bench is looked up again only after this long ("מה הכי קרוב?" on the empty board). */
 const NEAREST_FRESH_MS = 60_000;
 
 /**

@@ -1,104 +1,86 @@
-.summary {
-  line-height: 1.35;
+.paper {
+  padding: 18px 16px 12px;
 }
-.headerButton {
-  box-shadow: none;
-}
-
-/* ---------- Photo ---------- */
-/* While loading: a soft surface with the loader; the photo fades in */
-.photoFrame {
-  position: relative;
-  flex-shrink: 0;
+.photoButton {
+  display: block;
   width: 100%;
-  aspect-ratio: 3 / 2;
-  max-height: min(22vh, 170px);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: var(--app-soft);
-  border-radius: var(--mantine-radius-md);
   cursor: zoom-in;
 }
-.photoFrame:disabled {
-  cursor: default;
-}
 .photo {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: min(38vh, 320px);
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-.photoFrame[data-loaded] .photo {
-  opacity: 1;
-}
-
-/* No photo: our bench drawing and a note */
-.noPhoto {
-  padding: 12px;
   background: var(--app-soft);
-  border-radius: var(--mantine-radius-md);
-  text-align: center;
 }
-.noPhotoDrawing {
-  height: 56px;
-  width: auto;
+.title {
+  margin-top: 14px;
+  font-size: 31px;
+  line-height: 1.06;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
-
-/* ---------- Description ---------- */
-/* Keeps the poster's line breaks, and breaks very long words */
-.description {
-  margin: 0;
+/* Without a photo the close button sits next to the headline */
+.paper > .title:nth-child(2) {
+  margin-top: 6px;
+  padding-inline-end: 48px;
+}
+.details {
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.readMore {
-  margin-top: 6px;
-  font-size: 15px;
-  color: var(--mantine-color-ink-6);
+.facts {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgb(0 0 0 / 0.18);
+  font-size: 16px;
+}
+.facts > div {
+  display: flex;
+  gap: 10px;
+}
+.facts dt {
+  flex: 0 0 40px;
+  color: var(--mantine-color-inkSoft-6);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Above the paper's crease, so it does not cross the buttons */
+.mainActions,
+.moreActions {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+.mainActions {
+  margin-top: 16px;
+}
+.moreActions {
+  margin-top: 4px;
+}
+.moreActions button {
+  min-height: 44px;
+  font-size: 15.5px;
+  text-align: center;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
-
-/* ---------- Actions: stuck to the bottom, even when the sheet scrolls ---------- */
-.actions {
-  position: sticky;
-  bottom: 0;
-  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
-  background: var(--mantine-color-paper-6);
-}
-.tookButton {
-  font-size: 19px;
-}
-.secondaryAction {
+.onWay {
+  margin: 8px 0 0;
   font-size: 15px;
-  padding-inline: 10px;
-}
-@media (min-width: $desktop) {
-  .actions {
-    padding-bottom: 18px;
-  }
+  line-height: 1.4;
 }
 
-/* ---------- Short windows: compact, so the sheet needs no scrollbar ---------- */
-@media (max-height: $short-height) {
-  .noPhotoDrawing {
-    height: 40px;
-  }
-  .photoFrame {
-    max-height: 16vh;
-  }
-  .actions {
-    gap: 6px;
-    padding-top: 6px;
-    padding-bottom: calc(10px + env(safe-area-inset-bottom));
-  }
-  .tookButton {
-    height: 42px;
-  }
-  .secondaryAction {
-    height: 36px;
-  }
+/* Over the map there is less room */
+[data-over="map"] .photo {
+  height: min(24vh, 220px);
 }

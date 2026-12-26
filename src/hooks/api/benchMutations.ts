@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { friendlyError } from "../../lib/errors";
-import { type ReportResult, createBench, replaceBench, reportMissing, takeBench } from "../../api/benches";
+import { type ReportResult, createBench, goToBench, replaceBench, reportMissing, takeBench } from "../../api/benches";
 import { MESSAGES } from "../../lib/messages";
 import { toast } from "../../lib/toast";
 import type { Bench, BenchUpdateDraft } from "../../types";
@@ -10,6 +10,7 @@ import {
   removeBenchFromCache,
   removeBenchOptimistically,
   restoreBench,
+  setOnWayCount,
   unmarkOwnRemoval,
 } from "./benchCache";
 
@@ -26,7 +27,7 @@ export function usePublishBench({ onPublished }: { onPublished: (bench: Bench) =
   return useMutation({
     mutationFn: (bench: NewBench) => createBench(bench),
     onSuccess: (bench) => {
-      addBenchToCache(queryClient, bench); // its heart shows on the map at once
+      addBenchToCache(queryClient, bench); // it shows on the board and the map at once
       onPublished(bench);
     },
     onError: (error) => toast.error(friendlyError(error, MESSAGES.publishFailed)),
@@ -57,6 +58,16 @@ export function useUpdateBench({ onUpdated }: { onUpdated: (newBench: Bench, tha
       unmarkOwnRemoval(queryClient, bench.id);
       toast.error(friendlyError(error, MESSAGES.updateFailed));
     },
+  });
+}
+
+/** "I'm on my way": tells others how many people are coming. It does not keep the bench for anyone. */
+export function useGoToBench() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (bench: Bench) => goToBench(bench),
+    onSuccess: (count, bench) => setOnWayCount(queryClient, bench.id, count),
+    onError: (error) => toast.error(friendlyError(error, MESSAGES.onWayFailed)),
   });
 }
 

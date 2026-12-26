@@ -1,0 +1,46 @@
+.paper {
+  position: relative;
+  background: var(--tex-paper), var(--mantine-color-paper-6);
+  box-shadow: var(--app-paper-shadow);
+}
+/* The crease and a slightly darker bottom edge */
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      var(--crease-angle, 90deg),
+      transparent calc(var(--crease-at) - 3%),
+      rgb(0 0 0 / 0.045) var(--crease-at),
+      rgb(255 255 255 / 0.22) calc(var(--crease-at) + 0.6%),
+      transparent calc(var(--crease-at) + 4%)
+    ),
+    linear-gradient(transparent 70%, rgb(80 55 20 / 0.05));
+}
+.pushPin {
+  position: absolute;
+  z-index: 2;
+  top: -7px;
+  left: 50%;
+  width: 17px;
+  height: 17px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.75) 0 9%, transparent 26%), radial-gradient(circle at 50% 50%, transparent 38%, rgb(0 0 0 / 0.22) 42%, transparent 58%), currentColor;
+  box-shadow: -3px 6px 5px -1px rgb(60 40 15 / 0.5), inset 0 -2px 3px rgb(0 0 0 / 0.25);
+}
+.tape {
+  position: absolute;
+  z-index: 2;
+  top: -12px;
+  left: 50%;
+  width: 70px;
+  height: 24px;
+  margin-left: -35px;
+  rotate: -2.5deg;
+  background: linear-gradient(90deg, rgb(247 238 205 / 0.82), rgb(255 250 228 / 0.7) 30%, rgb(243 232 194 / 0.82));
+  box-shadow: 0 1px 2px rgb(60 40 15 / 0.25);
+  clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 2% 100%, 98% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0);
+}

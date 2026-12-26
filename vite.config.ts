@@ -9,12 +9,12 @@ import benchDrawing from "./src/assets/bench-loader-paths.json";
  * Styles: src/theme/boot.css.
  */
 function bootLoaderPlugin(): Plugin {
-  const { viewBox, strokes, heart } = benchDrawing;
+  const { viewBox, strokes, cat } = benchDrawing;
   const strokePaths = strokes.map((d, index) => `<path style="--i:${index}" pathLength="1" d="${d}" />`).join("");
   const markup =
     `<div class="boot" role="status" aria-label="טוענים">` +
-    `<svg viewBox="${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}" width="150" height="78" aria-hidden="true">` +
-    `${strokePaths}<path class="heart" d="${heart}" />` +
+    `<svg viewBox="${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}" width="150" height="87" aria-hidden="true">` +
+    `${strokePaths}<path class="cat" d="${cat}" />` +
     `</svg></div>`;
 
   return {

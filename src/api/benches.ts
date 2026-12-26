@@ -56,6 +56,7 @@ export async function createBench(bench: NewBench): Promise<Bench> {
       lng: bench.lng,
       description: bench.description || null,
       address: bench.address || null,
+      categories: bench.categories,
       photo_url: photo?.url ?? null,
       photo_path: photo?.path ?? null,
     })
@@ -117,6 +118,7 @@ export async function replaceBench(oldBench: Bench, update: BenchDraft & { keepE
     p_description: update.description || null,
     p_photo_url: photo_url,
     p_photo_path: photo_path,
+    p_categories: update.categories,
   });
   if (error) throw error;
   return data as Bench;
@@ -128,6 +130,14 @@ export async function takeBench(bench: Bench): Promise<boolean> {
   const { data, error } = await supabase.rpc("take_bench", { p_id: bench.id });
   if (error) throw error;
   return data as boolean;
+}
+
+/** "I'm on my way": counted once per person (it reserves nothing). Returns how many are on their way. */
+export async function goToBench(bench: Bench): Promise<number> {
+  await ensureUser();
+  const { data, error } = await supabase.rpc("go_to_bench", { p_id: bench.id });
+  if (error) throw error;
+  return data as number;
 }
 
 /**

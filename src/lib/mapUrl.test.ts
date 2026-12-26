@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { formatMapView, mapViewInSearch, parseMapView, searchWithMapView } from "./mapUrl";
 
 describe("mapUrl", () => {
-  it("writes the view as lat,lng,zoom", () => {
-    expect(formatMapView({ center: [32.0853, 34.7818], zoom: 17 })).toBe("32.08530,34.78180,17");
-    expect(formatMapView({ center: [32.0853, 34.7818], zoom: 16.5 })).toBe("32.08530,34.78180,16.5");
+  it("writes the view as lat,lng,zoom (the zoom in the URL is one more than the map library's)", () => {
+    expect(formatMapView({ center: [32.0853, 34.7818], zoom: 16 })).toBe("32.08530,34.78180,17");
+    expect(formatMapView({ center: [32.0853, 34.7818], zoom: 15.5 })).toBe("32.08530,34.78180,16.5");
   });
 
   it("reads back what it wrote", () => {
@@ -22,8 +22,8 @@ describe("mapUrl", () => {
   });
 
   it("keeps the zoom within what the map can show", () => {
-    expect(parseMapView("32,34,99")?.zoom).toBe(19);
-    expect(parseMapView("32,34,-3")?.zoom).toBe(1);
+    expect(parseMapView("32,34,99")?.zoom).toBe(18);
+    expect(parseMapView("32,34,-3")?.zoom).toBe(0);
   });
 });
 
